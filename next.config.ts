@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "cdn.shopify.com" },
       { protocol: "https", hostname: "www.jurawatches.co.uk" },
+
+      // ✅ add this
+      { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
 };
