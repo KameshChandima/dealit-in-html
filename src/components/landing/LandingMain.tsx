@@ -92,8 +92,9 @@ function seededEndAt(id: string, baseNow: number) {
 }
 
 function Section({ children }: { children: React.ReactNode }) {
-    return <section className="relative px-6 sm:px-8">{children}</section>;
+    return <section className="relative px-4 sm:px-6 lg:px-6">{children}</section>;
 }
+
 
 export default function LandingMain() {
     const [active, setActive] = useState(0);
