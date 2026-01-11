@@ -9,6 +9,10 @@ import StatsRow from "./StatsRow";
 import BidActivityFeed from "./BidActivityFeed";
 import AuctionRulesQuickView from "./AuctionRulesQuickView";
 import WinningMomentsCarousel from "./WinningMomentsCarousel";
+import HowBiddingWorks from "./HowBiddingWorks";
+import CallToActionBanner from "./CallToActionBanner";
+import AuctioneerMessages from "./AuctioneerMessages";
+
 
 
 const BASE_ITEMS: Omit<Item, "endAt">[] = [
@@ -118,6 +122,14 @@ export default function LandingMain() {
             />
 
             <Section>
+                <HowBiddingWorks />
+            </Section>
+
+            <Section>
+                <CallToActionBanner stickyOnDesktop />
+            </Section>
+
+            <Section>
                 <BidActivityFeed basePrice={current.price} />
             </Section>
 
@@ -131,6 +143,10 @@ export default function LandingMain() {
 
             <Section>
                 <Testimonials />
+            </Section>
+
+            <Section>
+                <AuctioneerMessages />
             </Section>
 
             <Section>
