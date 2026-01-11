@@ -6,8 +6,12 @@ import HeroSection from "./HeroSection";
 import Testimonials from "./Testimonials";
 import LiveLots, { Item } from "./LiveLots";
 import StatsRow from "./StatsRow";
+import BidActivityFeed from "./BidActivityFeed";
+import AuctionRulesQuickView from "./AuctionRulesQuickView";
+import WinningMomentsCarousel from "./WinningMomentsCarousel";
 
-const items: Item[] = [
+
+const BASE_ITEMS: Omit<Item, "endAt">[] = [
     {
         id: "AUC-201",
         title: "TAG Heuer Carrera",
@@ -76,20 +80,35 @@ const items: Item[] = [
     },
 ];
 
+// stable future endAt per id
+function seededEndAt(id: string, baseNow: number) {
+    const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
+    const minutes = 18 + (seed % 47); // 18..64 mins
+    return new Date(baseNow + minutes * 60_000);
+}
+
 function Section({ children }: { children: React.ReactNode }) {
-    return <section className="px-6 sm:px-8">{children}</section>;
+    return <section className="relative px-6 sm:px-8">{children}</section>;
 }
 
 export default function LandingMain() {
     const [active, setActive] = useState(0);
-    const current = useMemo(() => items[active], [active]);
+
+    const items: Item[] = useMemo(() => {
+        const baseNow = Date.now();
+        return BASE_ITEMS.map((x) => ({
+            ...x,
+            endAt: seededEndAt(x.id, baseNow),
+        }));
+    }, []);
+
+    const current = useMemo(() => items[active], [items, active]);
 
     const prev = () => setActive((p) => (p - 1 + items.length) % items.length);
     const next = () => setActive((p) => (p + 1) % items.length);
 
     return (
-        <div className="space-y-10 sm:space-y-12 lg:space-y-14">
-            {/* Hero (keeps its own padding) */}
+        <div className="relative space-y-10 sm:space-y-10 lg:space-y-14 pb-10 sm:pb-12">
             <HeroSection
                 current={current}
                 active={active}
@@ -98,23 +117,29 @@ export default function LandingMain() {
                 onNext={next}
             />
 
-            {/* Stats */}
+            <Section>
+                <BidActivityFeed basePrice={current.price} />
+            </Section>
+
             <Section>
                 <StatsRow />
             </Section>
 
-            {/* Testimonials */}
+            <Section>
+                <WinningMomentsCarousel />
+            </Section>
+
             <Section>
                 <Testimonials />
             </Section>
 
-            {/* Live lots */}
             <Section>
                 <LiveLots items={items} activeIndex={active} onSelect={setActive} />
             </Section>
 
-            {/* bottom breathing space */}
-            <div className="h-10 sm:h-12" />
+            <Section>
+                <AuctionRulesQuickView />
+            </Section>
         </div>
     );
 }

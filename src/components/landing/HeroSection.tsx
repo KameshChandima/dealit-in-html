@@ -9,14 +9,15 @@ import {
     ChevronRight,
     Gavel,
     X,
-    Timer,
     Users,
     TrendingUp,
     BadgeCheck,
     Plus,
     Minus,
 } from "lucide-react";
+
 import type { Item } from "./LiveLots";
+import LiveCountdown from "@/components/ui/LiveCountdown";
 
 function parseLkr(value: string) {
     // "LKR 2,850,000" -> 2850000
@@ -26,19 +27,6 @@ function parseLkr(value: string) {
 
 function formatLkr(n: number) {
     return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
-}
-
-function clamp(n: number, min: number, max: number) {
-    return Math.max(min, Math.min(max, n));
-}
-
-function formatCountdown(ms: number) {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    const hh = Math.floor(s / 3600);
-    const mm = Math.floor((s % 3600) / 60);
-    const ss = s % 60;
-    const pad = (x: number) => String(x).padStart(2, "0");
-    return hh > 0 ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
 }
 
 export default function HeroSection({
@@ -58,24 +46,16 @@ export default function HeroSection({
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
 
-    // Stable “end times” per item id (demo)
+    // Stable demo end times per item id (ONLY used if current.endAt is not provided)
     const endTimesRef = useRef<Record<string, number>>({});
     const getEndTime = (id: string) => {
         if (!endTimesRef.current[id]) {
-            // 10–55 minutes from now, stable per id
             const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
-            const minutes = 10 + (seed % 46);
+            const minutes = 10 + (seed % 46); // 10–55 min
             endTimesRef.current[id] = Date.now() + minutes * 60 * 1000;
         }
         return endTimesRef.current[id];
     };
-
-    // Tick each second for countdown
-    const [now, setNow] = useState(() => Date.now());
-    useEffect(() => {
-        const id = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => window.clearInterval(id);
-    }, []);
 
     useEffect(() => setMounted(true), []);
 
@@ -111,7 +91,7 @@ export default function HeroSection({
     // ---------- Auction/Bid demo data ----------
     const basePrice = useMemo(() => parseLkr(current.price), [current.price]);
 
-    // Build a realistic “current bid” slightly below/above base price
+    // Current bid slightly varies per id
     const currentBid = useMemo(() => {
         const seed = Array.from(current.id).reduce((a, c) => a + c.charCodeAt(0), 0);
         const jitter = ((seed % 18) - 6) / 100; // -6% .. +11%
@@ -119,8 +99,8 @@ export default function HeroSection({
     }, [basePrice, current.id]);
 
     const reservePrice = useMemo(() => Math.round(currentBid * 1.08), [currentBid]);
+
     const increment = useMemo(() => {
-        // step by size
         if (currentBid < 1_000_000) return 25_000;
         if (currentBid < 2_000_000) return 50_000;
         if (currentBid < 5_000_000) return 100_000;
@@ -132,8 +112,10 @@ export default function HeroSection({
         return 12 + (seed % 87);
     }, [current.id]);
 
-    const endAt = useMemo(() => getEndTime(current.id), [current.id]);
-    const timeLeft = useMemo(() => endAt - now, [endAt, now]);
+    // ✅ Use item endAt if provided, else stable demo end time
+    const endAt = useMemo(() => {
+        return current.endAt ?? getEndTime(current.id);
+    }, [current.endAt, current.id]);
 
     // Bid input
     const [bidAmount, setBidAmount] = useState<number>(() => currentBid + increment);
@@ -143,10 +125,7 @@ export default function HeroSection({
         setBidAmount(currentBid + increment);
     }, [current.id, currentBid, increment]);
 
-    const badgeText = useMemo(
-        () => `${current.tag} • Live bidding`,
-        [current.tag]
-    );
+    const badgeText = useMemo(() => `${current.tag} • Live bidding`, [current.tag]);
 
     const openDetails = () => setDetailsOpen(true);
     const closeDetails = () => setDetailsOpen(false);
@@ -158,7 +137,6 @@ export default function HeroSection({
             return;
         }
         setToast(`Bid placed: ${formatLkr(bidAmount)} (demo)`);
-        // keep modal open; in real app, call API + update state
     };
 
     useEffect(() => {
@@ -174,13 +152,11 @@ export default function HeroSection({
                 <div className="grid gap-10 lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:gap-12">
                     {/* LEFT */}
                     <div className="lg:row-start-1 lg:col-start-1">
-                        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur">
-                            <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />
-                            {badgeText}
-                            <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/25 px-2 py-0.5 text-[11px] text-white/70">
-                                <Timer className="h-3.5 w-3.5" />
-                                Ends in {formatCountdown(timeLeft)}
-                            </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur">
+                                <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />
+                                {badgeText}
+                            </div>
                         </div>
 
                         <div key={current.id} className="mt-7 animate-[fadeUp_260ms_ease-out]">
@@ -196,16 +172,8 @@ export default function HeroSection({
 
                             {/* Bidding summary row */}
                             <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                                <InfoPill
-                                    icon={<TrendingUp className="h-4 w-4" />}
-                                    label="Current bid"
-                                    value={formatLkr(currentBid)}
-                                />
-                                <InfoPill
-                                    icon={<Users className="h-4 w-4" />}
-                                    label="Bidders"
-                                    value={`${bidders}`}
-                                />
+                                <InfoPill icon={<TrendingUp className="h-4 w-4" />} label="Current bid" value={formatLkr(currentBid)} />
+                                <InfoPill icon={<Users className="h-4 w-4" />} label="Bidders" value={`${bidders}`} />
                                 <InfoPill
                                     icon={<BadgeCheck className="h-4 w-4" />}
                                     label="Reserve"
@@ -221,9 +189,7 @@ export default function HeroSection({
                                 className="group inline-flex items-center justify-center rounded-2xl bg-emerald-400 px-6 py-3 text-sm font-extrabold text-slate-950 shadow-lg transition hover:brightness-110 active:scale-[0.99]"
                             >
                                 Explore Auctions
-                                <span className="ml-2 transition-transform group-hover:translate-x-0.5">
-                                    →
-                                </span>
+                                <span className="ml-2 transition-transform group-hover:translate-x-0.5">→</span>
                             </Link>
 
                             <button
@@ -248,6 +214,11 @@ export default function HeroSection({
                                 <div className="pointer-events-none absolute inset-0">
                                     <div className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
                                     <div className="absolute -right-24 top-10 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
+                                </div>
+
+                                {/* ✅ overlay countdown on image */}
+                                <div className="absolute left-5 top-5 z-10">
+                                    <LiveCountdown endAt={endAt} size="sm" />
                                 </div>
 
                                 <button
@@ -331,12 +302,15 @@ export default function HeroSection({
                             {/* Header */}
                             <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
                                 <div className="min-w-0">
-                                    <div className="truncate text-sm font-semibold text-white">
-                                        {current.title}
-                                    </div>
+                                    <div className="truncate text-sm font-semibold text-white">{current.title}</div>
                                     <div className="truncate text-xs text-white/55">
                                         {current.subtitle} • {current.id}
                                     </div>
+                                </div>
+
+                                {/* ✅ countdown in header */}
+                                <div className="hidden sm:block">
+                                    <LiveCountdown endAt={endAt} size="sm" showIcon />
                                 </div>
 
                                 <button
@@ -366,29 +340,18 @@ export default function HeroSection({
                                 {/* Bid panel */}
                                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                                     <div className="flex items-center justify-between">
-                                        <div className="text-sm font-semibold text-white/90">
-                                            Place a bid (demo)
-                                        </div>
-                                        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/70">
-                                            Ends in {formatCountdown(timeLeft)}
-                                        </span>
+                                        <div className="text-sm font-semibold text-white/90">Place a bid (demo)</div>
+                                        <LiveCountdown endAt={endAt} size="sm" />
                                     </div>
 
                                     <div className="mt-4 grid gap-3">
                                         <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                                             <div className="text-xs text-white/55">Current bid</div>
-                                            <div className="mt-1 text-lg font-extrabold text-white">
-                                                {formatLkr(currentBid)}
-                                            </div>
+                                            <div className="mt-1 text-lg font-extrabold text-white">{formatLkr(currentBid)}</div>
                                             <div className="mt-1 text-xs text-white/55">
                                                 Min next bid:{" "}
-                                                <span className="text-white/80">
-                                                    {formatLkr(currentBid + increment)}
-                                                </span>{" "}
-                                                • Increment:{" "}
-                                                <span className="text-white/80">
-                                                    {formatLkr(increment)}
-                                                </span>
+                                                <span className="text-white/80">{formatLkr(currentBid + increment)}</span> • Increment:{" "}
+                                                <span className="text-white/80">{formatLkr(increment)}</span>
                                             </div>
                                         </div>
 
@@ -396,9 +359,7 @@ export default function HeroSection({
                                         <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                                             <div className="flex items-center justify-between">
                                                 <div className="text-xs text-white/55">Your bid</div>
-                                                <div className="text-xs text-white/55">
-                                                    {bidders} bidders watching
-                                                </div>
+                                                <div className="text-xs text-white/55">{bidders} bidders watching</div>
                                             </div>
 
                                             <div className="mt-3 flex items-center gap-2">
@@ -470,8 +431,7 @@ export default function HeroSection({
                                     </div>
 
                                     <div className="mt-4 border-t border-white/10 pt-4 text-xs text-white/55">
-                                        Reserve price:{" "}
-                                        <span className="text-white/80">{formatLkr(reservePrice)}</span>
+                                        Reserve price: <span className="text-white/80">{formatLkr(reservePrice)}</span>
                                         <br />
                                         Verified sellers • Secure bidding (demo)
                                     </div>
