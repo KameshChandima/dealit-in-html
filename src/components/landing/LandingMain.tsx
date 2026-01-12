@@ -3,17 +3,15 @@
 import { useMemo, useState } from "react";
 
 import HeroSection from "./HeroSection";
-import Testimonials from "./Testimonials";
-import LiveLots, { Item } from "./LiveLots";
-import StatsRow from "./StatsRow";
-import BidActivityFeed from "./BidActivityFeed";
-import AuctionRulesQuickView from "./AuctionRulesQuickView";
-import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import HowBiddingWorks from "./HowBiddingWorks";
 import CallToActionBanner from "./CallToActionBanner";
+import BidActivityFeed from "./BidActivityFeed";
+import StatsRow from "./StatsRow";
+import WinningMomentsCarousel from "./WinningMomentsCarousel";
+import Testimonials from "./Testimonials";
 import AuctioneerMessages from "./AuctioneerMessages";
-
-
+import LiveLots, { type Item } from "./LiveLots";
+import AuctionRulesQuickView from "./AuctionRulesQuickView";
 
 const BASE_ITEMS: Omit<Item, "endAt">[] = [
     {
@@ -84,21 +82,39 @@ const BASE_ITEMS: Omit<Item, "endAt">[] = [
     },
 ];
 
-// stable future endAt per id
+// stable future endAt per id (prevents blank/ended in UI)
 function seededEndAt(id: string, baseNow: number) {
     const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
     const minutes = 18 + (seed % 47); // 18..64 mins
     return new Date(baseNow + minutes * 60_000);
 }
 
-function Section({ children }: { children: React.ReactNode }) {
-    return <section className="relative px-4 sm:px-6 lg:px-6">{children}</section>;
+// Consistent section wrapper (same left/right padding everywhere)
+// + consistent vertical rhythm using py, and you can tune it once here.
+function Section({
+    children,
+    className = "",
+}: {
+    children: React.ReactNode;
+    className?: string;
+}) {
+    return (
+        <section
+            className={[
+                "relative px-4 sm:px-6 lg:px-8",
+                "py-6 sm:py-8 lg:py-10",
+                className,
+            ].join(" ")}
+        >
+            {children}
+        </section>
+    );
 }
-
 
 export default function LandingMain() {
     const [active, setActive] = useState(0);
 
+    // Create items once (endAt stable)
     const items: Item[] = useMemo(() => {
         const baseNow = Date.now();
         return BASE_ITEMS.map((x) => ({
@@ -113,50 +129,56 @@ export default function LandingMain() {
     const next = () => setActive((p) => (p + 1) % items.length);
 
     return (
-        <div className="relative space-y-10 sm:space-y-10 lg:space-y-14 pb-10 sm:pb-12">
-            <HeroSection
-                current={current}
-                active={active}
-                total={items.length}
-                onPrev={prev}
-                onNext={next}
-            />
+        <div className="relative">
+            {/* Consistent vertical spacing between blocks */}
+            <div className="space-y-10 sm:space-y-12 lg:space-y-14 pb-10 sm:pb-12">
+                {/* Hero keeps its own internal padding; do not wrap in Section */}
+                <HeroSection
+                    current={current}
+                    active={active}
+                    total={items.length}
+                    onPrev={prev}
+                    onNext={next}
+                />
 
-            <Section>
-                <HowBiddingWorks />
-            </Section>
+                <Section>
+                    <HowBiddingWorks />
+                </Section>
 
-            <Section>
-                <CallToActionBanner stickyOnDesktop />
-            </Section>
+                {/* CTA: keep it simple + aligned */}
+                <Section className="pt-0">
+                    <CallToActionBanner stickyOnDesktop />
+                </Section>
 
-            <Section>
-                <BidActivityFeed basePrice={current.price} />
-            </Section>
+                <Section className="pt-0">
+                    <BidActivityFeed basePrice={current.price} />
+                </Section>
 
-            <Section>
-                <StatsRow />
-            </Section>
+                <Section className="pt-0">
+                    <StatsRow />
+                </Section>
 
-            <Section>
-                <WinningMomentsCarousel />
-            </Section>
+                <Section className="pt-0">
+                    <WinningMomentsCarousel />
+                </Section>
 
-            <Section>
-                <Testimonials />
-            </Section>
+                <Section className="pt-0">
+                    <Testimonials />
+                </Section>
 
-            <Section>
-                <AuctioneerMessages />
-            </Section>
+                <Section className="pt-0">
+                    <AuctioneerMessages />
+                </Section>
 
-            <Section>
-                <LiveLots items={items} activeIndex={active} onSelect={setActive} />
-            </Section>
+                {/* Live lots already has top margin inside; reduce wrapper padding-top */}
+                <Section className="pt-0">
+                    <LiveLots items={items} activeIndex={active} onSelect={setActive} />
+                </Section>
 
-            <Section>
-                <AuctionRulesQuickView />
-            </Section>
+                <Section className="pt-0">
+                    <AuctionRulesQuickView />
+                </Section>
+            </div>
         </div>
     );
 }

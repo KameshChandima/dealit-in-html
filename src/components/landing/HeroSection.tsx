@@ -10,7 +10,6 @@ import {
     Users,
     TrendingUp,
     BadgeCheck,
-    Sparkles,
     Eye,
     Shield,
     Zap,
@@ -20,12 +19,17 @@ import {
     Timer,
 } from "lucide-react";
 
-// ============================================================
-// IMPORTANT: Adjust this import to match your project structure
-// ============================================================
 import LotDetailModal, { type LotItem } from "./LotDetailModal";
 
 export type Item = LotItem;
+
+type HeroSectionProps = {
+    current: Item;
+    active: number;
+    total: number;
+    onPrev: () => void;
+    onNext: () => void;
+};
 
 // ============================================================
 // Inline LiveCountdown
@@ -76,13 +80,23 @@ function LiveCountdownInline({
                 ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
                 : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400";
 
-    const dotColor = ended ? "bg-white/40" : danger ? "bg-rose-400" : warn ? "bg-amber-400" : "bg-emerald-400";
+    const dotColor = ended
+        ? "bg-white/40"
+        : danger
+            ? "bg-rose-400"
+            : warn
+                ? "bg-amber-400"
+                : "bg-emerald-400";
+
     const sizeClass = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
 
     return (
         <div className={`inline-flex items-center gap-2 rounded-xl border ${colors} ${sizeClass}`}>
             <span className="relative flex h-2 w-2">
-                <span className={`absolute inline-flex h-full w-full rounded-full ${dotColor} ${!ended ? "animate-ping" : ""} opacity-60`} />
+                <span
+                    className={`absolute inline-flex h-full w-full rounded-full ${dotColor} ${!ended ? "animate-ping" : ""
+                        } opacity-60`}
+                />
                 <span className={`relative inline-flex h-2 w-2 rounded-full ${dotColor}`} />
             </span>
             {showIcon && <Timer className="h-4 w-4" />}
@@ -92,19 +106,18 @@ function LiveCountdownInline({
 }
 
 // ============================================================
-// Utility Functions
+// Utils
 // ============================================================
 function parseLkr(value: string) {
     const num = Number(String(value).replace(/[^\d]/g, ""));
     return Number.isFinite(num) ? num : 0;
 }
-
 function formatLkr(n: number) {
     return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
 }
 
 // ============================================================
-// Stat Card Component
+// Stat Card
 // ============================================================
 function StatCard({
     icon,
@@ -117,11 +130,24 @@ function StatCard({
     value: string;
     accent: "emerald" | "cyan" | "violet";
 }) {
-    const styles = {
-        emerald: { bg: "from-emerald-500/10 to-emerald-500/5", border: "border-emerald-500/20", iconBg: "bg-emerald-500/20 text-emerald-400" },
-        cyan: { bg: "from-cyan-500/10 to-cyan-500/5", border: "border-cyan-500/20", iconBg: "bg-cyan-500/20 text-cyan-400" },
-        violet: { bg: "from-violet-500/10 to-violet-500/5", border: "border-violet-500/20", iconBg: "bg-violet-500/20 text-violet-400" },
-    }[accent];
+    const styles =
+        {
+            emerald: {
+                bg: "from-emerald-500/10 to-emerald-500/5",
+                border: "border-emerald-500/20",
+                iconBg: "bg-emerald-500/20 text-emerald-400",
+            },
+            cyan: {
+                bg: "from-cyan-500/10 to-cyan-500/5",
+                border: "border-cyan-500/20",
+                iconBg: "bg-cyan-500/20 text-cyan-400",
+            },
+            violet: {
+                bg: "from-violet-500/10 to-violet-500/5",
+                border: "border-violet-500/20",
+                iconBg: "bg-violet-500/20 text-violet-400",
+            },
+        }[accent];
 
     return (
         <div className={`rounded-2xl border ${styles.border} bg-gradient-to-br ${styles.bg} p-3 sm:p-4`}>
@@ -129,13 +155,13 @@ function StatCard({
                 <div className={`grid h-9 w-9 place-items-center rounded-xl ${styles.iconBg}`}>{icon}</div>
                 <span className="text-xs text-white/50">{label}</span>
             </div>
-            <div className="mt-2 text-base sm:text-lg font-black text-white">{value}</div>
+            <div className="mt-2 text-base font-black text-white sm:text-lg">{value}</div>
         </div>
     );
 }
 
 // ============================================================
-// Main Component
+// HeroSection (default export + typed props) ✅
 // ============================================================
 export default function HeroSection({
     current,
@@ -143,13 +169,7 @@ export default function HeroSection({
     total,
     onPrev,
     onNext,
-}: {
-    current: Item;
-    active: number;
-    total: number;
-    onPrev: () => void;
-    onNext: () => void;
-}) {
+}: HeroSectionProps) {
     const [mounted, setMounted] = useState(false);
     const [detailsOpen, setDetailsOpen] = useState(false);
     const [imageLoaded, setImageLoaded] = useState(false);
@@ -172,12 +192,9 @@ export default function HeroSection({
         return () => window.clearInterval(id);
     }, [detailsOpen, onNext]);
 
-    useEffect(() => {
-        setImageLoaded(false);
-    }, [current.id]);
+    useEffect(() => setImageLoaded(false), [current.id]);
 
     const basePrice = useMemo(() => parseLkr(current.price), [current.price]);
-
     const currentBid = useMemo(() => {
         const seed = Array.from(current.id).reduce((a, c) => a + c.charCodeAt(0), 0);
         const jitter = ((seed % 18) - 6) / 100;
@@ -198,7 +215,10 @@ export default function HeroSection({
 
     const watchers = useMemo(() => bidders + Math.floor(bidders * 0.6), [bidders]);
 
-    const endAt = useMemo(() => current.endAt ?? getEndTime(current.id), [current.endAt, current.id]);
+    const endAt = useMemo(
+        () => current.endAt ?? getEndTime(current.id),
+        [current.endAt, current.id]
+    );
 
     const itemWithEndAt = useMemo(() => ({ ...current, endAt }), [current, endAt]);
 
@@ -214,57 +234,91 @@ export default function HeroSection({
 
                 <div className="relative px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
                     <div className="mx-auto max-w-7xl">
-                        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 items-center">
-                            {/* Left: Content */}
+                        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                            {/* Left */}
                             <div className="order-2 lg:order-1">
                                 <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2">
                                     <span className="relative flex h-2.5 w-2.5">
                                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                                         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                                     </span>
-                                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">{current.tag} • Live Auction</span>
+                                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                                        {current.tag} • Live Auction
+                                    </span>
                                 </div>
 
                                 <div key={current.id} className="mt-6 animate-[heroFadeIn_400ms_ease-out]">
                                     <h1 className="text-4xl font-black leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
                                         {current.title}
-                                        <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white/60 to-white/40">{current.subtitle}</span>
+                                        <span className="block bg-gradient-to-r from-white/60 to-white/40 bg-clip-text text-transparent">
+                                            {current.subtitle}
+                                        </span>
                                     </h1>
                                     <p className="mt-6 max-w-lg text-base leading-relaxed text-white/50 sm:text-lg">
-                                        Bid on verified premium timepieces with real-time updates. Place quick bids, track time left, and win authenticated lots.
+                                        Bid on verified premium timepieces with real-time updates. Place quick bids, track time
+                                        left, and win authenticated lots.
                                     </p>
                                 </div>
 
                                 <div className="mt-8 grid grid-cols-3 gap-3 sm:gap-4">
-                                    <StatCard icon={<TrendingUp className="h-5 w-5" />} label="Current Bid" value={formatLkr(currentBid)} accent="emerald" />
-                                    <StatCard icon={<Users className="h-5 w-5" />} label="Bidders" value={`${bidders}`} accent="cyan" />
-                                    <StatCard icon={<Eye className="h-5 w-5" />} label="Watching" value={`${watchers}`} accent="violet" />
+                                    <StatCard
+                                        icon={<TrendingUp className="h-5 w-5" />}
+                                        label="Current Bid"
+                                        value={formatLkr(currentBid)}
+                                        accent="emerald"
+                                    />
+                                    <StatCard
+                                        icon={<Users className="h-5 w-5" />}
+                                        label="Bidders"
+                                        value={`${bidders}`}
+                                        accent="cyan"
+                                    />
+                                    <StatCard
+                                        icon={<Eye className="h-5 w-5" />}
+                                        label="Watching"
+                                        value={`${watchers}`}
+                                        accent="violet"
+                                    />
                                 </div>
 
                                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                                    <button type="button" onClick={() => setDetailsOpen(true)} className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl px-8 py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]">
+                                    <button
+                                        type="button"
+                                        onClick={() => setDetailsOpen(true)}
+                                        className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl px-8 py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                    >
                                         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-emerald-400 to-cyan-500" />
-                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                                         <Gavel className="relative h-5 w-5" />
                                         <span className="relative">Place Bid</span>
                                         <ArrowRight className="relative h-5 w-5 transition-transform group-hover:translate-x-1" />
                                     </button>
 
-                                    <Link href="/auctions" className="group inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/10 bg-white/5 px-6 py-4 font-semibold text-white/80 transition-all hover:bg-white/10 hover:border-white/20">
+                                    <Link
+                                        href="/auctions"
+                                        className="group inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/10 bg-white/5 px-6 py-4 font-semibold text-white/80 transition-all hover:border-white/20 hover:bg-white/10"
+                                    >
                                         <Play className="h-5 w-5" />
                                         Explore Auctions
                                         <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                                     </Link>
                                 </div>
 
-                                <div className="mt-4 flex items-center gap-4 text-sm text-white/40">
-                                    <span className="flex items-center gap-1.5"><Zap className="h-4 w-4 text-amber-400" />Min bid: <span className="font-semibold text-white/60">{formatLkr(currentBid + increment)}</span></span>
+                                <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-white/40">
+                                    <span className="flex items-center gap-1.5">
+                                        <Zap className="h-4 w-4 text-amber-400" />
+                                        Min bid:{" "}
+                                        <span className="font-semibold text-white/60">{formatLkr(currentBid + increment)}</span>
+                                    </span>
                                     <span className="h-1 w-1 rounded-full bg-white/20" />
-                                    <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-emerald-400" />Verified seller</span>
+                                    <span className="flex items-center gap-1.5">
+                                        <Shield className="h-4 w-4 text-emerald-400" />
+                                        Verified seller
+                                    </span>
                                 </div>
                             </div>
 
-                            {/* Right: Image */}
+                            {/* Right */}
                             <div className="order-1 lg:order-2">
                                 <div className="relative">
                                     <div className="absolute -inset-4 rounded-[40px] bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-violet-500/20 blur-2xl opacity-50" />
@@ -273,40 +327,70 @@ export default function HeroSection({
                                         <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500" />
 
                                         <div className="relative p-6 sm:p-8">
-                                            <div className="flex items-center justify-between mb-4">
+                                            <div className="mb-4 flex items-center justify-between">
                                                 <LiveCountdownInline endAt={endAt} size="md" />
                                                 <div className="flex items-center gap-2">
-                                                    <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">{current.brand}</span>
-                                                    <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">{current.category}</span>
+                                                    <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">
+                                                        {current.brand}
+                                                    </span>
+                                                    <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">
+                                                        {current.category}
+                                                    </span>
                                                 </div>
                                             </div>
 
-                                            <button type="button" onClick={() => setDetailsOpen(true)} className="group relative w-full aspect-square cursor-pointer outline-none" aria-label="View lot details">
+                                            <button
+                                                type="button"
+                                                onClick={() => setDetailsOpen(true)}
+                                                className="group relative aspect-square w-full cursor-pointer outline-none"
+                                                aria-label="View lot details"
+                                            >
                                                 <div className="pointer-events-none absolute inset-0">
                                                     <div className="absolute left-[15%] top-[15%] h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl transition-all duration-500 group-hover:bg-emerald-500/30" />
-                                                    <div className="absolute right-[15%] bottom-[15%] h-40 w-40 rounded-full bg-cyan-500/15 blur-3xl transition-all duration-500 group-hover:bg-cyan-500/25" />
+                                                    <div className="absolute bottom-[15%] right-[15%] h-40 w-40 rounded-full bg-cyan-500/15 blur-3xl transition-all duration-500 group-hover:bg-cyan-500/25" />
                                                     <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.08),transparent_60%)]" />
                                                 </div>
 
-                                                {!imageLoaded && <div className="absolute inset-0 flex items-center justify-center"><div className="h-3/4 w-3/4 animate-pulse rounded-2xl bg-white/5" /></div>}
+                                                {!imageLoaded && (
+                                                    <div className="absolute inset-0 flex items-center justify-center">
+                                                        <div className="h-3/4 w-3/4 animate-pulse rounded-2xl bg-white/5" />
+                                                    </div>
+                                                )}
 
-                                                <div key={current.id} className={`absolute inset-0 transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"}`}>
-                                                    <Image src={current.image} alt={current.title} fill priority className="object-contain p-4 drop-shadow-[0_35px_80px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105" onLoad={() => setImageLoaded(true)} />
+                                                <div
+                                                    key={current.id}
+                                                    className={`absolute inset-0 transition-all duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"
+                                                        }`}
+                                                >
+                                                    <Image
+                                                        src={current.image}
+                                                        alt={current.title}
+                                                        fill
+                                                        priority
+                                                        className="object-contain p-4 drop-shadow-[0_35px_80px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105"
+                                                        onLoad={() => setImageLoaded(true)}
+                                                    />
                                                 </div>
 
                                                 <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
-                                                    <span className="flex items-center gap-2 rounded-xl bg-white/10 border border-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm"><Eye className="h-4 w-4" />View Details & Bid</span>
+                                                    <span className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm">
+                                                        <Eye className="h-4 w-4" />
+                                                        View Details & Bid
+                                                    </span>
                                                 </div>
                                             </button>
 
                                             <div className="mt-4 flex items-center justify-between">
                                                 <div>
-                                                    <div className="text-xs font-semibold uppercase tracking-wider text-white/40">Lot {current.id}</div>
+                                                    <div className="text-xs font-semibold uppercase tracking-wider text-white/40">
+                                                        Lot {current.id}
+                                                    </div>
                                                     <div className="mt-1 text-lg font-black text-white">{formatLkr(currentBid)}</div>
                                                 </div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 text-xs font-bold text-emerald-400"><BadgeCheck className="h-3.5 w-3.5" />Verified</span>
-                                                </div>
+                                                <span className="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-400">
+                                                    <BadgeCheck className="h-3.5 w-3.5" />
+                                                    Verified
+                                                </span>
                                             </div>
                                         </div>
                                     </div>
@@ -316,24 +400,57 @@ export default function HeroSection({
 
                         {/* Navigation */}
                         <div className="mt-10 flex items-center justify-center gap-6">
-                            <button onClick={onPrev} className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-white/10 bg-white/5 text-white/70 shadow-lg transition-all hover:bg-white/10 hover:border-white/20 active:scale-95" aria-label="Previous"><ChevronLeft className="h-6 w-6" /></button>
+                            <button
+                                onClick={onPrev}
+                                className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-white/10 bg-white/5 text-white/70 shadow-lg transition-all hover:border-white/20 hover:bg-white/10 active:scale-95"
+                                aria-label="Previous"
+                            >
+                                <ChevronLeft className="h-6 w-6" />
+                            </button>
 
                             <div className="flex items-center gap-2">
                                 {Array.from({ length: total }).map((_, i) => (
-                                    <button key={i} onClick={() => { const diff = i - active; if (diff > 0) for (let j = 0; j < diff; j++) onNext(); else for (let j = 0; j < -diff; j++) onPrev(); }} className={`h-2.5 rounded-full transition-all duration-300 ${i === active ? "w-10 bg-gradient-to-r from-emerald-400 to-cyan-400" : "w-2.5 bg-white/20 hover:bg-white/40"}`} aria-label={`Go to slide ${i + 1}`} />
+                                    <button
+                                        key={i}
+                                        onClick={() => {
+                                            const diff = i - active;
+                                            if (diff > 0) for (let j = 0; j < diff; j++) onNext();
+                                            else for (let j = 0; j < -diff; j++) onPrev();
+                                        }}
+                                        className={`h-2.5 rounded-full transition-all duration-300 ${i === active
+                                                ? "w-10 bg-gradient-to-r from-emerald-400 to-cyan-400"
+                                                : "w-2.5 bg-white/20 hover:bg-white/40"
+                                            }`}
+                                        aria-label={`Go to slide ${i + 1}`}
+                                    />
                                 ))}
                             </div>
 
-                            <button onClick={onNext} className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-white/10 bg-white/5 text-white/70 shadow-lg transition-all hover:bg-white/10 hover:border-white/20 active:scale-95" aria-label="Next"><ChevronRight className="h-6 w-6" /></button>
+                            <button
+                                onClick={onNext}
+                                className="grid h-14 w-14 place-items-center rounded-2xl border-2 border-white/10 bg-white/5 text-white/70 shadow-lg transition-all hover:border-white/20 hover:bg-white/10 active:scale-95"
+                                aria-label="Next"
+                            >
+                                <ChevronRight className="h-6 w-6" />
+                            </button>
                         </div>
 
                         {/* Trust indicators */}
                         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-white/40">
-                            <span className="flex items-center gap-2"><Shield className="h-5 w-5 text-emerald-400" />Secure Bidding</span>
+                            <span className="flex items-center gap-2">
+                                <Shield className="h-5 w-5 text-emerald-400" />
+                                Secure Bidding
+                            </span>
                             <span className="h-1 w-1 rounded-full bg-white/20" />
-                            <span className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-cyan-400" />Verified Sellers</span>
+                            <span className="flex items-center gap-2">
+                                <BadgeCheck className="h-5 w-5 text-cyan-400" />
+                                Verified Sellers
+                            </span>
                             <span className="h-1 w-1 rounded-full bg-white/20" />
-                            <span className="flex items-center gap-2"><Clock className="h-5 w-5 text-violet-400" />Real-time Updates</span>
+                            <span className="flex items-center gap-2">
+                                <Clock className="h-5 w-5 text-violet-400" />
+                                Real-time Updates
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -346,15 +463,24 @@ export default function HeroSection({
                     onClose={() => setDetailsOpen(false)}
                     onPrev={onPrev}
                     onNext={onNext}
-                    showNavigation={true}
+                    showNavigation
                     currentIndex={active}
                     totalItems={total}
                 />
             )}
 
             <style jsx global>{`
-                @keyframes heroFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-            `}</style>
+        @keyframes heroFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `}</style>
         </>
     );
 }
