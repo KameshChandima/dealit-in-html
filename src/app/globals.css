@@ -1,3 +1,53 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --color-bg-primary: #070a12;
+        --color-bg-secondary: #0b1220;
+        --color-bg-tertiary: #121a2b;
+        --color-bg-card: #0d1525;
+        --color-border: rgba(255, 255, 255, 0.08);
+        --color-text-primary: #ffffff;
+        --color-text-secondary: rgba(255, 255, 255, 0.82);
+        --color-text-tertiary: rgba(255, 255, 255, 0.65);
+        --color-text-muted: rgba(255, 255, 255, 0.45);
+        --color-accent-primary: #34d399;
+        --color-glow-primary: rgba(16, 185, 129, 0.2);
+    }
+
+    body {
+        @apply bg-[#070A12] text-white;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-2xl border border-white/10 bg-white/5 shadow-xl;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl border border-transparent font-semibold transition;
+    }
+
+    .btn-primary {
+        @apply bg-emerald-500 text-white hover:bg-emerald-400;
+    }
+
+    .btn-secondary {
+        @apply border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold uppercase tracking-wide;
+    }
+
+    .badge-live {
+        @apply border-emerald-500/30 bg-emerald-500/15 text-emerald-300;
+    }
+
+    .input {
+        @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-emerald-500/50 focus:bg-white/10;
+    }
+}

@@ -40,10 +40,10 @@ import {
 // Navigation Items
 // ============================================================
 const nav = [
-    { name: "Watches", href: "/watches", icon: Clock },
-    { name: "Collections", href: "/collections", icon: Crown },
+    { name: "Products", href: "/products", icon: Package },
+    { name: "Create", href: "/products/new", icon: Sparkles },
     { name: "Auctions", href: "/auctions", icon: Gavel },
-    { name: "About", href: "/about", icon: Sparkles },
+    { name: "About", href: "/about", icon: Info },
 ];
 
 const quickLinks = [
@@ -584,7 +584,7 @@ export default function AppNavbar() {
                                     <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
                                     <input
                                         type="text"
-                                        placeholder="Search auctions..."
+                                        placeholder="Search products..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                         onFocus={() => { setSearchFocused(true); setNotificationsOpen(false); setProfileOpen(false); }}
@@ -732,7 +732,7 @@ export default function AppNavbar() {
                                     <div className="relative">
                                         <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
                                         <input
-                                            placeholder="Search auctions..."
+                                            placeholder="Search products..."
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             className="w-full rounded-xl border-2 border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-emerald-500/50 focus:bg-white/10"
