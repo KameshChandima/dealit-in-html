@@ -1,0 +1,10 @@
+RewriteEngine On
+
+# Handle Next.js static files via Node (not Apache)
+RewriteCond %{REQUEST_URI} ^/_next/
+RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
+
+# Proxy everything else to Node app
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
