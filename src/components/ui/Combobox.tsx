@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Check, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type ComboOption = { value: string; label: string };
 
@@ -24,6 +24,11 @@ export default function Combobox({
     const [q, setQ] = useState("");
     const wrapRef = useRef<HTMLDivElement | null>(null);
 
+    const close = useCallback(() => {
+        setOpen(false);
+        setQ("");
+    }, []);
+
     const selected = useMemo(
         () => options.find((o) => o.value === value)?.label ?? "",
         [options, value]
@@ -38,15 +43,11 @@ export default function Combobox({
     useEffect(() => {
         const onDown = (e: MouseEvent) => {
             if (!wrapRef.current) return;
-            if (!wrapRef.current.contains(e.target as Node)) setOpen(false);
+            if (!wrapRef.current.contains(e.target as Node)) close();
         };
         window.addEventListener("mousedown", onDown);
         return () => window.removeEventListener("mousedown", onDown);
-    }, []);
-
-    useEffect(() => {
-        if (!open) setQ("");
-    }, [open]);
+    }, [close]);
 
     return (
         <div ref={wrapRef} className={`relative ${className}`}>
@@ -58,7 +59,13 @@ export default function Combobox({
 
             <button
                 type="button"
-                onClick={() => setOpen((s) => !s)}
+                onClick={() =>
+                    setOpen((s) => {
+                        const next = !s;
+                        if (!next) setQ("");
+                        return next;
+                    })
+                }
                 className={[
                     "flex h-11 w-full items-center justify-between gap-3 rounded-2xl border",
                     "border-white/10 bg-white/[0.04] px-4 text-left",
@@ -105,7 +112,7 @@ export default function Combobox({
                                         type="button"
                                         onClick={() => {
                                             onChange(o.value);
-                                            setOpen(false);
+                                            close();
                                         }}
                                         className={[
                                             "flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition",

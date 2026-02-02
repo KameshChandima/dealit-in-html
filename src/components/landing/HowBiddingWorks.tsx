@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeCheck, Gavel, Trophy, ArrowRight, Sparkles, Play, CheckCircle2 } from "lucide-react";
+import { BadgeCheck, Gavel, Trophy, ArrowRight, Play, CheckCircle2 } from "lucide-react";
 
 type Step = {
     n: string;
@@ -78,13 +78,13 @@ function getStyles(accent: Step["accent"]) {
 
 export default function HowBiddingWorks() {
     return (
-        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a0f1a] to-[#060912]">
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#0a0f1a] dark:to-[#060912] dark:text-white transition-colors duration-300">
             {/* Background effects */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-500/[0.07] blur-[150px]" />
-                <div className="absolute -right-40 top-20 h-[500px] w-[500px] rounded-full bg-violet-500/[0.07] blur-[150px]" />
-                <div className="absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full bg-cyan-500/[0.05] blur-[150px]" />
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:32px_32px]" />
+                <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-500/[0.06] blur-[150px] dark:bg-emerald-500/[0.07]" />
+                <div className="absolute -right-40 top-20 h-[500px] w-[500px] rounded-full bg-violet-500/[0.06] blur-[150px] dark:bg-violet-500/[0.07]" />
+                <div className="absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full bg-cyan-500/[0.04] blur-[150px] dark:bg-cyan-500/[0.05]" />
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:32px_32px] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]" />
             </div>
 
             <div className="relative p-5 sm:p-7 lg:p-8">
@@ -92,16 +92,16 @@ export default function HowBiddingWorks() {
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0">
                         <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-2">
-                            <Play className="h-4 w-4 text-cyan-400" />
-                            <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                            <Play className="h-4 w-4 text-cyan-500 dark:text-cyan-400" />
+                            <span className="text-xs font-bold uppercase tracking-wider text-cyan-500 dark:text-cyan-400">
                                 Getting Started
                             </span>
                         </div>
 
-                        <h3 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl">
+                        <h3 className="mt-4 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                             How Bidding Works
                         </h3>
-                        <p className="mt-2 max-w-xl text-base text-white/50">
+                        <p className="mt-2 max-w-xl text-base text-slate-600 dark:text-white/50">
                             Three simple steps to start bidding with confidence and win premium lots.
                         </p>
                     </div>
@@ -118,12 +118,16 @@ export default function HowBiddingWorks() {
                             <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
                         </Link>
 
-                        <Link
-                            href="/auctions"
-                            className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/10 bg-white/5 px-5 py-3 font-semibold text-white/80 transition hover:bg-white/10"
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const el = document.getElementById("live-lots");
+                                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                            className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white/80 dark:hover:bg-white/10"
                         >
                             Browse Auctions
-                        </Link>
+                        </button>
                     </div>
                 </div>
 
@@ -145,25 +149,25 @@ export default function HowBiddingWorks() {
                 </div>
 
                 {/* Bottom stats */}
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-cyan-400 bg-cyan-50/50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
                     <div className="text-center">
-                        <div className="text-2xl font-black text-white">2min</div>
-                        <div className="text-xs text-white/40">Avg. Setup Time</div>
+                        <div className="text-2xl font-black text-emerald-400 dark:text-emerald-400">2min</div>
+                        <div className="text-xs text-gray-500 dark:text-white/40">Avg. Setup Time</div>
                     </div>
-                    <div className="h-8 w-px bg-white/10" />
-                    <div className="text-center">
-                        <div className="text-2xl font-black text-emerald-400">99.9%</div>
-                        <div className="text-xs text-white/40">Uptime</div>
+                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
+                        <div className="text-center">
+                        <div className="text-2xl font-black text-yellow-500 dark:text-emerald-400">99.9%</div>
+                    <div className="text-xs text-gray-500 dark:text-white/40">Uptime</div>
                     </div>
-                    <div className="h-8 w-px bg-white/10" />
-                    <div className="text-center">
-                        <div className="text-2xl font-black text-cyan-400">24/7</div>
-                        <div className="text-xs text-white/40">Support</div>
+                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
+                        <div className="text-center">
+                        <div className="text-2xl font-black text-cyan-400 dark:text-cyan-400">24/7</div>
+                    <div className="text-xs text-gray-500 dark:text-white/40">Support</div>
                     </div>
-                    <div className="h-8 w-px bg-white/10" />
-                    <div className="text-center">
-                        <div className="text-2xl font-black text-violet-400">100%</div>
-                        <div className="text-xs text-white/40">Secure</div>
+                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
+                        <div className="text-center">
+                        <div className="text-2xl font-black text-violet-400 dark:text-violet-400">100%</div>
+                        <div className="text-xs text-gray-500 dark:text-white/40">Secure</div>
                     </div>
                 </div>
             </div>
@@ -189,7 +193,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
 
     return (
         <div
-            className={`group relative overflow-hidden rounded-2xl border-2 border-white/10 bg-[#0c1220] transition-all duration-300 hover:border-white/20 ${s.glow}`}
+            className={`group relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-md dark:border-white/10 dark:bg-[#0c1220] dark:hover:border-white/20 ${s.glow}`}
             style={{ animation: `stepIn 500ms ease-out ${index * 100}ms both` }}
         >
             {/* Top gradient accent */}
@@ -216,7 +220,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
                                 <div className="text-white">{step.icon}</div>
                             </div>
                             {/* Step number */}
-                            <div className={`absolute -bottom-2 -right-2 grid h-7 w-7 place-items-center rounded-full bg-[#0c1220] border-2 ${s.border}`}>
+                            <div className={`absolute -bottom-2 -right-2 grid h-7 w-7 place-items-center rounded-full bg-white border-2 ${s.border} dark:bg-[#0c1220]`}>
                                 <span className={`text-xs font-black ${s.text}`}>{step.n}</span>
                             </div>
                         </div>
@@ -225,7 +229,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
                             <span className={`text-[10px] font-bold uppercase tracking-wider ${s.text}`}>
                                 Step {step.n}
                             </span>
-                            <h4 className="mt-0.5 text-lg font-bold text-white">{step.title}</h4>
+                            <h4 className="mt-0.5 text-lg font-bold text-slate-900 dark:text-white">{step.title}</h4>
                         </div>
                     </div>
 
@@ -236,14 +240,14 @@ function StepCard({ step, index }: { step: Step; index: number }) {
                 </div>
 
                 {/* Description */}
-                <p className="mt-4 text-sm leading-relaxed text-white/60">
+                <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-white/60">
                     {step.desc}
                 </p>
 
                 {/* Features list */}
                 <div className="mt-4 space-y-2">
                     {step.features.map((feature, i) => (
-                        <div key={i} className="flex items-center gap-2 text-sm text-white/50">
+                        <div key={i} className="flex items-center gap-2 text-sm text-slate-600 dark:text-white/50">
                             <CheckCircle2 className={`h-4 w-4 ${s.text}`} />
                             <span>{feature}</span>
                         </div>
@@ -262,7 +266,7 @@ function StepCard({ step, index }: { step: Step; index: number }) {
                 {/* Bottom connector dot */}
                 <div className="mt-4 flex items-center gap-2">
                     <span className={`h-2.5 w-2.5 rounded-full bg-gradient-to-r ${s.gradient}`} />
-                    <span className="text-xs text-white/40">Fast, clear, and secure</span>
+                    <span className="text-xs text-gray-500 dark:text-white/40">Fast, clear, and secure</span>
                 </div>
             </div>
         </div>

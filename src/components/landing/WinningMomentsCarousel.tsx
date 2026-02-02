@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     ChevronLeft,
     ChevronRight,
-    Sparkles,
     Trophy,
     PartyPopper,
     ShieldCheck,
@@ -118,8 +117,8 @@ function WinnerAvatar({ label, active }: { label: string; active?: boolean }) {
     return (
         <div
             className={`grid h-10 w-10 place-items-center rounded-xl border-2 text-xs font-black transition-all ${active
-                    ? "border-emerald-500/50 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-400 scale-110"
-                    : "border-white/10 bg-white/5 text-white/50"
+                    ? "border-emerald-500/50 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 text-emerald-500 scale-110 dark:text-emerald-400"
+                    : "border-slate-200 bg-slate-50 text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-white/50"
                 }`}
             title={label}
         >
@@ -145,8 +144,13 @@ export default function WinningMomentsCarousel({
     const total = items.length;
     const current = items[active];
 
-    const prev = () => setActive((p) => (p - 1 + total) % total);
-    const next = () => setActive((p) => (p + 1) % total);
+    const prev = useCallback(() => {
+        setActive((p) => (p - 1 + total) % total);
+    }, [total]);
+
+    const next = useCallback(() => {
+        setActive((p) => (p + 1) % total);
+    }, [total]);
 
     useEffect(() => {
         if (hovering || total <= 1) return;
@@ -154,11 +158,16 @@ export default function WinningMomentsCarousel({
         return () => {
             if (intervalRef.current) window.clearInterval(intervalRef.current);
         };
-    }, [hovering, total]);
+    }, [hovering, total, next]);
 
     useEffect(() => {
         if (!current?.id) return;
-        setBurstKey(`${current.id}-${Date.now()}`);
+        // Update burst key asynchronously to avoid synchronous setState in the
+        // effect body and to keep it pure (no Date.now).
+        const id = setTimeout(() => {
+            setBurstKey(current.id);
+        }, 0);
+        return () => clearTimeout(id);
     }, [current?.id]);
 
     useEffect(() => {
@@ -168,7 +177,7 @@ export default function WinningMomentsCarousel({
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [total]);
+    }, [prev, next, total]);
 
     if (!current) return null;
 
@@ -176,16 +185,16 @@ export default function WinningMomentsCarousel({
 
     return (
         <section
-            className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a0f1a] to-[#060912]"
+            className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#0a0f1a] dark:to-[#060912] dark:text-white transition-colors duration-300"
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
         >
             {/* Background effects */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-40 -top-40 h-[600px] w-[600px] rounded-full bg-emerald-500/[0.08] blur-[180px]" />
-                <div className="absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-violet-500/[0.08] blur-[180px]" />
-                <div className="absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full bg-amber-500/[0.05] blur-[150px]" />
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:32px_32px]" />
+                <div className="absolute -left-40 -top-40 h-[600px] w-[600px] rounded-full bg-emerald-500/[0.06] blur-[180px] dark:bg-emerald-500/[0.08]" />
+                <div className="absolute -right-40 top-0 h-[600px] w-[600px] rounded-full bg-violet-500/[0.06] blur-[180px] dark:bg-violet-500/[0.08]" />
+                <div className="absolute -bottom-40 left-1/3 h-[500px] w-[500px] rounded-full bg-amber-500/[0.04] blur-[150px] dark:bg-amber-500/[0.05]" />
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:32px_32px] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]" />
             </div>
 
             <div className="relative p-5 sm:p-6 lg:p-8">
@@ -193,16 +202,16 @@ export default function WinningMomentsCarousel({
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-2">
-                            <Trophy className="h-4 w-4 text-amber-400" />
-                            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                            <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                            <span className="text-xs font-bold uppercase tracking-wider text-amber-500 dark:text-amber-400">
                                 Live Wins
                             </span>
                         </div>
 
-                        <h3 className="mt-4 text-2xl font-black tracking-tight text-white sm:text-3xl">
+                        <h3 className="mt-4 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                             {title}
                         </h3>
-                        <p className="mt-2 max-w-xl text-base text-white/50">{subtitle}</p>
+                        <p className="mt-2 max-w-xl text-base text-slate-600 dark:text-white/50">{subtitle}</p>
                     </div>
 
                     {/* Navigation */}
@@ -210,7 +219,7 @@ export default function WinningMomentsCarousel({
                         <button
                             type="button"
                             onClick={prev}
-                            className="grid h-12 w-12 place-items-center rounded-xl border-2 border-white/10 bg-white/5 text-white/70 transition-all hover:bg-white/10 hover:text-white active:scale-95"
+                            className="grid h-12 w-12 place-items-center rounded-xl border-2 border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
                             aria-label="Previous"
                         >
                             <ChevronLeft className="h-5 w-5" />
@@ -218,7 +227,7 @@ export default function WinningMomentsCarousel({
                         <button
                             type="button"
                             onClick={next}
-                            className="grid h-12 w-12 place-items-center rounded-xl border-2 border-white/10 bg-white/5 text-white/70 transition-all hover:bg-white/10 hover:text-white active:scale-95"
+                            className="grid h-12 w-12 place-items-center rounded-xl border-2 border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
                             aria-label="Next"
                         >
                             <ChevronRight className="h-5 w-5" />
@@ -229,7 +238,7 @@ export default function WinningMomentsCarousel({
                 {/* Main Content */}
                 <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
                     {/* Hero Win Card */}
-                    <div className="relative overflow-hidden rounded-2xl border-2 border-white/10 bg-[#0c1220]">
+                    <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#0c1220] transition-colors">
                         {/* Celebration gradient top */}
                         <div className="h-1.5 w-full bg-gradient-to-r from-amber-500 via-emerald-500 to-cyan-500" />
 
@@ -238,30 +247,30 @@ export default function WinningMomentsCarousel({
 
                         {/* Glow effects */}
                         <div className="pointer-events-none absolute inset-0">
-                            <div className="absolute left-[10%] top-[10%] h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
-                            <div className="absolute right-[10%] top-[20%] h-40 w-40 rounded-full bg-amber-500/15 blur-3xl" />
-                            <div className="absolute bottom-[10%] left-[30%] h-40 w-40 rounded-full bg-cyan-500/15 blur-3xl" />
+                            <div className="absolute left-[10%] top-[10%] h-40 w-40 rounded-full bg-emerald-500/15 blur-3xl dark:bg-emerald-500/20" />
+                            <div className="absolute right-[10%] top-[20%] h-40 w-40 rounded-full bg-amber-500/10 blur-3xl dark:bg-amber-500/15" />
+                            <div className="absolute bottom-[10%] left-[30%] h-40 w-40 rounded-full bg-cyan-500/10 blur-3xl dark:bg-cyan-500/15" />
                         </div>
 
                         <div className="relative p-5 sm:p-6">
                             <div key={current.id} className="animate-[winSlide_350ms_ease-out]">
                                 {/* Badges row */}
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-500 dark:text-amber-400">
                                         <Crown className="h-3.5 w-3.5" />
                                         Winner
                                     </span>
-                                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-400">
+                                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-500 dark:text-emerald-400">
                                         <ShieldCheck className="h-3.5 w-3.5" />
                                         Verified
                                     </span>
                                     {current.badge && (
-                                        <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-400">
+                                        <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-500 dark:text-violet-400">
                                             <Flame className="h-3.5 w-3.5" />
                                             {current.badge}
                                         </span>
                                     )}
-                                    <span className="ml-auto flex items-center gap-1.5 text-xs text-white/40">
+                                    <span className="ml-auto flex items-center gap-1.5 text-xs text-slate-500 dark:text-white/40">
                                         <Clock className="h-3.5 w-3.5" />
                                         {current.when}
                                     </span>
@@ -271,21 +280,21 @@ export default function WinningMomentsCarousel({
                                 <div className="mt-5 grid gap-5 sm:grid-cols-[1fr_0.9fr] sm:items-center">
                                     {/* Left: Info */}
                                     <div>
-                                        <div className="flex items-center gap-2 text-sm text-white/60">
-                                            <span className="font-bold text-white">{current.user}</span>
-                                            <Verified className="h-4 w-4 text-emerald-400" />
+                                        <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-white/60">
+                                            <span className="font-bold text-slate-900 dark:text-white">{current.user}</span>
+                                            <Verified className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                                             <span>won</span>
                                         </div>
 
-                                        <h4 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+                                        <h4 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl dark:text-white">
                                             {current.item}
                                         </h4>
 
                                         <div className="mt-4">
-                                            <div className="text-xs font-bold uppercase tracking-wider text-white/40">
+                                            <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-white/40">
                                                 Winning Bid
                                             </div>
-                                            <div className="mt-1 text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 sm:text-5xl">
+                                            <div className="mt-1 text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-cyan-500 sm:text-5xl dark:from-emerald-400 dark:to-cyan-400">
                                                 {current.amount}
                                             </div>
                                         </div>
@@ -296,7 +305,7 @@ export default function WinningMomentsCarousel({
                                             <WinnerAvatar label="BidMaster" active={current.user === "BidMaster"} />
                                             <WinnerAvatar label="CollectorLK" active={current.user === "CollectorLK"} />
                                             <WinnerAvatar label="AucPro" active={current.user === "AucPro"} />
-                                            <div className="ml-2 flex items-center gap-1.5 text-xs text-white/40">
+                                            <div className="ml-2 flex items-center gap-1.5 text-xs text-slate-500 dark:text-white/40">
                                                 <Users className="h-3.5 w-3.5" />
                                                 +{12 + active} watching
                                             </div>
@@ -304,7 +313,7 @@ export default function WinningMomentsCarousel({
                                     </div>
 
                                     {/* Right: Image */}
-                                    <div className="relative rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-transparent p-4">
+                                    <div className="relative rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white p-4 dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16]">
                                         <div className="pointer-events-none absolute inset-0 rounded-2xl">
                                             <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/20 blur-3xl" />
                                             <div className="absolute -left-10 -bottom-10 h-32 w-32 rounded-full bg-amber-500/15 blur-3xl" />
@@ -325,7 +334,7 @@ export default function WinningMomentsCarousel({
 
                                 {/* Progress bar */}
                                 <div className="mt-6 space-y-3">
-                                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
                                         <div
                                             className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500 transition-all duration-500"
                                             style={{ width: `${progressPct}%` }}
@@ -339,14 +348,14 @@ export default function WinningMomentsCarousel({
                                                     key={i}
                                                     onClick={() => setActive(i)}
                                                     className={`h-2.5 rounded-full transition-all duration-300 ${i === active
-                                                            ? "w-8 bg-gradient-to-r from-emerald-400 to-cyan-400"
-                                                            : "w-2.5 bg-white/20 hover:bg-white/40"
+                                                            ? "w-8 bg-gradient-to-r from-emerald-500 to-cyan-500"
+                                                            : "w-2.5 bg-slate-300 hover:bg-slate-400 dark:bg-white/20 dark:hover:bg-white/40"
                                                         }`}
                                                     aria-label={`Go to ${i + 1}`}
                                                 />
                                             ))}
                                         </div>
-                                        <span className="text-xs text-white/40">
+                                        <span className="text-xs text-slate-500 dark:text-white/40">
                                             {active + 1} / {total} • Use ← → keys
                                         </span>
                                     </div>
@@ -356,13 +365,13 @@ export default function WinningMomentsCarousel({
                     </div>
 
                     {/* Side: Recent Winners List */}
-                    <div className="rounded-2xl border-2 border-white/10 bg-[#0c1220] p-4 sm:p-5">
+                    <div className="rounded-2xl border-2 border-slate-200 bg-white p-4 sm:p-5 shadow-sm dark:border-white/10 dark:bg-[#0c1220] transition-colors">
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-2">
-                                <Star className="h-4 w-4 text-amber-400" />
-                                <span className="text-sm font-bold text-white">Recent Winners</span>
+                                <Star className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                                <span className="text-sm font-bold text-slate-900 dark:text-white">Recent Winners</span>
                             </div>
-                            <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-400">
+                            <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-500 dark:text-emerald-400">
                                 <span className="relative flex h-1.5 w-1.5">
                                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -381,42 +390,42 @@ export default function WinningMomentsCarousel({
                                         onClick={() => setActive(idx)}
                                         className={`group flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all duration-200 ${isActive
                                                 ? "bg-emerald-500/15 border-2 border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.1)]"
-                                                : "bg-white/[0.02] border-2 border-transparent hover:bg-white/5 hover:border-white/10"
+                                                : "bg-slate-50 border-2 border-transparent hover:bg-slate-100 hover:border-slate-200 dark:bg-white/[0.02] dark:hover:bg-white/5 dark:hover:border-white/10"
                                             }`}
                                     >
-                                        <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition-colors ${isActive ? "border-amber-500/40 bg-amber-500/10" : "border-white/10 bg-white/5"
+                                        <div className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 transition-colors ${isActive ? "border-amber-500/40 bg-amber-500/10" : "border-slate-200 bg-slate-100 dark:border-white/10 dark:bg-white/5"
                                             }`}>
-                                            <Trophy className={`h-5 w-5 ${isActive ? "text-amber-400" : "text-white/50"}`} />
+                                            <Trophy className={`h-5 w-5 ${isActive ? "text-amber-500 dark:text-amber-400" : "text-slate-400 dark:text-white/50"}`} />
                                         </div>
 
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2">
-                                                <span className={`truncate text-sm font-bold ${isActive ? "text-white" : "text-white/80"}`}>
+                                                <span className={`truncate text-sm font-bold ${isActive ? "text-slate-900 dark:text-white" : "text-slate-700 dark:text-white/80"}`}>
                                                     {m.user}
                                                 </span>
                                                 {m.badge && (
-                                                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${isActive ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-white/50"
+                                                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${isActive ? "bg-emerald-500/20 text-emerald-500 dark:text-emerald-400" : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/50"
                                                         }`}>
                                                         {m.badge}
                                                     </span>
                                                 )}
                                             </div>
-                                            <div className="truncate text-xs text-white/40">{m.item}</div>
+                                            <div className="truncate text-xs text-slate-500 dark:text-white/40">{m.item}</div>
                                         </div>
 
                                         <div className="text-right shrink-0">
-                                            <div className={`text-sm font-bold ${isActive ? "text-emerald-400" : "text-white/60"}`}>
+                                            <div className={`text-sm font-bold ${isActive ? "text-emerald-500 dark:text-emerald-400" : "text-slate-600 dark:text-white/60"}`}>
                                                 {m.amount}
                                             </div>
-                                            <div className="text-[10px] text-white/30">{m.when}</div>
+                                            <div className="text-[10px] text-slate-400 dark:text-white/30">{m.when}</div>
                                         </div>
                                     </button>
                                 );
                             })}
                         </div>
 
-                        <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] py-3 text-xs text-white/40">
-                            <PartyPopper className="h-4 w-4 text-amber-400" />
+                        <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 py-3 text-xs text-slate-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/40">
+                            <PartyPopper className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                             Winners update in real-time
                         </div>
                     </div>

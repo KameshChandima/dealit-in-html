@@ -60,18 +60,27 @@ const trustBadges = [
 ];
 
 export default function AppFooter() {
+    const openGallery = () => {
+        if (typeof window === "undefined") return;
+        window.dispatchEvent(new CustomEvent("open-products-gallery"));
+    };
+    const openProfile = () => {
+        if (typeof window === "undefined") return;
+        window.dispatchEvent(new CustomEvent("open-profile-modal"));
+    };
+
     return (
-        <footer className="relative overflow-hidden border-t border-white/10 bg-gradient-to-b from-[#080c14] to-[#050810]">
+        <footer className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#080c14] dark:to-[#050810] dark:text-white transition-colors duration-300">
             {/* Background effects */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-40 top-0 h-[400px] w-[400px] rounded-full bg-emerald-500/[0.03] blur-[150px]" />
-                <div className="absolute -right-40 top-1/2 h-[400px] w-[400px] rounded-full bg-cyan-500/[0.03] blur-[150px]" />
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.01)_1px,transparent_1px)] bg-[size:40px_40px]" />
+                <div className="absolute -left-40 top-0 h-[400px] w-[400px] rounded-full bg-emerald-500/[0.06] blur-[150px] dark:bg-emerald-500/[0.03]" />
+                <div className="absolute -right-40 top-1/2 h-[400px] w-[400px] rounded-full bg-cyan-500/[0.06] blur-[150px] dark:bg-cyan-500/[0.03]" />
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.01)_1px,transparent_1px)]" />
             </div>
 
-            <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
                 {/* Trust Badges */}
-                <div className="border-b border-white/10 py-8">
+                <div className="border-b border-slate-200 py-8 dark:border-white/10">
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                         {trustBadges.map((badge, i) => {
                             const colors = {
@@ -87,7 +96,7 @@ export default function AppFooter() {
                                     className={`flex items-center gap-3 rounded-xl border bg-gradient-to-r p-4 ${colors}`}
                                 >
                                     {badge.icon}
-                                    <span className="text-sm font-semibold text-white/80">{badge.text}</span>
+                                    <span className="text-sm font-semibold text-slate-700 dark:text-white/80">{badge.text}</span>
                                 </div>
                             );
                         })}
@@ -104,26 +113,26 @@ export default function AppFooter() {
                                 D
                             </div>
                             <div>
-                                <div className="text-lg font-black tracking-wide text-white">DEAL IT</div>
-                                <div className="text-xs text-white/50">Premium Auctions</div>
+                                <div className="text-lg font-black tracking-wide text-slate-900 dark:text-white">DEAL IT</div>
+                                <div className="text-xs text-slate-500 dark:text-white/50">Premium Auctions</div>
                             </div>
                         </Link>
 
-                        <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/50">
+                        <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-white/50">
                             The premier destination for luxury watch auctions. Bid on verified timepieces from trusted sellers worldwide.
                         </p>
 
                         {/* Newsletter */}
                         <div className="mt-6">
-                            <div className="text-sm font-bold text-white">Subscribe to our newsletter</div>
-                            <p className="mt-1 text-xs text-white/40">Get updates on new auctions and exclusive offers.</p>
+                            <div className="text-sm font-bold text-slate-900 dark:text-white">Subscribe to our newsletter</div>
+                            <p className="mt-1 text-xs text-slate-500 dark:text-white/40">Get updates on new auctions and exclusive offers.</p>
                             <div className="mt-3 flex gap-2">
                                 <div className="relative flex-1">
-                                    <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />
+                                    <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-white/40" />
                                     <input
                                         type="email"
                                         placeholder="Enter your email"
-                                        className="w-full rounded-xl border-2 border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-emerald-500/50"
+                                        className="w-full rounded-xl border-2 border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500/50 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/30"
                                     />
                                 </div>
                                 <button className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white transition hover:opacity-90">
@@ -139,7 +148,7 @@ export default function AppFooter() {
                                     key={i}
                                     href={social.href}
                                     aria-label={social.label}
-                                    className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/50 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white"
+                                    className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white/50 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
                                 >
                                     {social.icon}
                                 </a>
@@ -150,47 +159,49 @@ export default function AppFooter() {
                     {/* Right: Links */}
                     <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
                         <div>
-                            <h4 className="text-sm font-bold text-white">Auctions</h4>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Auctions</h4>
                             <ul className="mt-4 space-y-3">
                                 {footerLinks.auctions.map((link) => (
                                     <li key={link.name}>
-                                        <Link
-                                            href={link.href}
-                                            className="group flex items-center gap-1 text-sm text-white/50 transition hover:text-white"
+                                        <button
+                                            type="button"
+                                            onClick={openGallery}
+                                            className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
                                         >
                                             {link.name}
                                             <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
-                                        </Link>
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
                         <div>
-                            <h4 className="text-sm font-bold text-white">Account</h4>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Account</h4>
                             <ul className="mt-4 space-y-3">
                                 {footerLinks.account.map((link) => (
                                     <li key={link.name}>
-                                        <Link
-                                            href={link.href}
-                                            className="group flex items-center gap-1 text-sm text-white/50 transition hover:text-white"
+                                        <button
+                                            type="button"
+                                            onClick={openProfile}
+                                            className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
                                         >
                                             {link.name}
                                             <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
-                                        </Link>
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
                         </div>
 
                         <div>
-                            <h4 className="text-sm font-bold text-white">Support</h4>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Support</h4>
                             <ul className="mt-4 space-y-3">
                                 {footerLinks.support.map((link) => (
                                     <li key={link.name}>
                                         <Link
                                             href={link.href}
-                                            className="group flex items-center gap-1 text-sm text-white/50 transition hover:text-white"
+                                            className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
                                         >
                                             {link.name}
                                             <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
@@ -201,13 +212,13 @@ export default function AppFooter() {
                         </div>
 
                         <div>
-                            <h4 className="text-sm font-bold text-white">Legal</h4>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">Legal</h4>
                             <ul className="mt-4 space-y-3">
                                 {footerLinks.legal.map((link) => (
                                     <li key={link.name}>
                                         <Link
                                             href={link.href}
-                                            className="group flex items-center gap-1 text-sm text-white/50 transition hover:text-white"
+                                            className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
                                         >
                                             {link.name}
                                             <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
@@ -220,18 +231,18 @@ export default function AppFooter() {
                 </div>
 
                 {/* Contact Info */}
-                <div className="border-t border-white/10 py-6">
-                    <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-white/40">
-                        <a href="mailto:support@dealit.com" className="flex items-center gap-2 transition hover:text-white">
+                <div className="border-t border-slate-200 py-6 dark:border-white/10">
+                    <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-slate-500 dark:text-white/40">
+                        <a href="mailto:support@dealit.com" className="flex items-center gap-2 transition hover:text-slate-900 dark:hover:text-white">
                             <Mail className="h-4 w-4" />
                             support@dealit.com
                         </a>
-                        <span className="hidden h-1 w-1 rounded-full bg-white/20 sm:block" />
-                        <a href="tel:+94112345678" className="flex items-center gap-2 transition hover:text-white">
+                        <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:block dark:bg-white/20" />
+                        <a href="tel:+94112345678" className="flex items-center gap-2 transition hover:text-slate-900 dark:hover:text-white">
                             <Phone className="h-4 w-4" />
                             +94 11 234 5678
                         </a>
-                        <span className="hidden h-1 w-1 rounded-full bg-white/20 sm:block" />
+                        <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:block dark:bg-white/20" />
                         <span className="flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
                             Colombo, Sri Lanka
@@ -240,9 +251,9 @@ export default function AppFooter() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="border-t border-white/10 py-6">
+                <div className="border-t border-slate-200 py-6 dark:border-white/10">
                     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                        <div className="flex items-center gap-1 text-sm text-white/40">
+                        <div className="flex items-center gap-1 text-sm text-slate-500 dark:text-white/40">
                             © {new Date().getFullYear()} Deal It. Made with
                             <Heart className="h-4 w-4 text-rose-400" />
                             in Sri Lanka

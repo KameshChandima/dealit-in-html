@@ -94,17 +94,21 @@ function seededEndAt(id: string, baseNow: number) {
 function Section({
     children,
     className = "",
+    id,
 }: {
     children: React.ReactNode;
     className?: string;
+    id?: string;
 }) {
     return (
         <section
             className={[
                 "relative px-4 sm:px-6 lg:px-8",
-                "py-6 sm:py-8 lg:py-10",
+                "py-4 sm:py-6 lg:py-8",
+                "scroll-mt-24 sm:scroll-mt-28 lg:scroll-mt-32",
                 className,
             ].join(" ")}
+            id={id}
         >
             {children}
         </section>
@@ -113,15 +117,17 @@ function Section({
 
 export default function LandingMain() {
     const [active, setActive] = useState(0);
+    const [baseNow] = useState(() => Date.now());
 
-    // Create items once (endAt stable)
-    const items: Item[] = useMemo(() => {
-        const baseNow = Date.now();
-        return BASE_ITEMS.map((x) => ({
-            ...x,
-            endAt: seededEndAt(x.id, baseNow),
-        }));
-    }, []);
+    // Create items once with a stable base timestamp for endAt
+    const items: Item[] = useMemo(
+        () =>
+            BASE_ITEMS.map((x) => ({
+                ...x,
+                endAt: seededEndAt(x.id, baseNow),
+            })),
+        [baseNow]
+    );
 
     const current = useMemo(() => items[active], [items, active]);
 
@@ -131,14 +137,14 @@ export default function LandingMain() {
     return (
         <div className="relative">
             {/* Consistent vertical spacing between blocks */}
-            <div className="space-y-10 sm:space-y-12 lg:space-y-14 pb-10 sm:pb-12">
+            <div className="space-y-4 sm:space-y-6 lg:space-y-8 pb-6 sm:pb-8">
                 {/* Hero keeps its own internal padding; do not wrap in Section */}
                 <HeroSection
                     current={current}
                     active={active}
                     total={items.length}
-                    onPrev={prev}
-                    onNext={next}
+                    onPrevAction={prev}
+                    onNextAction={next}
                 />
 
                 <Section>
@@ -154,9 +160,6 @@ export default function LandingMain() {
                     <BidActivityFeed basePrice={current.price} />
                 </Section>
 
-                <Section className="pt-0">
-                    <StatsRow />
-                </Section>
 
                 <Section className="pt-0">
                     <WinningMomentsCarousel />
@@ -171,13 +174,18 @@ export default function LandingMain() {
                 </Section>
 
                 {/* Live lots already has top margin inside; reduce wrapper padding-top */}
-                <Section className="pt-0">
-                    <LiveLots items={items} activeIndex={active} onSelect={setActive} />
+                <Section className="pt-0" id="live-lots">
+                    <LiveLots items={items} activeIndex={active} onSelectAction={setActive} />
                 </Section>
 
                 <Section className="pt-0">
                     <AuctionRulesQuickView />
                 </Section>
+
+                <Section className="pt-0">
+                    <StatsRow />
+                </Section>
+                
             </div>
         </div>
     );

@@ -3,28 +3,53 @@
 @tailwind utilities;
 
 @layer base {
-    :root {
-        --color-bg-primary: #070a12;
-        --color-bg-secondary: #0b1220;
-        --color-bg-tertiary: #121a2b;
-        --color-bg-card: #0d1525;
-        --color-border: rgba(255, 255, 255, 0.08);
-        --color-text-primary: #ffffff;
-        --color-text-secondary: rgba(255, 255, 255, 0.82);
-        --color-text-tertiary: rgba(255, 255, 255, 0.65);
-        --color-text-muted: rgba(255, 255, 255, 0.45);
-        --color-accent-primary: #34d399;
-        --color-glow-primary: rgba(16, 185, 129, 0.2);
+    :root,
+    .theme-light {
+        /* Palette ratio: 50% whites/light greens, 25% darks, 25% greys */
+        --palette-white-1: 243 240 236;
+        --palette-white-2: 238 235 231;
+        --palette-white-3: 232 229 225;
+        --palette-white-4: 247 244 240;
+        --palette-white-5: 224 221 217;
+        --palette-white-6: 212 209 205;
+
+        --palette-gray-1: 212 218 213;
+        --palette-gray-2: 182 191 184;
+        --palette-gray-3: 138 150 143;
+
+        --palette-ink-1: 28 35 31;
+        --palette-ink-2: 17 22 19;
+        --palette-ink-3: 7 10 9;
+
+        /* --color-base: var(--palette-white-1); */
+        --color-surface: var(--palette-white-2);
+        --color-card: var(--palette-white-4);
+        --color-border: var(--palette-gray-1);
+
+        --color-text-primary: var(--palette-ink-1);
+        --color-text-secondary: var(--palette-gray-3);
+        --color-text-muted: var(--palette-gray-2);
+        --color-text-inverse: var(--palette-white-1);
+
+        --color-accent: 62 155 109;
+        --color-accent-strong: 31 122 82;
+        --color-accent-soft: var(--palette-white-5);
     }
 
     body {
-        @apply bg-[#070A12] text-white;
+        @apply bg-base text-text-primary antialiased transition-colors duration-300;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 96px;
+        color-scheme: light;
     }
 }
 
 @layer components {
     .card {
-        @apply rounded-2xl border border-white/10 bg-white/5 shadow-xl;
+        @apply rounded-2xl border border-border bg-card shadow-sm transition-colors duration-300;
     }
 
     .btn {
@@ -32,11 +57,11 @@
     }
 
     .btn-primary {
-        @apply bg-emerald-500 text-white hover:bg-emerald-400;
+        @apply bg-accent text-text-inverse hover:bg-accent-strong;
     }
 
     .btn-secondary {
-        @apply border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white;
+        @apply border-border bg-surface text-text-secondary hover:bg-surface/70 hover:text-text-primary transition-colors duration-300;
     }
 
     .badge {
@@ -44,10 +69,10 @@
     }
 
     .badge-live {
-        @apply border-emerald-500/30 bg-emerald-500/15 text-emerald-300;
+        @apply border-accent/30 bg-accent-soft text-accent-strong;
     }
 
     .input {
-        @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 outline-none transition focus:border-emerald-500/50 focus:bg-white/10;
+        @apply w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-muted outline-none transition focus:border-accent/50 transition-colors duration-300;
     }
 }
