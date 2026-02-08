@@ -36,7 +36,7 @@ export default function LandingPage() {
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(15,23,42,0.03),transparent_55%)] dark:bg-[radial-gradient(circle_at_20%_10%,rgba(255,255,255,0.06),transparent_55%)]" />
             </div>
 
-            <div className="relative mx-auto flex max-w-[1400px] items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+            <div className="relative mx-auto flex max-w-[1600px] items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
                 <div className="w-full overflow-hidden rounded-[34px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_30px_120px_rgba(0,0,0,0.65)] transition-colors duration-300">
                     <AppNavbar />
                     <div className="pt-16 sm:pt-20">

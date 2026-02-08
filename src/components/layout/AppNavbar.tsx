@@ -769,7 +769,7 @@ export default function AppNavbar() {
             : "border-b border-slate-200/50 bg-white/40 backdrop-blur-xl dark:border-white/10 dark:bg-[#020309]/90",
         )}
       >
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between sm:h-20">
             {/* Logo */}
             <Link

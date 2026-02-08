@@ -78,7 +78,7 @@ export default function AppFooter() {
                 <div className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.03)_1px,transparent_1px)] bg-[size:40px_40px] dark:bg-[linear-gradient(rgba(255,255,255,0.01)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.01)_1px,transparent_1px)]" />
             </div>
 
-            <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+            <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
                 {/* Trust Badges */}
                 <div className="border-b border-slate-200 py-8 dark:border-white/10">
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

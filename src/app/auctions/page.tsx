@@ -60,7 +60,7 @@ export default function AuctionsPage() {
 
     return (
         <div className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-10 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-7xl">
+            <div className="mx-auto max-w-[1600px]">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-white">Live Auctions</h1>
@@ -160,4 +160,3 @@ export default function AuctionsPage() {
         </div>
     );
 }
-

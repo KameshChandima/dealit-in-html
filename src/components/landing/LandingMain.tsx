@@ -129,7 +129,11 @@ export default function LandingMain() {
         [baseNow]
     );
 
-    const current = useMemo(() => items[active], [items, active]);
+    const hotDealItem = useMemo(
+        () => items.find((item) => item.tag.toLowerCase() === "hot") ?? items[0],
+        [items]
+    );
+    const current = hotDealItem;
 
     const prev = () => setActive((p) => (p - 1 + items.length) % items.length);
     const next = () => setActive((p) => (p + 1) % items.length);
@@ -141,10 +145,10 @@ export default function LandingMain() {
                 {/* Hero keeps its own internal padding; do not wrap in Section */}
                 <HeroSection
                     current={current}
-                    active={active}
-                    total={items.length}
-                    onPrevAction={prev}
-                    onNextAction={next}
+                    active={0}
+                    total={1}
+                    onPrevAction={() => {}}
+                    onNextAction={() => {}}
                 />
 
                 <Section>

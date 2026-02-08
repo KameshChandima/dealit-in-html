@@ -10,13 +10,14 @@ import {
   BadgeCheck,
   Eye,
   Shield,
-  Zap,
+  Clock4,
+  ArrowDown,
+  Flame,
   ArrowRight,
   Play,
   Clock,
-  Minus,
-  Plus,
   Sparkles,
+  Info,
 } from "lucide-react";
 import Image from "next/image";
 import React, {
@@ -84,6 +85,11 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
     ? "text-[#065084]"
     : "text-[#0F828C]";
 
+  const endLabel = new Date(endMs).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
   return (
     <div className="flex items-center gap-3">
       <span className="relative flex h-3 w-3">
@@ -94,25 +100,24 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
           className={`relative inline-flex h-3 w-3 rounded-full ${dotColor}`}
         />
       </span>
-      <div className={`flex items-baseline gap-1 font-mono ${textColor}`}>
-        {ended ? (
-          <span className="text-lg font-bold">Ended</span>
-        ) : (
-          <>
-            {hh > 0 && (
-              <>
-                <span className="text-2xl font-black tabular-nums">
-                  {pad(hh)}
-                </span>
-                <span className="text-sm opacity-60">h</span>
-              </>
-            )}
-            <span className="text-2xl font-black tabular-nums">{pad(mm)}</span>
-            <span className="text-sm opacity-60">m</span>
-            <span className="text-2xl font-black tabular-nums">{pad(ss)}</span>
-            <span className="text-sm opacity-60">s</span>
-          </>
-        )}
+      <div className="flex flex-col">
+        <div className={`flex items-baseline gap-1 font-mono ${textColor}`}>
+          {hh > 0 && (
+            <>
+              <span className="text-2xl font-black tabular-nums">
+                {pad(hh)}
+              </span>
+              <span className="text-sm opacity-60">h</span>
+            </>
+          )}
+          <span className="text-2xl font-black tabular-nums">{pad(mm)}</span>
+          <span className="text-sm opacity-60">m</span>
+          <span className="text-2xl font-black tabular-nums">{pad(ss)}</span>
+          <span className="text-sm opacity-60">s</span>
+        </div>
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+          {ended ? "Ended" : "Ends"} {endLabel}
+        </span>
       </div>
     </div>
   );
@@ -141,12 +146,10 @@ function formatLkrCompact(n: number) {
 // ============================================================
 function QuickBidInput({
   bidValue,
-  increment,
   onBidChange,
   onSubmit,
 }: {
   bidValue: number;
-  increment: number;
   onBidChange: (value: number) => void;
   onSubmit: () => void;
 }) {
@@ -154,6 +157,7 @@ function QuickBidInput({
     bidValue.toLocaleString("en-US"),
   );
   const [isFocused, setIsFocused] = useState(false);
+  const [hasCredit] = useState(true);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/[^\d]/g, "");
@@ -180,63 +184,84 @@ function QuickBidInput({
   };
 
   return (
-    <div className="flex items-center gap-2 sm:gap-3">
-      <button
-        type="button"
-        onClick={() => onBidChange(Math.max(0, bidValue - increment))}
-        className="flex h-12 w-12 items-center justify-center rounded-xl border border-gray-300 bg-gray-800/5 text-gray-800/60 transition-all hover:border-[#0F828C]/30 hover:bg-[#0F828C]/10 hover:text-[#0F828C] active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-400 sm:h-14 sm:w-14"
-        aria-label="Decrease"
-      >
-        <Minus className="h-5 w-5" />
-      </button>
-
-      <div className={`relative flex-1 ${isFocused ? "z-10" : ""}`}>
-        <div
-          className={`absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] opacity-0 blur transition-opacity ${
-            isFocused ? "opacity-30" : ""
-          }`}
-        />
-        <div
-          className={`relative flex h-12 items-center rounded-xl border bg-white dark:bg-black/50 outline transition-all sm:h-14 ${
-            isFocused
-              ? "border-[#0F828C]/50"
-              : "border-gray-200 dark:border-white/10"
-          }`}
-        >
-          <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
-            LKR
-          </span>
-          <input
-            type="text"
-            inputMode="numeric"
-            className="h-full flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
-            value={isFocused ? inputValue : bidValue.toLocaleString("en-US")}
-            onChange={handleInputChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onKeyDown={handleKeyDown}
-            placeholder="Enter amount"
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className={`relative flex-1 ${isFocused ? "z-10" : ""}`}>
+          <div
+            className={`absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] opacity-0 blur transition-opacity ${
+              isFocused ? "opacity-30" : ""
+            }`}
           />
+          <div
+            className={`relative flex h-12 items-center rounded-xl border bg-white dark:bg-black/50 outline transition-all sm:h-14 ${
+              isFocused
+                ? "border-[#0F828C]/50"
+                : "border-gray-200 dark:border-white/10"
+            }`}
+          >
+            <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
+              LKR
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="h-full flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
+              value={isFocused ? inputValue : bidValue.toLocaleString("en-US")}
+              onChange={handleInputChange}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+              onKeyDown={handleKeyDown}
+              placeholder="Enter amount"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onSubmit}
+            className="group flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-5 font-bold text-white shadow-lg shadow-[#0F828C]/25 transition-all hover:shadow-xl hover:shadow-[#0F828C]/30 active:scale-95 sm:h-14 sm:px-7"
+          >
+            <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
+            <span>Bid</span>
+          </button>
+
+          <div className="group relative">
+            <button
+              type="button"
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-14 sm:w-14"
+              aria-label="Bid info"
+            >
+              <Info className="h-5 w-5" />
+            </button>
+            <div className="pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 opacity-0 shadow-lg transition-all group-hover:opacity-100 dark:border-white/10 dark:bg-slate-900 dark:text-white/70">
+              <div>Lowest unique bid wins</div>
+              <div className="mt-1 text-[11px] font-medium">
+                If multiple users place the same bid, it is disqualified
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onBidChange(bidValue + increment)}
-        className="flex h-12 w-12 items-center justify-center rounded-xl border border-gray-300 bg-gray-800/5 text-gray-800/60 transition-all hover:border-[#320A6B]/60 hover:bg-[#320A6B]/10 hover:text-[#320A6B] active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-red-500/30 dark:hover:bg-red-500/10 dark:hover:text-red-400 sm:h-14 sm:w-14"
-        aria-label="Increase"
-      >
-        <Plus className="h-5 w-5" />
-      </button>
-
-      <button
-        type="button"
-        onClick={onSubmit}
-        className="group flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-5 font-bold text-white shadow-lg shadow-[#0F828C]/25 transition-all hover:shadow-xl hover:shadow-[#0F828C]/30 active:scale-95 sm:h-14 sm:px-7"
-      >
-        <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
-        <span>Bid</span>
-      </button>
+      {/* <div className="flex flex-wrap items-center gap-3 text-xs">
+        <span
+          className={[
+            "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-semibold",
+            hasCredit
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 animate-pulse",
+          ].join(" ")}
+        >
+          {hasCredit ? "Credit Available" : "Credit Low"}
+        </span>
+        <button
+          type="button"
+          className="font-semibold text-[#0F828C] underline-offset-4 hover:underline dark:text-emerald-400"
+        >
+          Top-up
+        </button>
+      </div> */}
     </div>
   );
 }
@@ -316,13 +341,22 @@ export default function HeroSection({
       return; // first mount — do nothing, let onLoad set imageLoaded naturally
     }
 
-    // Slide changed — reset for the new image
-    setImageLoaded(false);
-    setImageError(false);
-    setIsTransitioning(true);
+    // Slide changed — reset for the new image (async to avoid sync setState in effect)
+    const resetId = window.setTimeout(() => {
+      setImageLoaded(false);
+      setImageError(false);
+      setIsTransitioning(true);
+    }, 0);
 
-    const timer = setTimeout(() => setIsTransitioning(false), 100);
-    return () => clearTimeout(timer);
+    const transitionId = window.setTimeout(
+      () => setIsTransitioning(false),
+      100,
+    );
+
+    return () => {
+      window.clearTimeout(resetId);
+      window.clearTimeout(transitionId);
+    };
   }, [current.id]);
 
   const basePrice = useMemo(() => parseLkr(current.price), [current.price]);
@@ -354,6 +388,13 @@ export default function HeroSection({
     () => bidders + Math.floor(bidders * 0.6),
     [bidders],
   );
+
+  const winningChance = useMemo(() => {
+    // Simple demo heuristic: higher with fewer bidders/watchers.
+    const pressure = bidders + watchers * 0.6;
+    const chance = 100 / Math.max(1, pressure / 12);
+    return Math.min(85, Math.max(5, Math.round(chance)));
+  }, [bidders, watchers]);
 
   const itemWithEndAt = useMemo(
     () => ({ ...current, endAt }),
@@ -391,7 +432,7 @@ export default function HeroSection({
         onTouchEnd={() => window.setTimeout(() => setIsInteracting(false), 800)}
       >
         {/* ========== MAIN CURVED CONTAINER ========== */}
-        <div className="relative mx-auto max-w-[1400px]">
+        <div className="relative mx-auto max-w-[1600px]">
           {/* Animated gradient border */}
           <div
             className="absolute -inset-[2px] rounded-[36px] bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] opacity-60 sm:rounded-[44px]"
@@ -456,7 +497,7 @@ export default function HeroSection({
                   >
                     <span className="inline-flex items-center gap-2.5 rounded-full border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#0F828C]">
                       <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-                      {current.tag} • Live Auction
+                      Premium Hot Deal
                     </span>
                   </div>
 
@@ -501,13 +542,21 @@ export default function HeroSection({
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F828C]/10">
                         <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
                       </div>
-                      <div>
+                      <div className="min-w-[140px]">
                         <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                          Current Bid
+                          Your Winning Chance
                         </p>
-                        <p className="text-lg font-bold text-slate-900 dark:text-white">
-                          {formatLkr(currentBid)}
-                        </p>
+                        <div className="mt-1 flex items-center gap-2">
+                          <p className="text-lg font-bold text-slate-900 dark:text-white">
+                            {winningChance}%
+                          </p>
+                          <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
+                              style={{ width: `${winningChance}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -543,18 +592,18 @@ export default function HeroSection({
                   {/* Trust badges */}
                   <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-white/40">
                     <span className="flex items-center gap-1.5">
-                      <Shield className="h-4 w-4 text-[#0F828C] dark:text-emerald-400" />
-                      Verified Seller
+                      <Flame className="h-4 w-4 text-[#0F828C] dark:text-emerald-400" />
+                      Hot Deal of the Week • Premium
                     </span>
                     <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
                     <span className="flex items-center gap-1.5">
-                      <BadgeCheck className="h-4 w-4 text-[#78B9B5] dark:text-cyan-400" />
-                      Authenticated
+                      <Clock4 className="h-4 w-4 text-[#78B9B5] dark:text-cyan-400" />
+                      Limited Hours Deal • Limited
                     </span>
                     <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
                     <span className="flex items-center gap-1.5">
-                      <Zap className="h-4 w-4 text-[#065084] dark:text-amber-400" />
-                      Step: {formatLkrCompact(increment)}
+                      <ArrowDown className="h-4 w-4 text-[#065084] dark:text-amber-400" />
+                      Lowest unique bid wins • Unique
                     </span>
                   </div>
                 </div>
@@ -667,7 +716,6 @@ export default function HeroSection({
                 <div className="w-full max-w-xl">
                   <QuickBidInput
                     bidValue={bidValue}
-                    increment={increment}
                     onBidChange={handleBidChange}
                     onSubmit={handleSubmitBid}
                   />
@@ -705,43 +753,45 @@ export default function HeroSection({
               </div>
 
               {/* ========== ROW 4: Navigation ========== */}
-              <div className="mt-6 flex items-center justify-center gap-4">
-                <button
-                  onClick={onPrevAction}
-                  className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
-                  aria-label="Previous"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
+              {total > 1 && (
+                <div className="mt-6 flex items-center justify-center gap-4">
+                  <button
+                    onClick={onPrevAction}
+                    className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                    aria-label="Previous"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
 
-                <div className="flex items-center gap-2">
-                  {Array.from({ length: total }).map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        const diff = i - active;
-                        if (diff > 0)
-                          for (let j = 0; j < diff; j++) onNextAction();
-                        else for (let j = 0; j < -diff; j++) onPrevAction();
-                      }}
-                      className={`h-2.5 rounded-full transition-all duration-300 ${
-                        i === active
-                          ? "w-10 bg-gradient-to-r from-[#0F828C] to-[#78B9B5] dark:from-emerald-400 dark:to-cyan-400"
-                          : "w-2.5 bg-gray-800/20 hover:bg-gray-800/40 dark:bg-white/20 dark:hover:bg-white/40"
-                      }`}
-                      aria-label={`Go to slide ${i + 1}`}
-                    />
-                  ))}
+                  <div className="flex items-center gap-2">
+                    {Array.from({ length: total }).map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => {
+                          const diff = i - active;
+                          if (diff > 0)
+                            for (let j = 0; j < diff; j++) onNextAction();
+                          else for (let j = 0; j < -diff; j++) onPrevAction();
+                        }}
+                        className={`h-2.5 rounded-full transition-all duration-300 ${
+                          i === active
+                            ? "w-10 bg-gradient-to-r from-[#0F828C] to-[#78B9B5] dark:from-emerald-400 dark:to-cyan-400"
+                            : "w-2.5 bg-gray-800/20 hover:bg-gray-800/40 dark:bg-white/20 dark:hover:bg-white/40"
+                        }`}
+                        aria-label={`Go to slide ${i + 1}`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={onNextAction}
+                    className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                    aria-label="Next"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
                 </div>
-
-                <button
-                  onClick={onNextAction}
-                  className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
-                  aria-label="Next"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
+              )}
 
               {/* ========== ROW 5: Trust Indicators ========== */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-sm text-slate-600 dark:text-slate-400">
