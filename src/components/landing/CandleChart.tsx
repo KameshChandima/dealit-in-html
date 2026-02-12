@@ -82,12 +82,19 @@ export default function CandleChart({
     animated?: boolean;
 }) {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [candles, setCandles] = useState<Candle[]>(() =>
-        generateCandles(basePrice, 40)
-    );
+    const [mounted, setMounted] = useState(false);
+    const [candles, setCandles] = useState<Candle[]>([]);
     const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
     const [timeFrame, setTimeFrame] = useState<TimeFrame>("5m");
     const [dimensions, setDimensions] = useState({ width: 600, height });
+
+    useEffect(() => {
+        const tick = window.setTimeout(() => {
+            setMounted(true);
+            setCandles(generateCandles(basePrice, 40));
+        }, 0);
+        return () => window.clearTimeout(tick);
+    }, [basePrice]);
 
     // Handle resize
     useEffect(() => {
@@ -109,8 +116,10 @@ export default function CandleChart({
 
     // Auto-update candles
     useEffect(() => {
+        if (!mounted) return;
         const interval = setInterval(() => {
             setCandles((prev) => {
+                if (prev.length === 0) return prev;
                 const lastCandle = prev[prev.length - 1];
                 const change = (Math.random() - 0.48) * 0.012 * lastCandle.close;
                 const newClose = lastCandle.close + change;
@@ -127,10 +136,11 @@ export default function CandleChart({
         }, 3000);
 
         return () => clearInterval(interval);
-    }, []);
+    }, [mounted]);
 
     // Calculate chart metrics
     const chartData = useMemo(() => {
+        if (candles.length === 0) return null;
         const padding = { top: 20, right: 80, bottom: showVolume ? 80 : 40, left: 16 };
         const chartWidth = dimensions.width - padding.left - padding.right;
         const priceChartHeight = showVolume
@@ -197,6 +207,15 @@ export default function CandleChart({
             maData,
         };
     }, [candles, dimensions, showVolume]);
+
+    if (!mounted || !chartData) {
+        return (
+            <div
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b1220]"
+                style={{ height }}
+            />
+        );
+    }
 
     const handleMouseMove = useCallback(
         (e: React.MouseEvent<SVGSVGElement>) => {

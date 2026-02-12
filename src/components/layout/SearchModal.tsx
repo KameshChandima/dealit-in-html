@@ -203,7 +203,7 @@ export default function SearchModal({
         ? window.localStorage.getItem(HISTORY_KEY)
         : null;
     let historyTimer: number | null = null;
-    if (saved) {
+    if (saved && saved.trim().length > 0) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {

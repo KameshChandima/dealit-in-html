@@ -111,8 +111,9 @@ function clamp(n: number, a: number, b: number) {
   return Math.max(a, Math.min(b, n));
 }
 
-function formatAgo(ts: number) {
-  const s = Math.floor((Date.now() - ts) / 1000);
+function formatAgo(ts: number, now: number) {
+  if (!now) return "--";
+  const s = Math.floor((now - ts) / 1000);
   if (s < 5) return "just now";
   if (s < 60) return `${s}s ago`;
   const m = Math.floor(s / 60);
@@ -363,25 +364,32 @@ function ProductDropdown({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={[
-          "flex items-center gap-4 w-full rounded-2xl border-2 px-5 py-4 transition-all duration-200",
+          "flex w-full flex-col items-start gap-3 rounded-2xl border-2 px-4 py-4 transition-all duration-200 sm:flex-row sm:items-center sm:gap-4 sm:px-5",
           "bg-white hover:bg-slate-50 dark:bg-[#0c1220] dark:hover:bg-[#101828]",
           isOpen
             ? "border-[#0F828C]/50 shadow-[0_0_30px_rgba(15,130,140,0.15)]"
             : "border-slate-200 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20",
         ].join(" ")}
       >
-        <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30">
-          <CandlestickChart className="h-6 w-6 text-[#0F828C] dark:text-emerald-400" />
-        </div>
-        <div className="flex-1 text-left">
-          <div className="text-base font-bold text-slate-900 dark:text-white">
-            {selected.name}
+        <div className="flex w-full items-start gap-3 sm:w-auto sm:items-center sm:gap-4">
+          <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 sm:h-12 sm:w-12">
+            <CandlestickChart className="h-5 w-5 text-[#0F828C] dark:text-emerald-400 sm:h-6 sm:w-6" />
           </div>
-          <div className="text-sm text-slate-600 dark:text-white/50">
-            {selected.id} • {selected.subtitle}
+          <div className="flex-1 text-left">
+            <div className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+              {selected.name}
+            </div>
+            <div className="text-xs text-slate-600 dark:text-white/50 sm:text-sm">
+              {selected.id} • {selected.subtitle}
+            </div>
           </div>
+          <ChevronDown
+            className={`ml-auto h-5 w-5 text-slate-400 dark:text-white/50 transition-transform duration-200 sm:ml-0 sm:h-6 sm:w-6 ${
+              isOpen ? "rotate-180" : ""
+            }`}
+          />
         </div>
-        <div className="text-right px-4 py-2 rounded-xl bg-[#0F828C]/10 border border-[#0F828C]/20">
+        <div className="w-full rounded-xl border border-[#0F828C]/20 bg-[#0F828C]/10 px-4 py-2 text-left sm:w-auto sm:text-right">
           <div className="text-[10px] uppercase tracking-wider text-[#0F828C]/70 dark:text-emerald-400/70">
             Est. Range
           </div>
@@ -389,11 +397,6 @@ function ProductDropdown({
             {selected.range}
           </div>
         </div>
-        <ChevronDown
-          className={`h-6 w-6 text-slate-400 dark:text-white/50 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
-        />
       </button>
 
       {/* Dropdown Panel - WITH THEME SUPPORT */}
@@ -993,9 +996,11 @@ function CandleChartSection({
 function ActivityFeedSection({
   items,
   newItemId,
+  now,
 }: {
   items: FeedItem[];
   newItemId: string | null;
+  now: number;
 }) {
   return (
     <div className="space-y-3">
@@ -1059,7 +1064,7 @@ function ActivityFeedSection({
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-white/40">
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-3 w-3" />
-                    <span>{formatAgo(it.ts)}</span>
+                    <span>{formatAgo(it.ts, now)}</span>
                   </div>
                   {it.lot && (
                     <div className="flex items-center gap-1.5">
@@ -1118,6 +1123,8 @@ export default function BidActivityFeed({
   basePrice?: string;
 }) {
   const seedRef = useRef(0);
+  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(0);
   const [activeTab, setActiveTab] = useState<TabType>("chart");
   const [selectedProductId, setSelectedProductId] = useState(PRODUCTS[0].id);
 
@@ -1126,24 +1133,40 @@ export default function BidActivityFeed({
     [selectedProductId],
   );
 
-  const [items, setItems] = useState<FeedItem[]>(() => {
-    const now = Date.now();
-    return Array.from({ length: clamp(maxItems, 3, 10) }).map((_, i) => {
-      const seed = hashSeed(`init-${i}-${now}`);
-      const e = buildMockEvent(seed, basePrice);
-      return { id: `init-${i}`, ...e, ts: now - (i + 1) * 5500 };
-    });
-  });
+  const [items, setItems] = useState<FeedItem[]>([]);
 
   const [newItemId, setNewItemId] = useState<string | null>(null);
-  const [, force] = useState(0);
 
   useEffect(() => {
-    const id = window.setInterval(() => force((v) => v + 1), 1000);
-    return () => window.clearInterval(id);
+    const tick = window.setTimeout(() => {
+      setMounted(true);
+      setNow(Date.now());
+    }, 0);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(tick);
+    };
   }, []);
 
   useEffect(() => {
+    if (!mounted) return;
+    const tick = window.setTimeout(() => {
+      const initNow = Date.now();
+      const initial = Array.from({ length: clamp(maxItems, 3, 10) }).map(
+        (_, i) => {
+          const seed = hashSeed(`init-${i}-${initNow}`);
+          const e = buildMockEvent(seed, basePrice);
+          return { id: `init-${i}`, ...e, ts: initNow - (i + 1) * 5500 };
+        },
+      );
+      setItems(initial);
+    }, 0);
+    return () => window.clearTimeout(tick);
+  }, [mounted, maxItems, basePrice]);
+
+  useEffect(() => {
+    if (!mounted) return;
     const id = window.setInterval(() => {
       seedRef.current += 1;
       const seed = hashSeed(`tick-${seedRef.current}-${Date.now()}`);
@@ -1159,7 +1182,7 @@ export default function BidActivityFeed({
     }, intervalMs);
 
     return () => window.clearInterval(id);
-  }, [intervalMs, maxItems, basePrice]);
+  }, [intervalMs, maxItems, basePrice, mounted]);
 
   const tabs = [
     {
@@ -1188,7 +1211,7 @@ export default function BidActivityFeed({
       </div>
 
       {/* Header */}
-      <div className="relative border-b border-slate-200 p-6 dark:border-white/10">
+      <div className="relative border-b border-slate-200 p-4 sm:p-6 dark:border-white/10">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2.5 rounded-full border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 mb-4">
@@ -1210,8 +1233,8 @@ export default function BidActivityFeed({
           </div>
 
           {/* Quick Stats */}
-          <div className="flex items-center gap-4">
-            <div className="text-center px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm dark:bg-white/5 dark:border-white/10">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:gap-4">
+            <div className="w-full text-center px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm dark:bg-white/5 dark:border-white/10 sm:w-auto">
               <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600 mb-1 dark:text-white/50">
                 <Award className="h-3.5 w-3.5" />
                 Active Lots
@@ -1220,7 +1243,7 @@ export default function BidActivityFeed({
                 {PRODUCTS.length}
               </div>
             </div>
-            <div className="text-center px-4 py-2 rounded-xl bg-[#0F828C]/10 border border-[#0F828C]/30">
+            <div className="w-full text-center px-4 py-2 rounded-xl bg-[#0F828C]/10 border border-[#0F828C]/30 sm:w-auto">
               <div className="flex items-center justify-center gap-1.5 text-xs text-[#0F828C]/70 mb-1">
                 <Users className="h-3.5 w-3.5" />
                 Live Bidders
@@ -1231,13 +1254,13 @@ export default function BidActivityFeed({
         </div>
 
         {/* Tabs */}
-        <div className="mt-6 flex items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={[
-                "flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200",
+                "flex w-full items-center justify-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 sm:w-auto",
                 activeTab === tab.id
                   ? "bg-[#0F828C]/15 text-[#0F828C] border-2 border-[#0F828C]/40 shadow-[0_0_25px_rgba(15,130,140,0.15)]"
                   : "bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border-2 border-transparent shadow-sm dark:bg-white/5 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white/70",
@@ -1251,7 +1274,7 @@ export default function BidActivityFeed({
       </div>
 
       {/* Body */}
-      <div className="relative p-6">
+      <div className="relative p-4 sm:p-6">
         {activeTab === "chart" && (
           <div className="space-y-6 animate-[fadeIn_250ms_ease-out]">
             {/* Product Dropdown */}
@@ -1261,7 +1284,7 @@ export default function BidActivityFeed({
             />
 
             {/* Info Cards */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0c1220] transition-colors">
                 <div className="flex items-center gap-2 text-xs text-slate-600 mb-2 dark:text-white/50">
                   <Target className="h-4 w-4 text-[#0F828C]" />
@@ -1299,7 +1322,7 @@ export default function BidActivityFeed({
         {activeTab === "activity" && (
           <div className="animate-[fadeIn_250ms_ease-out]">
             {/* Activity header */}
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#320A6B]/20 to-[#320A6B]/20 border border-[#320A6B]/30">
                   <Sparkles className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
@@ -1313,7 +1336,7 @@ export default function BidActivityFeed({
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 dark:bg-white/5 dark:border-white/10">
+              <div className="flex w-full items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 dark:bg-white/5 dark:border-white/10 sm:w-auto">
                 <Timer className="h-4 w-4 text-slate-500 dark:text-white/40" />
                 <span className="text-xs text-slate-600 dark:text-white/50">
                   Updates every ~{Math.round(intervalMs / 1000)}s
@@ -1321,10 +1344,10 @@ export default function BidActivityFeed({
               </div>
             </div>
 
-            <ActivityFeedSection items={items} newItemId={newItemId} />
+            <ActivityFeedSection items={items} newItemId={newItemId} now={now} />
 
             {/* Footer */}
-            <div className="mt-5 flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 dark:border-white/10 dark:bg-[#0c1220]">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 dark:border-white/10 dark:bg-[#0c1220]">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5">
                   {[...Array(3)].map((_, i) => (

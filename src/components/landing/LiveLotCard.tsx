@@ -22,7 +22,8 @@ function LiveCountdownInline({
   showIcon?: boolean;
   showStatus?: boolean;
 }) {
-  const [now, setNow] = useState(() => Date.now());
+  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(0);
 
   const endMs = useMemo(() => {
     if (!endAt) return null;
@@ -32,12 +33,20 @@ function LiveCountdownInline({
   }, [endAt]);
 
   useEffect(() => {
-    if (!endMs) return;
+    const tick = window.setTimeout(() => {
+      setMounted(true);
+      if (!endMs) return;
+      setNow(Date.now());
+    }, 0);
+    if (!endMs) return () => window.clearTimeout(tick);
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(tick);
+    };
   }, [endMs]);
 
-  if (!endMs) return null;
+  if (!mounted || !endMs) return null;
 
   const left = Math.max(0, endMs - now);
   const ended = left <= 0;

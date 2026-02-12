@@ -12,6 +12,8 @@ export type UserContext = {
     userName: string;
 };
 
+const AUTH_KEY = "dealit_logged_in";
+
 export function getUserContext(): UserContext {
     if (typeof window === "undefined") {
         return {
@@ -44,6 +46,26 @@ export function getUserContext(): UserContext {
     }
 
     return { userId, userEmail, userName };
+}
+
+export function clearUserContext() {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem("dealit_user_id");
+    localStorage.removeItem("dealit_user_email");
+    localStorage.removeItem("dealit_user_name");
+    localStorage.removeItem(AUTH_KEY);
+    window.dispatchEvent(new Event("auth-changed"));
+}
+
+export function setLoggedIn(value: boolean) {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(AUTH_KEY, value ? "1" : "0");
+    window.dispatchEvent(new Event("auth-changed"));
+}
+
+export function isLoggedIn() {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem(AUTH_KEY) === "1";
 }
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}) {

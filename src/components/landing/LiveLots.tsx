@@ -30,8 +30,7 @@ const BRAND_POOL = [
     "Breguet",
 ];
 
-function createGalleryProducts(items: Item[]): GalleryProduct[] {
-    const now = Date.now();
+function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
     const base = items.map((item, index) => ({
         ...item,
         status: STATUS_POOL[index % STATUS_POOL.length],
@@ -76,12 +75,23 @@ export default function LiveLots({
     activeIndex: number;
     onSelectAction: (index: number) => void;
 }) {
+    const [seedNow, setSeedNow] = useState<number | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
     const [modalIndex, setModalIndex] = useState<number>(activeIndex);
     const [modalItems, setModalItems] = useState<Item[]>(items);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const viewAllRef = useRef<HTMLButtonElement>(null);
-    const galleryItems = useMemo(() => createGalleryProducts(items), [items]);
+    const galleryItems = useMemo(
+        () => (seedNow ? createGalleryProducts(items, seedNow) : []),
+        [items, seedNow],
+    );
+
+    useEffect(() => {
+        const tick = window.setTimeout(() => {
+            setSeedNow(Date.now());
+        }, 0);
+        return () => window.clearTimeout(tick);
+    }, []);
 
     useEffect(() => {
         // Sync modal index asynchronously when the active index changes and

@@ -13,7 +13,29 @@ export default function LandingPage() {
         if (window.location.hash) {
             history.replaceState(null, "", "/landing");
         }
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get("scroll");
+        const html = document.documentElement;
+        const prevBehavior = html.style.scrollBehavior;
+        html.style.scrollBehavior = "auto";
         window.scrollTo({ top: 0, behavior: "auto" });
+        document.body.scrollTop = 0;
+        html.scrollTop = 0;
+        const id = window.setTimeout(() => {
+            window.scrollTo({ top: 0, behavior: "auto" });
+            document.body.scrollTop = 0;
+            html.scrollTop = 0;
+            html.style.scrollBehavior = prevBehavior;
+            if (targetId) {
+                const el = document.getElementById(targetId);
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                history.replaceState(null, "", "/landing");
+            }
+        }, 0);
+        return () => {
+            html.style.scrollBehavior = prevBehavior;
+            clearTimeout(id);
+        };
     }, []);
 
     useEffect(() => {
@@ -21,9 +43,12 @@ export default function LandingPage() {
         const handleScroll = () => {
             setShowScrollTop(window.scrollY > 400);
         };
-        handleScroll();
+        const id = setTimeout(handleScroll, 0);
         window.addEventListener("scroll", handleScroll, { passive: true });
-        return () => window.removeEventListener("scroll", handleScroll);
+        return () => {
+            clearTimeout(id);
+            window.removeEventListener("scroll", handleScroll);
+        };
     }, []);
 
     return (
@@ -39,9 +64,7 @@ export default function LandingPage() {
             <div className="relative mx-auto flex max-w-[1600px] items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
                 <div className="w-full overflow-hidden rounded-[34px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-2xl dark:border-white/10 dark:bg-white/[0.05] dark:shadow-[0_30px_120px_rgba(0,0,0,0.65)] transition-colors duration-300">
                     <AppNavbar />
-                    <div className="pt-16 sm:pt-20">
                     <LandingMain />
-                </div>
                     <AppFooter />
                 </div>
             </div>

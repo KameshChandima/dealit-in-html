@@ -1,6 +1,7 @@
 "use client";
 
 import LotDetailModal, { type LotItem } from "./LotDetailModal";
+import { isLoggedIn } from "@/lib/api";
 import {
   ChevronLeft,
   ChevronRight,
@@ -42,7 +43,8 @@ type HeroSectionProps = {
 // Animated Countdown
 // ============================================================
 function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
-  const [now, setNow] = useState(() => Date.now());
+  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(0);
   const endMs = useMemo(() => {
     if (!endAt) return null;
     const d = endAt instanceof Date ? endAt : new Date(endAt);
@@ -51,12 +53,20 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
   }, [endAt]);
 
   useEffect(() => {
-    if (!endMs) return;
+    const tick = window.setTimeout(() => {
+      setMounted(true);
+      if (!endMs) return;
+      setNow(Date.now());
+    }, 0);
+    if (!endMs) return () => window.clearTimeout(tick);
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(tick);
+    };
   }, [endMs]);
 
-  if (!endMs) return null;
+  if (!mounted || !endMs) return null;
 
   const left = Math.max(0, endMs - now);
   const ended = left <= 0;
@@ -135,12 +145,6 @@ function formatLkr(n: number) {
   return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
 }
 
-function formatLkrCompact(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return n.toLocaleString("en-US");
-}
-
 // ============================================================
 // Simple Quick Bid
 // ============================================================
@@ -157,7 +161,6 @@ function QuickBidInput({
     bidValue.toLocaleString("en-US"),
   );
   const [isFocused, setIsFocused] = useState(false);
-  const [hasCredit] = useState(true);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/[^\d]/g, "");
@@ -185,8 +188,8 @@ function QuickBidInput({
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex items-center gap-2 sm:gap-3">
-        <div className={`relative flex-1 ${isFocused ? "z-10" : ""}`}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <div className={`relative w-full flex-1 ${isFocused ? "z-10" : ""}`}>
           <div
             className={`absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] opacity-0 blur transition-opacity ${
               isFocused ? "opacity-30" : ""
@@ -216,17 +219,17 @@ function QuickBidInput({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <button
             type="button"
             onClick={onSubmit}
-            className="group flex h-12 items-center gap-2 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-5 font-bold text-white shadow-lg shadow-[#0F828C]/25 transition-all hover:shadow-xl hover:shadow-[#0F828C]/30 active:scale-95 sm:h-14 sm:px-7"
+            className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-5 font-bold text-white shadow-lg shadow-[#0F828C]/25 transition-all hover:shadow-xl hover:shadow-[#0F828C]/30 active:scale-95 sm:h-14 sm:flex-none sm:px-7"
           >
             <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
             <span>Bid</span>
           </button>
 
-          <div className="group relative">
+          <div className="group relative shrink-0">
             <button
               type="button"
               className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-14 sm:w-14"
@@ -243,25 +246,6 @@ function QuickBidInput({
           </div>
         </div>
       </div>
-
-      {/* <div className="flex flex-wrap items-center gap-3 text-xs">
-        <span
-          className={[
-            "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-semibold",
-            hasCredit
-              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              : "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400 animate-pulse",
-          ].join(" ")}
-        >
-          {hasCredit ? "Credit Available" : "Credit Low"}
-        </span>
-        <button
-          type="button"
-          className="font-semibold text-[#0F828C] underline-offset-4 hover:underline dark:text-emerald-400"
-        >
-          Top-up
-        </button>
-      </div> */}
     </div>
   );
 }
@@ -310,6 +294,13 @@ export default function HeroSection({
   onPrevAction,
   onNextAction,
 }: HeroSectionProps) {
+  const openAuthModal = useCallback((mode: "login" | "signup" | "quick") => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("open-auth-modal", { detail: { mode } }),
+      );
+    }
+  }, []);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -413,9 +404,13 @@ export default function HeroSection({
     [],
   );
   const handleSubmitBid = useCallback(() => {
+    if (typeof window !== "undefined" && !isLoggedIn()) {
+      openAuthModal("login");
+      return;
+    }
     setDetailsOpen(true);
     console.log("Submit bid", { lotId: current.id, bidValue });
-  }, [current.id, bidValue]);
+  }, [current.id, bidValue, openAuthModal]);
 
   return (
     <>

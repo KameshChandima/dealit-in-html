@@ -1,6 +1,7 @@
 "use client";
 
 import SearchModal from "./SearchModal";
+import { clearUserContext, isLoggedIn } from "@/lib/api";
 import {
   Bell,
   Menu,
@@ -14,14 +15,10 @@ import {
   Settings,
   User,
   Wallet,
-  Heart,
   Clock,
   TrendingUp,
   LogOut,
-  HelpCircle,
   Shield,
-  CreditCard,
-  Package,
   CheckCircle2,
   AlertCircle,
   Info,
@@ -31,33 +28,93 @@ import {
   ExternalLink,
   Trash2,
   BellOff,
+  Mail,
+  MessageCircle,
+  BookOpen,
+  MessageSquare,
+  Ticket,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useEffect,
+  useState,
+  useRef,
+  useId,
+  type Dispatch,
+  type SetStateAction,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
+
+type NavItem = {
+  name: string;
+  href: string;
+  icon: typeof Gavel;
+  opensGallery?: boolean;
+  opensContact?: boolean;
+  isPrimary?: boolean;
+  scrollToId?: string;
+};
+
+type NotificationType = {
+  id: string;
+  type: "bid" | "win" | "reminder" | "system" | "info";
+  title: string;
+  message: string;
+  time: string;
+  read: boolean;
+  link: string;
+  icon: typeof Bell;
+  color: "rose" | "emerald" | "amber" | "cyan" | "violet";
+};
+
+type UserProfile = {
+  name: string;
+  email: string;
+  avatar: string | null;
+  initials: string;
+  verified: boolean;
+  memberSince: string;
+  credits: number;
+  stats: {
+    bidsWon: number;
+    activeBids: number;
+    watchlist: number;
+  };
+};
 
 // ============================================================
 // Navigation Items
 // ============================================================
-const nav = [
-  { name: "Products", href: "/products", icon: Package, opensGallery: true },
-  { name: "Create", href: "/products/new", icon: Sparkles },
-  { name: "Auctions", href: "/auctions", icon: Gavel, opensGallery: true },
-  { name: "About", href: "/about", icon: Info },
+const authedNav: NavItem[] = [
+  { name: "Live Auctions", href: "/auctions", icon: Gavel },
+  { name: "My Bids", href: "/bids", icon: TrendingUp },
+  { name: "Credits / Tokens", href: "/wallet", icon: Wallet },
+  { name: "Settings", href: "/settings", icon: Settings },
+];
+
+const guestNav: NavItem[] = [
+  { name: "Live Auctions", href: "/landing", icon: Gavel, scrollToId: "live-lots" },
+  {
+    name: "How It Works",
+    href: "/landing",
+    icon: Info,
+    scrollToId: "how-bidding-works",
+  },
+  { name: "Contact Us", href: "/contact", icon: ExternalLink, opensContact: true },
 ];
 
 const quickLinks = [
   { name: "My Bids", href: "/bids", icon: TrendingUp },
-  { name: "Watchlist", href: "/watchlist", icon: Heart },
-  { name: "Wallet", href: "/wallet", icon: Wallet },
+  { name: "Credits / Tokens", href: "/wallet", icon: Wallet },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 // ============================================================
 // Mock Data
 // ============================================================
-const initialNotifications = [
+const initialNotifications: NotificationType[] = [
   {
     id: "1",
     type: "bid" as const,
@@ -115,6 +172,42 @@ const initialNotifications = [
   },
 ];
 
+const initialGuestNotifications: NotificationType[] = [
+  {
+    id: "g1",
+    type: "system" as const,
+    title: "Welcome to Deal It",
+    message: "Explore live auctions and learn how bidding works.",
+    time: "Just now",
+    read: false,
+    link: "/landing",
+    icon: Info,
+    color: "cyan" as const,
+  },
+  {
+    id: "g2",
+    type: "info" as const,
+    title: "Live auctions are open",
+    message: "Join the action and place your first bid today.",
+    time: "10 min ago",
+    read: false,
+    link: "/auctions",
+    icon: Gavel,
+    color: "emerald" as const,
+  },
+  {
+    id: "g3",
+    type: "system" as const,
+    title: "Platform update",
+    message: "New categories and improved bidding flow are live.",
+    time: "2 hours ago",
+    read: true,
+    link: "/about",
+    icon: Shield,
+    color: "violet" as const,
+  },
+];
+
 const mockUser = {
   name: "John Doe",
   email: "john.doe@example.com",
@@ -122,6 +215,7 @@ const mockUser = {
   initials: "JD",
   verified: true,
   memberSince: "2024",
+  credits: 128,
   stats: {
     bidsWon: 12,
     activeBids: 5,
@@ -129,7 +223,6 @@ const mockUser = {
   },
 };
 
-type NotificationType = (typeof initialNotifications)[number];
 type ColorType = "rose" | "emerald" | "amber" | "cyan" | "violet";
 
 // ============================================================
@@ -141,6 +234,46 @@ function cx(...c: (string | false | null | undefined)[]) {
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
+}
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function trapTabKey(e: KeyboardEvent, container: HTMLElement | null) {
+  if (e.key !== "Tab" || !container) return;
+  const focusables = Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((el) => !el.hasAttribute("disabled") && el.tabIndex !== -1);
+
+  if (focusables.length === 0) {
+    e.preventDefault();
+    container.focus();
+    return;
+  }
+
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+
+  if (e.shiftKey) {
+    if (!active || active === first || !container.contains(active)) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else {
+    if (active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 }
 
 const colorMap: Record<ColorType, string> = {
@@ -170,6 +303,7 @@ function NotificationPanel({
   onDelete: (id: string) => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -181,11 +315,19 @@ function NotificationPanel({
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, panelRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
     };
   }, [isOpen, onClose]);
 
@@ -197,12 +339,19 @@ function NotificationPanel({
     <div
       ref={panelRef}
       className="absolute right-0 top-full mt-2 w-[380px] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out] z-[60]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      id="notifications-panel"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 px-4 py-3">
         <div className="flex items-center gap-2">
           <Bell className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-          <span className="font-bold text-gray-900 dark:text-white">
+          <span
+            id={titleId}
+            className="font-bold text-gray-900 dark:text-white"
+          >
             Notifications
           </span>
           {unreadCount > 0 && (
@@ -334,279 +483,540 @@ function NotificationPanel({
 }
 
 // ============================================================
-// Profile Modal Component (Full-screen popup like LotDetailModal)
+// Profile Dropdown Component
 // ============================================================
-function ProfileModal({
+function ProfileDropdown({
   isOpen,
   onClose,
-  user,
   onLogout,
+  profile,
+  onOpenProfile,
+  onOpenAuthedDestination,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  user: typeof mockUser;
   onLogout: () => void;
+  profile: UserProfile;
+  onOpenProfile: () => void;
+  onOpenAuthedDestination: (kind: "bids" | "wallet" | "settings") => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, panelRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
     return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
     };
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
+  if (!isOpen) return null;
 
-  const menuItems = [
-    { label: "My Profile", href: "/profile", icon: User },
-    {
-      label: "My Bids",
-      href: "/bids",
-      icon: Gavel,
-      badge: user.stats.activeBids,
-    },
-    {
-      label: "Watchlist",
-      href: "/watchlist",
-      icon: Heart,
-      badge: user.stats.watchlist,
-    },
-    { label: "Wallet", href: "/wallet", icon: Wallet },
-    { label: "Orders", href: "/orders", icon: Package },
-    { label: "Payment Methods", href: "/payments", icon: CreditCard },
-    { divider: true },
-    { label: "Settings", href: "/settings", icon: Settings },
-    { label: "Help & Support", href: "/help", icon: HelpCircle },
-    { label: "Privacy & Security", href: "/privacy", icon: Shield },
-  ];
-
-  if (!isOpen || typeof document === "undefined") return null;
-
-  return createPortal(
-    <>
-      <div
-        className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-md animate-[fadeIn_200ms_ease-out]"
-        onClick={onClose}
-      />
-
-      <div
-        className="fixed inset-4 z-[10000] flex items-center justify-center pointer-events-none"
-        onClick={onClose}
-      >
-        <div
-          className="relative w-full max-w-2xl max-h-[calc(100vh-32px)] overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_50px_200px_rgba(15,23,42,0.15)] dark:border-slate-200/10 dark:bg-slate-900 dark:shadow-[0_50px_200px_rgba(0,0,0,0.6)] pointer-events-auto animate-[modalIn_250ms_ease-out] transition-colors duration-300"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Background effects */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-emerald-500/[0.07] blur-[180px]" />
-            <div className="absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-cyan-500/[0.07] blur-[180px]" />
-            <div className="absolute -bottom-40 left-1/3 h-[400px] w-[400px] rounded-full bg-violet-500/[0.05] blur-[150px]" />
-          </div>
-
-          {/* Header */}
-          <div className="relative flex items-center justify-between gap-4 border-b border-gray-200 dark:border-slate-200/10 px-5 py-4 sm:px-6">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  Verified Member
-                </span>
-                <span className="rounded-lg bg-gray-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-gray-700 dark:text-slate-300">
-                  Since {user.memberSince}
-                </span>
-              </div>
-              <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">
-                Profile Overview
-              </h2>
-              <p className="truncate text-sm text-gray-600 dark:text-slate-400">
-                Manage your account and preferences
-              </p>
+  return (
+    <div
+      ref={panelRef}
+      className="absolute right-0 top-full mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out] z-[60]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      id="profile-menu"
+    >
+      <div className="border-b border-gray-200 dark:border-white/10 px-4 py-3">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-sm font-bold text-white">
+              {profile.initials}
             </div>
-
+            {profile.verified && (
+              <div className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-white dark:bg-[#0c1220] ring-2 ring-white dark:ring-[#0c1220]">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0">
             <button
-              onClick={onClose}
-              className="grid h-11 w-11 place-items-center rounded-xl border-2 border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-slate-400 transition hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-slate-200"
-              aria-label="Close"
+              type="button"
+              onClick={() => {
+                onOpenProfile();
+                onClose();
+              }}
+              className="truncate text-left text-sm font-semibold text-gray-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-300"
+              id={titleId}
             >
-              <X className="h-5 w-5" />
+              {profile.name}
             </button>
-          </div>
-
-          {/* Content */}
-          <div
-            className="relative overflow-y-auto"
-            style={{ maxHeight: "calc(85vh - 140px)" }}
-          >
-            <div className="p-5 sm:p-6">
-              {/* User Info Card */}
-              <div className="relative overflow-hidden rounded-2xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 mb-5">
-                <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-cyan-500 to-violet-500" />
-                <div className="p-5">
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-2xl font-bold text-white shadow-lg">
-                        {user.initials}
-                      </div>
-                      {user.verified && (
-                        <div className="absolute -bottom-2 -right-2 grid h-8 w-8 place-items-center rounded-full bg-white dark:bg-slate-800 ring-2 ring-white dark:ring-slate-800">
-                          <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xl font-bold text-gray-900 dark:text-white">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-sm text-gray-600 dark:text-slate-400">
-                        {user.email}
-                      </p>
-                      <p className="mt-1 flex items-center gap-2 text-xs text-gray-500 dark:text-slate-500">
-                        <Shield className="h-3.5 w-3.5 text-emerald-500" />
-                        Verified Member since {user.memberSince}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="mt-5 grid grid-cols-3 gap-3">
-                    <div className="rounded-xl bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 border border-emerald-500/20 p-3 text-center">
-                      <Trophy className="h-5 w-5 text-emerald-500 mx-auto mb-1" />
-                      <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                        {user.stats.bidsWon}
-                      </p>
-                      <p className="text-xs font-semibold text-gray-600 dark:text-slate-400">
-                        Auctions Won
-                      </p>
-                    </div>
-                    <div className="rounded-xl bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border border-cyan-500/20 p-3 text-center">
-                      <Gavel className="h-5 w-5 text-cyan-500 mx-auto mb-1" />
-                      <p className="text-2xl font-black text-cyan-600 dark:text-cyan-400">
-                        {user.stats.activeBids}
-                      </p>
-                      <p className="text-xs font-semibold text-gray-600 dark:text-slate-400">
-                        Active Bids
-                      </p>
-                    </div>
-                    <div className="rounded-xl bg-gradient-to-br from-violet-500/10 to-violet-500/5 border border-violet-500/20 p-3 text-center">
-                      <Heart className="h-5 w-5 text-violet-500 mx-auto mb-1" />
-                      <p className="text-2xl font-black text-violet-600 dark:text-violet-400">
-                        {user.stats.watchlist}
-                      </p>
-                      <p className="text-xs font-semibold text-gray-600 dark:text-slate-400">
-                        Watching
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Menu Items */}
-              <div className="space-y-1">
-                <div className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-500">
-                  Quick Access
-                </div>
-                {menuItems.map((item, index) => {
-                  if ("divider" in item && item.divider) {
-                    return (
-                      <div
-                        key={index}
-                        className="my-3 border-t border-gray-200 dark:border-slate-700"
-                      />
-                    );
-                  }
-
-                  const IconComponent = item.icon!;
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href!}
-                      onClick={onClose}
-                      className="group flex items-center justify-between rounded-xl border-2 border-transparent bg-gray-50 dark:bg-slate-800 px-4 py-3 transition-all hover:border-gray-200 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-700 hover:shadow-sm"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="grid h-10 w-10 place-items-center rounded-xl bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 transition group-hover:bg-gradient-to-br group-hover:from-emerald-500 group-hover:to-cyan-500 group-hover:text-white">
-                          <IconComponent className="h-5 w-5" />
-                        </div>
-                        <span className="text-sm font-semibold text-gray-700 dark:text-slate-300 transition group-hover:text-gray-900 dark:group-hover:text-white">
-                          {item.label}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {item.badge !== undefined && (
-                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                            {item.badge}
-                          </span>
-                        )}
-                        <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500 transition group-hover:translate-x-1 group-hover:text-gray-600 dark:group-hover:text-slate-300" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Logout Button */}
-              <div className="mt-5">
-                <button
-                  onClick={() => {
-                    onLogout();
-                    onClose();
-                  }}
-                  className="group flex w-full items-center justify-center gap-3 rounded-xl border-2 border-rose-200 dark:border-rose-500/20 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-rose-600 dark:text-rose-400 transition-all hover:border-rose-300 dark:hover:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/20 hover:shadow-sm"
-                >
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-rose-100 dark:bg-rose-500/20 transition group-hover:bg-rose-200 dark:group-hover:bg-rose-500/30">
-                    <LogOut className="h-5 w-5" />
-                  </div>
-                  <span className="text-sm font-bold">Sign Out</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="relative flex items-center justify-between border-t border-gray-200 dark:border-slate-700 px-5 py-3 sm:px-6">
-            <span className="text-xs text-gray-500 dark:text-slate-400">
-              Press ESC to close
-            </span>
-            <span className="text-xs text-gray-500 dark:text-slate-400">
-              Premium Auctions
-            </span>
+            <p className="truncate text-xs text-gray-500 dark:text-white/50">
+              {profile.email}
+            </p>
           </div>
         </div>
       </div>
 
-      <style jsx global>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
-        }
-        @keyframes modalIn {
-          from {
-            opacity: 0;
-            transform: scale(0.95) translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-          }
-        }
-      `}</style>
-    </>,
+      <div className="p-2">
+        <button
+          type="button"
+          onClick={() => {
+            onOpenProfile();
+            onClose();
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <User className="h-4 w-4 text-emerald-500" />
+          Profile
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAuthedDestination("bids");
+            onClose();
+          }}
+          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <div className="flex items-center gap-2">
+            <Gavel className="h-4 w-4 text-emerald-500" />
+            My Bids
+          </div>
+          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            {profile.stats.activeBids}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAuthedDestination("wallet");
+            onClose();
+          }}
+          className="mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <div className="flex items-center gap-2">
+            <Wallet className="h-4 w-4 text-cyan-500" />
+            Available Credits / Tokens
+          </div>
+          <span className="text-xs font-semibold text-gray-500 dark:text-white/50">
+            {profile.credits} tokens
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onOpenAuthedDestination("settings");
+            onClose();
+          }}
+          className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <Settings className="h-4 w-4 text-violet-500" />
+          Settings
+        </button>
+      </div>
+
+      <div className="border-t border-gray-200 dark:border-white/10 p-2">
+        <button
+          onClick={() => {
+            onLogout();
+            onClose();
+          }}
+          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+        >
+          <LogOut className="h-4 w-4" />
+          Logout
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// Contact Modal Component
+// ============================================================
+function ContactModal({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, panelRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const modal = (
+    <div className="fixed inset-0 z-[300] flex items-center justify-center px-4 py-8">
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
+        onClick={onClose}
+      />
+      <div
+        ref={panelRef}
+        className="relative w-full max-w-[520px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 px-6 py-5">
+          <div>
+            <p
+              id={titleId}
+              className="text-lg font-bold text-slate-900 dark:text-white"
+            >
+              Get in Touch
+            </p>
+            <p className="text-xs text-slate-500 dark:text-white/50">
+              Choose your preferred method
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+            aria-label="Close contact modal"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="p-5 space-y-3">
+          <a
+            href="mailto:support@dealit.com"
+            className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-emerald-500/10"
+          >
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+              <Mail className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Email Support
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                support@dealit.com
+              </p>
+              <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-300">
+                Opens email client
+              </p>
+            </div>
+            <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-emerald-500" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("open-live-chat"));
+              }
+              onClose();
+            }}
+            className="group flex w-full items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 text-left transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-emerald-500/10"
+          >
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
+              <MessageCircle className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Live Chat
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                Chat with our team
+              </p>
+              <p className="mt-1 text-[11px] text-cyan-600 dark:text-cyan-300">
+                Opens chat widget
+              </p>
+            </div>
+            <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-cyan-500" />
+          </button>
+
+          <Link
+            href="/help"
+            onClick={onClose}
+            className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-emerald-500/10"
+          >
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Help Center
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                Browse our guides
+              </p>
+              <p className="mt-1 text-[11px] text-violet-600 dark:text-violet-300">
+                Goes to /help
+              </p>
+            </div>
+            <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-violet-500" />
+          </Link>
+
+          <a
+            href="https://wa.me/94767386690"
+            target="_blank"
+            rel="noreferrer"
+            onClick={onClose}
+            className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-emerald-500/10"
+          >
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                WhatsApp
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                Message us directly
+              </p>
+              <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-300">
+                Opens WhatsApp chat
+              </p>
+            </div>
+            <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-emerald-500" />
+          </a>
+
+          <Link
+            href="/support"
+            onClick={onClose}
+            className="group flex items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 transition hover:border-emerald-500/40 hover:bg-emerald-50 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-emerald-500/10"
+          >
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+              <Ticket className="h-5 w-5" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                Submit a Ticket
+              </p>
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                For detailed inquiries
+              </p>
+              <p className="mt-1 text-[11px] text-amber-600 dark:text-amber-300">
+                Opens support form
+              </p>
+            </div>
+            <ExternalLink className="h-4 w-4 text-slate-400 group-hover:text-amber-500" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modal, document.body);
+}
+
+function SimpleModal({
+  isOpen,
+  title,
+  subtitle,
+  onClose,
+  children,
+  ctaLabel,
+  onCtaClick,
+}: {
+  isOpen: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: ReactNode;
+  ctaLabel?: string;
+  onCtaClick?: () => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, panelRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[300] flex items-center justify-center px-4 py-8">
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
+        onClick={onClose}
+      />
+      <div
+        ref={panelRef}
+        className="relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 px-6 py-5">
+          <div>
+            <p
+              id={titleId}
+              className="text-lg font-bold text-slate-900 dark:text-white"
+            >
+              {title}
+            </p>
+            {subtitle && (
+              <p className="text-xs text-slate-500 dark:text-white/50">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+            aria-label="Close modal"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="p-6">{children}</div>
+        {ctaLabel && onCtaClick && (
+          <div className="border-t border-slate-200/70 dark:border-white/10 px-6 py-4">
+            <button
+              type="button"
+              onClick={onCtaClick}
+              className="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(16,185,129,0.35)] transition hover:from-emerald-400 hover:to-cyan-400"
+            >
+              {ctaLabel}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>,
     document.body,
+  );
+}
+
+function ProfileEditModal({
+  isOpen,
+  onClose,
+  profile,
+  onSave,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  profile: UserProfile;
+  onSave: (next: UserProfile) => void;
+}) {
+  const [name, setName] = useState(profile.name);
+  const [email, setEmail] = useState(profile.email);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const id = setTimeout(() => {
+      setName(profile.name);
+      setEmail(profile.email);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [isOpen, profile.name, profile.email]);
+
+  return (
+    <SimpleModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Profile Customization"
+      subtitle="Update your display information"
+      ctaLabel="Save Changes"
+      onCtaClick={() => {
+        const nextName = name.trim() || profile.name;
+        const nextEmail = email.trim() || profile.email;
+        onSave({
+          ...profile,
+          name: nextName,
+          email: nextEmail,
+          initials: getInitials(nextName),
+        });
+        onClose();
+      }}
+    >
+      <div className="space-y-4">
+        <div>
+          <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+            Display Name
+          </label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+            placeholder="Your name"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+            Email
+          </label>
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+            placeholder="email@example.com"
+          />
+        </div>
+        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-emerald-700 dark:border-emerald-400/20 dark:text-emerald-300">
+          Changes are saved locally for this session.
+        </div>
+      </div>
+    </SimpleModal>
   );
 }
 
@@ -615,17 +1025,53 @@ function ProfileModal({
 // ============================================================
 export default function AppNavbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const mobileMenuRef = useRef<HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   // Start with dark to match server-rendered HTML; hydrate to user preference on mount.
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [mounted, setMounted] = useState(false);
+  const [authed, setAuthed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [landingPopup, setLandingPopup] = useState<
+    null | "bids" | "wallet" | "settings"
+  >(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [guestNotifications, setGuestNotifications] = useState(
+    initialGuestNotifications,
+  );
+  const [profile, setProfile] = useState<UserProfile>(mockUser);
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const activeNav: NavItem[] = authed ? authedNav : guestNav;
+  const activeNotifications = authed ? notifications : guestNotifications;
+  const setActiveNotifications: Dispatch<SetStateAction<NotificationType[]>> =
+    authed ? setNotifications : setGuestNotifications;
+  const showSearch = true;
+  const isLanding = pathname === "/landing";
+
+  const unreadCount = activeNotifications.filter((n) => !n.read).length;
+  const landingPopupConfig =
+    landingPopup === "bids"
+      ? {
+          title: "My Bids",
+          subtitle: "Your active and recent bids",
+        }
+      : landingPopup === "wallet"
+      ? {
+          title: "Wallet / Credits",
+          subtitle: "Manage your tokens and balance",
+        }
+      : landingPopup === "settings"
+      ? {
+          title: "Settings",
+          subtitle: "Account preferences and security",
+        }
+      : null;
 
   // Hydrate theme from localStorage/system preference on client mount
   useEffect(() => {
@@ -655,6 +1101,25 @@ export default function AppNavbar() {
 
     return () => clearTimeout(id);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sync = () => setAuthed(isLoggedIn());
+    const id = setTimeout(sync, 0);
+    window.addEventListener("auth-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("auth-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authed) return;
+    const id = setTimeout(() => setProfileOpen(false), 0);
+    return () => clearTimeout(id);
+  }, [authed]);
 
   // Apply theme class whenever theme state changes
   useEffect(() => {
@@ -696,8 +1161,16 @@ export default function AppNavbar() {
   };
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      const y =
+        window.scrollY ||
+        document.documentElement.scrollTop ||
+        document.body.scrollTop ||
+        0;
+      setScrolled(y > 20);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -720,6 +1193,39 @@ export default function AppNavbar() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, mobileMenuRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const focusTarget =
+      mobileMenuRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ) ?? mobileMenuRef.current;
+    focusTarget?.focus();
+    document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (pathname !== "/landing") {
+        setLandingPopup(null);
+      }
+      setProfileModalOpen(false);
+    }, 0);
+    return () => clearTimeout(id);
+  }, [pathname]);
+
+  useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
@@ -727,22 +1233,41 @@ export default function AppNavbar() {
   }, [mobileOpen]);
 
   const handleMarkAsRead = (id: string) => {
-    setNotifications((prev) =>
+    setActiveNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
     );
   };
 
   const handleMarkAllAsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    setActiveNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const handleDeleteNotification = (id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setActiveNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 
   const handleLogout = () => {
-    console.log("Logging out...");
-    // Add your logout logic here
+    if (typeof window !== "undefined") {
+      const confirmed = window.confirm(
+        "Are you sure you want to log out of your account?",
+      );
+      if (!confirmed) return;
+    }
+    clearUserContext();
+    setProfileOpen(false);
+    setNotificationsOpen(false);
+    setMobileOpen(false);
+  };
+
+  const openAuthModal = (mode: "login" | "signup" | "quick") => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("open-auth-modal", { detail: { mode } }),
+      );
+    }
+    if (pathname !== "/landing") {
+      router.push(`/landing?auth=${mode}`);
+    }
   };
 
   const openSearch = () => {
@@ -751,23 +1276,61 @@ export default function AppNavbar() {
     setProfileOpen(false);
   };
 
+  const openAuthedDestination = (kind: "bids" | "wallet" | "settings") => {
+    setLandingPopup(kind);
+  };
+
+  const openContact = () => {
+    setContactOpen(true);
+    setNotificationsOpen(false);
+    setProfileOpen(false);
+    setMobileOpen(false);
+  };
+
+  // Helper function to handle scroll to section
+  const handleScrollToSection = (scrollToId: string, href: string) => {
+    // If already on the page, just scroll
+    if (pathname === href) {
+      const el = document.getElementById(scrollToId);
+      if (el) {
+        const header = document.querySelector("header");
+        const headerHeight = header
+          ? Math.ceil(header.getBoundingClientRect().height)
+          : 0;
+        const extraOffset = 8;
+        const targetTop =
+          el.getBoundingClientRect().top +
+          window.scrollY -
+          headerHeight -
+          extraOffset;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const clampedTop = Math.min(
+          Math.max(targetTop, 0),
+          Math.max(maxScroll, 0),
+        );
+        window.scrollTo({ top: clampedTop, behavior: "smooth" });
+      }
+    }
+    // Otherwise navigate to the page (the page should handle scrolling via URL hash or useEffect)
+  };
+
   return (
     <>
       <div
         aria-hidden="true"
         className={cx(
-          "transition-all duration-300",
-          scrolled ? "h-16 sm:h-20" : "h-0",
+          "h-16 sm:h-20 transition-all duration-300",
         )}
       />
       <header
         className={cx(
-          "top-0 left-0 right-0 z-[100] transition-all duration-300",
-          scrolled ? "fixed translate-y-0" : "absolute translate-y-2",
+          "fixed top-0 left-0 right-0 z-[100] transition-all duration-300",
           scrolled
             ? "border-b border-slate-200/70 bg-white/65 backdrop-blur-2xl shadow-[0_8px_30px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-[#03050a]/95 dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
-            : "border-b border-slate-200/50 bg-white/40 backdrop-blur-xl dark:border-white/10 dark:bg-[#020309]/90",
+            : "border-b border-slate-200/50 bg-white/40 backdrop-blur-xl dark:border-white/10 dark:bg-[#0b0f21]/90",
         )}
+        style={{ position: "fixed", top: 0, left: 0, right: 0 }}
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between sm:h-20">
@@ -794,22 +1357,28 @@ export default function AppNavbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden items-center gap-1 md:flex relative z-[110]">
-              {nav.map((n) => {
-                const active = isActive(pathname, n.href);
+              {activeNav.map((n) => {
+                const active = authed ? isActive(pathname, n.href) : false;
                 const IconComponent = n.icon;
+                const isPrimary = "isPrimary" in n && n.isPrimary;
                 const baseClass = cx(
                   "group relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200",
+                  isPrimary &&
+                    "bg-emerald-500 text-white shadow-[0_10px_30px_rgba(16,185,129,0.35)] hover:bg-emerald-400",
                   active
                     ? "bg-emerald-500/10 text-emerald-600 dark:bg-white/10 dark:text-white"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-white/60 dark:hover:bg-white/5 dark:hover:text-white",
                 );
                 const iconClass = cx(
                   "transition-colors",
+                  isPrimary ? "text-white/90 group-hover:text-white" : "",
                   active
                     ? "text-emerald-500 dark:text-emerald-400"
                     : "text-slate-400 group-hover:text-emerald-500 dark:text-white/40 dark:group-hover:text-emerald-400",
                 );
-                if (n.opensGallery) {
+
+                // Handle gallery modal
+                if ("opensGallery" in n && n.opensGallery) {
                   return (
                     <button
                       key={n.name}
@@ -824,6 +1393,78 @@ export default function AppNavbar() {
                     </button>
                   );
                 }
+
+                // Handle contact modal
+                if ("opensContact" in n && n.opensContact) {
+                  return (
+                    <button
+                      key={n.name}
+                      type="button"
+                      onClick={openContact}
+                      className={baseClass}
+                    >
+                      <span className={iconClass}>
+                        <IconComponent className="h-4 w-4" />
+                      </span>
+                      {n.name}
+                    </button>
+                  );
+                }
+
+                if (
+                  authed &&
+                  isLanding &&
+                  (n.href === "/bids" ||
+                    n.href === "/wallet" ||
+                    n.href === "/settings")
+                ) {
+                  const kind =
+                    n.href === "/bids"
+                      ? "bids"
+                      : n.href === "/wallet"
+                      ? "wallet"
+                      : "settings";
+                  return (
+                    <button
+                      key={n.name}
+                      type="button"
+                      onClick={() => openAuthedDestination(kind)}
+                      className={baseClass}
+                    >
+                      <span className={iconClass}>
+                        <IconComponent className="h-4 w-4" />
+                      </span>
+                      {n.name}
+                    </button>
+                  );
+                }
+
+                // Handle scroll to section
+                if ("scrollToId" in n && n.scrollToId) {
+                  return (
+                    <Link
+                      key={n.name}
+                      href={n.href}
+                      onClick={(e) => {
+                        if (pathname === n.href) {
+                          e.preventDefault();
+                          handleScrollToSection(n.scrollToId!, n.href);
+                        }
+                      }}
+                      className={baseClass}
+                    >
+                      <span className={iconClass}>
+                        <IconComponent className="h-4 w-4" />
+                      </span>
+                      {n.name}
+                      {active && (
+                        <span className="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400" />
+                      )}
+                    </Link>
+                  );
+                }
+
+                // Regular link
                 return (
                   <Link key={n.name} href={n.href} className={baseClass}>
                     <span className={iconClass}>
@@ -841,18 +1482,22 @@ export default function AppNavbar() {
             {/* Right actions */}
             <div className="flex items-center gap-2 sm:gap-3 relative z-[110]">
               {/* Search */}
-              <button
-                type="button"
-                onClick={openSearch}
-                className="group relative hidden md:block"
-                aria-label="Open search"
-              >
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
-                <div className="relative flex w-56 items-center gap-3 rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 transition-all duration-300 hover:border-slate-300 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10">
-                  <Search className="h-4 w-4 text-slate-400 dark:text-white/40" />
-                  <span className="truncate">Search products, auctions...</span>
-                </div>
-              </button>
+              {showSearch && (
+                <button
+                  type="button"
+                  onClick={openSearch}
+                  className="group relative hidden md:block"
+                  aria-label="Open search"
+                >
+                  <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="relative flex w-56 items-center gap-3 rounded-xl border-2 border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500 transition-all duration-300 hover:border-slate-300 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10">
+                    <Search className="h-4 w-4 text-slate-400 dark:text-white/40" />
+                    <span className="truncate">
+                      Search products, auctions...
+                    </span>
+                  </div>
+                </button>
+              )}
 
               {/* Notifications */}
               <div className="relative">
@@ -862,6 +1507,9 @@ export default function AppNavbar() {
                     setProfileOpen(false);
                   }}
                   aria-label="Notifications"
+                  aria-haspopup="dialog"
+                  aria-expanded={notificationsOpen}
+                  aria-controls="notifications-panel"
                   className={cx(
                     "group relative grid h-11 w-11 place-items-center rounded-xl border-2 transition-all",
                     notificationsOpen
@@ -880,7 +1528,7 @@ export default function AppNavbar() {
                 <NotificationPanel
                   isOpen={notificationsOpen}
                   onClose={() => setNotificationsOpen(false)}
-                  notifications={notifications}
+                  notifications={activeNotifications}
                   onMarkAsRead={handleMarkAsRead}
                   onMarkAllAsRead={handleMarkAllAsRead}
                   onDelete={handleDeleteNotification}
@@ -901,44 +1549,72 @@ export default function AppNavbar() {
                 )}
               </button>
 
-              {/* User Profile */}
-              <div className="relative hidden sm:block">
-                <button
-                  onClick={() => {
-                    setProfileOpen(!profileOpen);
-                    setNotificationsOpen(false);
-                  }}
-                  className={cx(
-                    "group flex items-center gap-2 rounded-xl border-2 px-3 py-2 transition-all",
-                    profileOpen
-                      ? "border-emerald-500/50 bg-emerald-500/10 dark:bg-emerald-500/10"
-                      : "border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/10",
-                  )}
-                >
-                  <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 text-xs font-bold text-white">
-                    {mockUser.initials}
-                  </div>
-                  <ChevronDown
+              {authed ? (
+                <div className="relative hidden sm:block">
+                  <button
+                    onClick={() => {
+                      setProfileOpen(!profileOpen);
+                      setNotificationsOpen(false);
+                    }}
                     className={cx(
-                      "h-4 w-4 text-gray-500 dark:text-white/50 transition-transform",
-                      profileOpen && "rotate-180",
+                      "group flex items-center gap-2 rounded-xl border-2 px-3 py-2 transition-all",
+                      profileOpen
+                        ? "border-emerald-500/50 bg-emerald-500/10 dark:bg-emerald-500/10"
+                        : "border-slate-200 bg-slate-50 hover:border-slate-300 hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/10",
                     )}
-                  />
-                </button>
+                    aria-haspopup="menu"
+                    aria-expanded={profileOpen}
+                    aria-controls="profile-menu"
+                  >
+                    <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 text-xs font-bold text-white">
+                      {profile.initials}
+                    </div>
+                    <ChevronDown
+                      className={cx(
+                        "h-4 w-4 text-gray-500 dark:text-white/50 transition-transform",
+                        profileOpen && "rotate-180",
+                      )}
+                    />
+                  </button>
 
-                <ProfileModal
-                  isOpen={profileOpen}
-                  onClose={() => setProfileOpen(false)}
-                  user={mockUser}
-                  onLogout={handleLogout}
-                />
-              </div>
+                  <ProfileDropdown
+                    isOpen={profileOpen}
+                    onClose={() => setProfileOpen(false)}
+                    onLogout={handleLogout}
+                    profile={profile}
+                    onOpenProfile={() => setProfileModalOpen(true)}
+                    onOpenAuthedDestination={openAuthedDestination}
+                  />
+                </div>
+              ) : (
+                <div className="hidden sm:flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("signup")}
+                    className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(16,185,129,0.35)] transition hover:from-emerald-400 hover:to-cyan-400"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    Register
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("login")}
+                    className="flex items-center gap-2 rounded-xl border-2 border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-600 transition hover:border-emerald-500/50 hover:bg-emerald-500/15 dark:border-emerald-400/30 dark:text-emerald-300"
+                  >
+                    <User className="h-4 w-4" />
+                    Login
+                  </button>
+                </div>
+              )}
 
               {/* Mobile hamburger */}
               <button
                 onClick={() => setMobileOpen(true)}
                 className="grid h-11 w-11 place-items-center rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-700 transition-all hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white md:hidden"
                 aria-label="Open menu"
+                aria-haspopup="dialog"
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -958,6 +1634,12 @@ export default function AppNavbar() {
           <aside
             className="absolute left-3 top-3 bottom-3 w-[calc(100%-24px)] max-w-[340px] overflow-hidden rounded-3xl border border-white/10 bg-[#080c14] shadow-[0_40px_150px_rgba(0,0,0,0.8)] animate-[slideIn_300ms_ease-out]"
             onClick={(e) => e.stopPropagation()}
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            ref={mobileMenuRef}
+            tabIndex={-1}
           >
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/10 blur-[100px]" />
@@ -988,38 +1670,126 @@ export default function AppNavbar() {
 
               {/* User Profile (Mobile) */}
               <div className="border-b border-white/10 p-4">
-                <div className="flex items-center gap-3">
-                  <div className="relative">
-                    <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 font-bold text-white">
-                      {mockUser.initials}
-                    </div>
-                    {mockUser.verified && (
-                      <div className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[#080c14]">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                      </div>
-                    )}
-                  </div>
+                {authed ? (
                   <div>
-                    <p className="font-semibold text-white">{mockUser.name}</p>
-                    <p className="text-xs text-white/50">{mockUser.email}</p>
+                    <div className="flex items-center gap-3">
+                      <div className="relative">
+                    <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 font-bold text-white">
+                          {profile.initials}
+                        </div>
+                        {profile.verified && (
+                          <div className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[#080c14]">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileOpen(false);
+                            setProfileModalOpen(true);
+                          }}
+                          className="text-left font-semibold text-white transition hover:text-emerald-200"
+                        >
+                          {profile.name}
+                        </button>
+                        <p className="text-xs text-white/50">
+                          {profile.email}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileOpen(false);
+                          openAuthedDestination("bids");
+                        }}
+                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                      >
+                        <Gavel className="h-4 w-4 text-emerald-400" />
+                        My Bids
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileOpen(false);
+                          openAuthedDestination("wallet");
+                        }}
+                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                      >
+                        <Wallet className="h-4 w-4 text-cyan-400" />
+                        Credits
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileOpen(false);
+                          openAuthedDestination("settings");
+                        }}
+                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                      >
+                        <Settings className="h-4 w-4 text-violet-400" />
+                        Settings
+                      </button>
+                      <button
+                        onClick={() => {
+                          setMobileOpen(false);
+                          handleLogout();
+                        }}
+                        className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Logout
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal("signup");
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 text-sm font-semibold text-white"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      Register
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal("login");
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 py-3 text-sm font-semibold text-emerald-200"
+                    >
+                      <User className="h-4 w-4" />
+                      Login
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Search */}
-              <div className="p-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    openSearch();
-                  }}
-                  className="flex w-full items-center gap-3 rounded-xl border-2 border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70 transition hover:bg-white/10"
-                >
-                  <Search className="h-4 w-4 text-white/40" />
-                  <span>Search products...</span>
-                </button>
-              </div>
+              {showSearch && (
+                <div className="p-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openSearch();
+                    }}
+                    className="flex w-full items-center gap-3 rounded-xl border-2 border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70 transition hover:bg-white/10"
+                  >
+                    <Search className="h-4 w-4 text-white/40" />
+                    <span>Search products...</span>
+                  </button>
+                </div>
+              )}
 
               {/* Scrollable content */}
               <div className="flex-1 overflow-y-auto px-4 pb-4">
@@ -1029,33 +1799,39 @@ export default function AppNavbar() {
                     Navigation
                   </div>
                   <nav className="space-y-1">
-                    {nav.map((n) => {
-                      const active = isActive(pathname, n.href);
+                    {activeNav.map((n) => {
+                      const active = authed ? isActive(pathname, n.href) : false;
                       const IconComponent = n.icon;
+                      const isPrimary = "isPrimary" in n && n.isPrimary;
                       const itemClasses = cx(
                         "group flex items-center justify-between rounded-xl border-2 px-4 py-3 transition-all duration-200",
+                        isPrimary &&
+                          "border-emerald-400/60 bg-emerald-500/15 shadow-[0_0_24px_rgba(16,185,129,0.2)]",
                         active
                           ? "border-emerald-500/40 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.1)]"
                           : "border-transparent bg-white/[0.03] hover:bg-white/5",
                       );
                       const iconClass = cx(
                         "grid h-8 w-8 place-items-center rounded-lg transition-colors",
+                        isPrimary && "bg-emerald-500/20 text-emerald-300",
                         active
                           ? "bg-emerald-500/20 text-emerald-400"
                           : "bg-white/10 text-white/50 group-hover:text-white/70",
                       );
                       const textClass = cx(
                         "text-sm font-semibold transition-colors",
+                        isPrimary && "text-white",
                         active ? "text-white" : "text-white/70",
                       );
                       const chevronClass = cx(
                         "h-4 w-4 transition-all",
+                        isPrimary && "text-emerald-300",
                         active
                           ? "text-emerald-400"
                           : "text-white/30 group-hover:translate-x-1 group-hover:text-white/50",
                       );
 
-                      if (n.opensGallery) {
+                      if ("opensGallery" in n && n.opensGallery) {
                         return (
                           <button
                             key={n.name}
@@ -1074,6 +1850,87 @@ export default function AppNavbar() {
                             </div>
                             <ChevronRight className={chevronClass} />
                           </button>
+                        );
+                      }
+
+                      if ("opensContact" in n && n.opensContact) {
+                        return (
+                          <button
+                            key={n.name}
+                            type="button"
+                            onClick={() => {
+                              setMobileOpen(false);
+                              openContact();
+                            }}
+                            className={itemClasses}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className={iconClass}>
+                                <IconComponent className="h-4 w-4" />
+                              </span>
+                              <span className={textClass}>{n.name}</span>
+                            </div>
+                            <ChevronRight className={chevronClass} />
+                          </button>
+                        );
+                      }
+
+                      if (
+                        authed &&
+                        isLanding &&
+                        (n.href === "/bids" ||
+                          n.href === "/wallet" ||
+                          n.href === "/settings")
+                      ) {
+                        const kind =
+                          n.href === "/bids"
+                            ? "bids"
+                            : n.href === "/wallet"
+                            ? "wallet"
+                            : "settings";
+                        return (
+                          <button
+                            key={n.name}
+                            type="button"
+                            onClick={() => {
+                              setMobileOpen(false);
+                              openAuthedDestination(kind);
+                            }}
+                            className={itemClasses}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className={iconClass}>
+                                <IconComponent className="h-4 w-4" />
+                              </span>
+                              <span className={textClass}>{n.name}</span>
+                            </div>
+                            <ChevronRight className={chevronClass} />
+                          </button>
+                        );
+                      }
+
+                      if ("scrollToId" in n && n.scrollToId) {
+                        return (
+                          <Link
+                            key={n.name}
+                            href={n.href}
+                            onClick={(e) => {
+                              setMobileOpen(false);
+                              if (pathname === n.href) {
+                                e.preventDefault();
+                                handleScrollToSection(n.scrollToId!, n.href);
+                              }
+                            }}
+                            className={itemClasses}
+                          >
+                            <div className="flex items-center gap-3">
+                              <span className={iconClass}>
+                                <IconComponent className="h-4 w-4" />
+                              </span>
+                              <span className={textClass}>{n.name}</span>
+                            </div>
+                            <ChevronRight className={chevronClass} />
+                          </Link>
                         );
                       }
 
@@ -1097,36 +1954,42 @@ export default function AppNavbar() {
                 </div>
 
                 {/* Quick Links */}
-                <div className="mb-4">
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white/40">
-                    Quick Access
+                {authed && (
+                  <div className="mb-4">
+                    <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white/40">
+                      Quick Access
+                    </div>
+                    <nav className="grid grid-cols-2 gap-2">
+                      {quickLinks.map((link) => {
+                        const IconComponent = link.icon;
+                        return (
+                          <Link
+                            key={link.name}
+                            href={link.href}
+                            className="group flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/5"
+                          >
+                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white/50 transition group-hover:bg-white/15 group-hover:text-white/70">
+                              <IconComponent className="h-4 w-4" />
+                            </span>
+                            <span className="text-xs font-medium text-white/60 group-hover:text-white/80">
+                              {link.name}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </nav>
                   </div>
-                  <nav className="grid grid-cols-2 gap-2">
-                    {quickLinks.map((link) => {
-                      const IconComponent = link.icon;
-                      return (
-                        <Link
-                          key={link.name}
-                          href={link.href}
-                          className="group flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/5"
-                        >
-                          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white/50 transition group-hover:bg-white/15 group-hover:text-white/70">
-                            <IconComponent className="h-4 w-4" />
-                          </span>
-                          <span className="text-xs font-medium text-white/60 group-hover:text-white/80">
-                            {link.name}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </nav>
-                </div>
+                )}
 
                 {/* Notifications (Mobile) */}
                 <div className="mb-4">
-                  <Link
-                    href="/notifications"
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/5"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setNotificationsOpen(true);
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:bg-white/5"
                   >
                     <div className="flex items-center gap-3">
                       <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-white/10">
@@ -1147,7 +2010,7 @@ export default function AppNavbar() {
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-white/30" />
-                  </Link>
+                  </button>
                 </div>
 
                 {/* Live auction badge */}
@@ -1176,20 +2039,49 @@ export default function AppNavbar() {
 
               {/* Footer */}
               <div className="border-t border-white/10 p-4 space-y-2">
-                <Link
-                  href="/settings"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-3 font-medium text-white/70 transition hover:bg-white/10"
-                >
-                  <Settings className="h-4 w-4" />
-                  Settings
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500/20 to-rose-500/10 py-3 font-medium text-rose-400 transition hover:from-rose-500/30 hover:to-rose-500/20"
-                >
-                  <LogOut className="h-4 w-4" />
-                  Sign Out
-                </button>
+                {authed ? (
+                  <>
+                    <Link
+                      href="/settings"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-3 font-medium text-white/70 transition hover:bg-white/10"
+                    >
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500/20 to-rose-500/10 py-3 font-medium text-rose-400 transition hover:from-rose-500/30 hover:to-rose-500/20"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal("signup");
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 font-medium text-white"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      Register
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        openAuthModal("login");
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 py-3 font-medium text-emerald-200"
+                    >
+                      <User className="h-4 w-4" />
+                      Login
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </aside>
@@ -1200,6 +2092,35 @@ export default function AppNavbar() {
         isOpen={searchOpen}
         onCloseAction={() => setSearchOpen(false)}
       />
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <ProfileEditModal
+        isOpen={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+        profile={profile}
+        onSave={setProfile}
+      />
+      {landingPopupConfig && (
+        <SimpleModal
+          isOpen={!!landingPopup}
+          onClose={() => setLandingPopup(null)}
+          title={landingPopupConfig.title}
+          subtitle={landingPopupConfig.subtitle}
+        >
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
+              This section is available in a popup on the landing page.
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-700 dark:text-emerald-300">
+                Live updates available
+              </div>
+              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-xs text-cyan-700 dark:text-cyan-300">
+                Secure account access
+              </div>
+            </div>
+          </div>
+        </SimpleModal>
+      )}
 
       <style jsx global>{`
         @keyframes fadeIn {
