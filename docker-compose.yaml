@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  dealit-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dealit-frontend:1.0.0
+    container_name: dealit-frontend
+    ports:
+      - "3000:3000"
+    restart: always
+    tmpfs:
+      - /tmp
+    networks:
+      - dealit-network
+
+networks:
+  dealit-network:
+    driver: bridge
