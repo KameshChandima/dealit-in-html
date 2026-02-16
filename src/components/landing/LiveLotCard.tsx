@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, TrendingUp, Flame, Users, Timer, Heart } from "lucide-react";
 import type { LotItem as Item } from "./LotDetailModal";
+import { formatBidRange } from "@/lib/bidRange";
 
 type Props = {
   item: Item;
@@ -217,7 +218,7 @@ export default function LiveLotCard({
               Current Bid
             </div>
             <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
-              {item.price}
+              {formatBidRange(item.price)}
             </div>
           </div>
           <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">

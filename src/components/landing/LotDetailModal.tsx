@@ -1,10 +1,11 @@
 "use client";
 
-import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Plus, Minus, Sparkles, Eye, CheckCircle2, Zap, ArrowRight, Timer } from "lucide-react";
+import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Plus, Minus, Eye, CheckCircle2, Zap, ArrowRight, Timer } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { isLoggedIn } from "@/lib/api";
+import { formatBidRange } from "@/lib/bidRange";
 
 
 // ============================================================
@@ -93,6 +94,8 @@ export type LotItem = {
     category: string;
     image: string;
     endAt?: string | number | Date;
+    fullDetails?: Array<{ label: string; value: string }>;
+    conditionsOfBusiness?: string;
 };
 
 type ModalProps = {
@@ -249,6 +252,19 @@ export default function LotDetailModal({
         return history;
     }, [currentBid, increment, basePrice, item.id]);
 
+    const detailsRows = useMemo(
+        () =>
+            item.fullDetails?.length
+                ? item.fullDetails
+                : [
+                    { label: "Brand", value: item.brand },
+                    { label: "Category", value: item.category },
+                    { label: "Condition", value: "Excellent" },
+                    { label: "Authenticity", value: "Verified" },
+                ],
+        [item.fullDetails, item.brand, item.category]
+    );
+
     if (!mounted || !isOpen) return null;
 
     return createPortal(
@@ -347,13 +363,13 @@ export default function LotDetailModal({
                                 <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
                                     <div className="rounded-xl bg-gradient-to-r from-[#0F828C]/10 to-[#78B9B5]/10 border border-[#0F828C]/30 p-4">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">Current Bid</span>
+                                            <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">Current Bid Range</span>
                                             <span className="flex items-center gap-1.5 text-xs text-[#0F828C]">
                                                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F828C] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#0F828C]" /></span>
                                                 Live
                                             </span>
                                         </div>
-                                        <div className="mt-2 text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0F828C] to-[#78B9B5]">{formatLkr(currentBid)}</div>
+                                        <div className="mt-2 text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0F828C] to-[#78B9B5]">{formatBidRange(currentBid)}</div>
                                         <div className="mt-2 flex items-center gap-4 text-xs text-gray-600 dark:text-slate-400">
                                             <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{bidders} bidders</span>
                                             <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />{totalBids} bids</span>
@@ -393,13 +409,29 @@ export default function LotDetailModal({
 
                             {activeTab === "details" && (
                                 <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-3"><div className="flex items-center gap-2 text-gray-500 dark:text-slate-400"><Award className="h-4 w-4" /><span className="text-xs">Brand</span></div><div className="mt-1 text-sm font-bold text-gray-900 dark:text-white">{item.brand}</div></div>
-                                        <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-3"><div className="flex items-center gap-2 text-gray-500 dark:text-slate-400"><Sparkles className="h-4 w-4" /><span className="text-xs">Category</span></div><div className="mt-1 text-sm font-bold text-gray-900 dark:text-white">{item.category}</div></div>
-                                        <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-3"><div className="flex items-center gap-2 text-gray-500 dark:text-slate-400"><Shield className="h-4 w-4" /><span className="text-xs">Condition</span></div><div className="mt-1 text-sm font-bold text-gray-900 dark:text-white">Excellent</div></div>
-                                        <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-3"><div className="flex items-center gap-2 text-gray-500 dark:text-slate-400"><CheckCircle2 className="h-4 w-4" /><span className="text-xs">Authenticity</span></div><div className="mt-1 text-sm font-bold text-gray-900 dark:text-white">Verified</div></div>
+                                    <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-1.5">
+                                        {detailsRows.map((detail, index) => (
+                                            <div
+                                                key={`${detail.label}-${index}`}
+                                                className={`grid grid-cols-[minmax(120px,0.9fr)_1.1fr] gap-3 px-3 py-2.5 ${index < detailsRows.length - 1 ? "border-b border-gray-200 dark:border-slate-600" : ""}`}
+                                            >
+                                                <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
+                                                    <Award className="h-3.5 w-3.5" />
+                                                    <span>{detail.label}</span>
+                                                </div>
+                                                <div className="text-sm font-bold text-gray-900 dark:text-white break-words">
+                                                    {detail.value}
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                     <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-4"><div className="text-sm font-bold text-gray-900 dark:text-white mb-2">Description</div><p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">Premium {item.brand} timepiece in excellent condition. Comes with original box, papers, and 2-year warranty. Authenticated by our expert team.</p></div>
+                                    {item.conditionsOfBusiness && (
+                                        <div className="rounded-xl border border-amber-300/40 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/10 p-4">
+                                            <div className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-1">Conditions Of Business</div>
+                                            <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">{item.conditionsOfBusiness}</p>
+                                        </div>
+                                    )}
                                     <div className="rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 p-4"><div className="flex items-center gap-2 text-[#0F828C]"><Shield className="h-5 w-5" /><span className="font-bold">Buyer Protection</span></div><p className="mt-2 text-sm text-gray-600 dark:text-slate-400">Full refund if item not as described. Secure escrow payment.</p></div>
                                 </div>
                             )}

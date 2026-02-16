@@ -5,6 +5,7 @@ import Image from "next/image";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { formatBidRange } from "@/lib/bidRange";
 import {
   Search,
   X,
@@ -557,7 +558,7 @@ export default function SearchModal({
                           const isActive = flatIndex === activeIndex;
                           const isCategory = item.type === "category";
                           const priceLabel =
-                            item.type === "auction" ? "Current Bid" : "Price";
+                            item.type === "auction" ? "Bid Range" : "Price Range";
 
                           if (isCategory) {
                             return (
@@ -693,7 +694,7 @@ export default function SearchModal({
                                       {priceLabel}
                                     </div>
                                     <div className="mt-0.5 text-lg font-black text-gray-900 dark:text-white">
-                                      {item.price ?? "—"}
+                                      {item.price ? formatBidRange(item.price) : "—"}
                                     </div>
                                   </div>
                                   <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">

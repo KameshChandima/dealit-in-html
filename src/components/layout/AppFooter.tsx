@@ -68,6 +68,10 @@ export default function AppFooter() {
         if (typeof window === "undefined") return;
         window.dispatchEvent(new CustomEvent("open-profile-modal"));
     };
+    const openContact = () => {
+        if (typeof window === "undefined") return;
+        window.dispatchEvent(new CustomEvent("open-contact-modal"));
+    };
 
     return (
         <footer className="relative overflow-hidden border-t border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#080c14] dark:to-[#050810] dark:text-white transition-colors duration-300">
@@ -199,13 +203,24 @@ export default function AppFooter() {
                             <ul className="mt-4 space-y-3">
                                 {footerLinks.support.map((link) => (
                                     <li key={link.name}>
-                                        <Link
-                                            href={link.href}
-                                            className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
-                                        >
-                                            {link.name}
-                                            <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
-                                        </Link>
+                                        {link.name === "Contact Us" ? (
+                                            <button
+                                                type="button"
+                                                onClick={openContact}
+                                                className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
+                                            >
+                                                {link.name}
+                                                <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
+                                            </button>
+                                        ) : (
+                                            <Link
+                                                href={link.href}
+                                                className="group flex items-center gap-1 text-sm text-slate-600 transition hover:text-slate-900 dark:text-white/50 dark:hover:text-white"
+                                            >
+                                                {link.name}
+                                                <ExternalLink className="h-3 w-3 opacity-0 transition group-hover:opacity-100" />
+                                            </Link>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

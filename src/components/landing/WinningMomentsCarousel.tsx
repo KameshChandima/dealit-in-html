@@ -356,7 +356,7 @@ export default function WinningMomentsCarousel({
                                             ))}
                                         </div>
                                         <span className="text-xs text-slate-500 dark:text-white/40">
-                                            {active + 1} / {total} • Use ← → keys
+                                            {active + 1} / {total} 
                                         </span>
                                     </div>
                                 </div>

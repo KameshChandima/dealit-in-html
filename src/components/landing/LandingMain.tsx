@@ -28,6 +28,25 @@ const BASE_ITEMS: Omit<Item, "endAt">[] = [
     category: "Watches",
     image:
       "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
+    fullDetails: [
+      { label: "Reference Number", value: "350-MATWL" },
+      { label: "Complication", value: "Tourbillon" },
+      { label: "Gender", value: "Men's" },
+      { label: "Dial Color(S)", value: "Semi-skeletonized, Silver" },
+      { label: "Movement Type", value: "Manual Wind" },
+      { label: "Case Material(S)", value: "White Gold" },
+      { label: "Case Size (Mm)", value: "47 x 49" },
+      { label: "Case Back", value: "Sapphire display-back, Secured by screws" },
+      { label: "Band Material", value: "Crocodile Skin" },
+      { label: "Clasp Type", value: "Double-fold clasp" },
+      { label: "Clasp Material(S)", value: "White Gold" },
+      { label: "Signature", value: "Dial, Case, Movement" },
+      { label: "Box", value: "Yes" },
+      { label: "Papers", value: "Yes" },
+      { label: "SKU", value: "DK76G" },
+    ],
+    conditionsOfBusiness:
+      "Please note that Condition 19 of the Buy Now Marketplace Conditions of Business for buyers doesn't apply to this item. Read more here.",
   },
   {
     id: "AUC-202",
@@ -201,7 +220,7 @@ export default function LandingMain() {
             ? "sm:max-w-[980px]"
             : authModal === "quick"
             ? "sm:max-w-[700px]"
-            : "sm:max-w-[640px]";
+            : "sm:max-w-[520px]";
 
     return (
         <>
@@ -272,7 +291,7 @@ export default function LandingMain() {
                         <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-10">
                             <div
                                 className={[
-                                    "relative w-full overflow-y-auto rounded-2xl border border-white/10 bg-[#0b1220] shadow-[0_40px_120px_rgba(0,0,0,0.6)]",
+                                    "auth-modal-scroll relative w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-white/10 bg-[#0b1220] shadow-[0_40px_120px_rgba(0,0,0,0.6)]",
                                     "max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)]",
                                     "sm:rounded-3xl",
                                     "sm:h-auto",
@@ -307,6 +326,17 @@ export default function LandingMain() {
                     </div>,
                     document.body
                 )}
+            <style jsx global>{`
+                .auth-modal-scroll {
+                    -ms-overflow-style: none;
+                    scrollbar-width: none;
+                }
+                .auth-modal-scroll::-webkit-scrollbar {
+                    width: 0;
+                    height: 0;
+                    display: none;
+                }
+            `}</style>
         </>
     );
 }

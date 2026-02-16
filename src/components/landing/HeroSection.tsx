@@ -21,6 +21,7 @@ import {
   Info,
 } from "lucide-react";
 import Image from "next/image";
+import { formatBidRange } from "@/lib/bidRange";
 import React, {
   useEffect,
   useMemo,
@@ -141,10 +142,6 @@ function parseLkr(value: string) {
   return Number.isFinite(num) ? num : 0;
 }
 
-function formatLkr(n: number) {
-  return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
-}
-
 // ============================================================
 // Simple Quick Bid
 // ============================================================
@@ -203,7 +200,7 @@ function QuickBidInput({
             }`}
           >
             <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
-              LKR
+              BID
             </span>
             <input
               type="text"
@@ -693,7 +690,7 @@ export default function HeroSection({
                             Lot {current.id}
                           </p>
                           <p className="mt-0.5 text-2xl font-black text-slate-900 dark:text-white">
-                            {formatLkr(currentBid)}
+                            {formatBidRange(currentBid)}
                           </p>
                         </div>
                         <span className="flex items-center gap-2 rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 text-sm font-bold text-[#0F828C] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">

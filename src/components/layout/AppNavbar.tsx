@@ -10,7 +10,6 @@ import {
   Sun,
   X,
   ChevronRight,
-  Sparkles,
   Gavel,
   Settings,
   User,
@@ -1186,6 +1185,18 @@ export default function AppNavbar() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOpenContact = () => {
+      setContactOpen(true);
+      setNotificationsOpen(false);
+      setProfileOpen(false);
+    };
+    window.addEventListener("open-contact-modal", handleOpenContact);
+    return () =>
+      window.removeEventListener("open-contact-modal", handleOpenContact);
+  }, []);
+
+  useEffect(() => {
     // Close the mobile menu asynchronously on route change to avoid
     // calling setState directly in the effect body.
     const id = setTimeout(() => setMobileOpen(false), 0);
@@ -1587,15 +1598,7 @@ export default function AppNavbar() {
                   />
                 </div>
               ) : (
-                <div className="hidden sm:flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal("signup")}
-                    className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(16,185,129,0.35)] transition hover:from-emerald-400 hover:to-cyan-400"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    Register
-                  </button>
+                <div className="hidden sm:flex items-center">
                   <button
                     type="button"
                     onClick={() => openAuthModal("login")}
@@ -1748,17 +1751,6 @@ export default function AppNavbar() {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        openAuthModal("signup");
-                      }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 text-sm font-semibold text-white"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      Register
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -2058,17 +2050,6 @@ export default function AppNavbar() {
                   </>
                 ) : (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileOpen(false);
-                        openAuthModal("signup");
-                      }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 py-3 font-medium text-white"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      Register
-                    </button>
                     <button
                       type="button"
                       onClick={() => {
