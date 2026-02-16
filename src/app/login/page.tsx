@@ -3,7 +3,7 @@
 import { ChevronDown, Eye, EyeOff, Lock, Moon, Phone, Sun } from "lucide-react";
 import { setLoggedIn } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
 type Theme = "light" | "dark";
 
@@ -23,6 +23,14 @@ function getSystemTheme(): Theme {
 }
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const embedded = searchParams?.get("embedded") === "1";

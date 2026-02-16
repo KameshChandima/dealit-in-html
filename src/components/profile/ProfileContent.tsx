@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import useSWR from "swr";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 // ============================================================================
 // TYPES
@@ -157,9 +157,10 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
   // --------------------------------------------------------------------------
   // State - Profile & Account
   // --------------------------------------------------------------------------
-  const [profile, setProfile] = useState<Profile>(INITIAL_PROFILE);
-  const [createdAt, setCreatedAt] = useState("");
-  const [avatar, setAvatar] = useState<string | null>(null);
+  const [profileDraft, setProfileDraft] = useState<Partial<Profile>>({});
+  const [avatarDraft, setAvatarDraft] = useState<string | null | undefined>(
+    undefined,
+  );
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
 
@@ -187,18 +188,23 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
   // --------------------------------------------------------------------------
   const dragStart = useRef<Offset>({ x: 0, y: 0 });
   const offsetStart = useRef<Offset>({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLImageElement | null>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
-  // --------------------------------------------------------------------------
-  // Effects
-  // --------------------------------------------------------------------------
+  const profile = useMemo(
+    () => ({ ...INITIAL_PROFILE, ...(data?.profile ?? {}), ...profileDraft }),
+    [data?.profile, profileDraft],
+  );
 
-  useEffect(() => {
-    if (!data) return;
-    setProfile((prev) => ({ ...prev, ...data.profile }));
-    setCreatedAt(data.createdAt);
-    setAvatar(data.avatar);
-  }, [data]);
+  const createdAt = data?.createdAt ?? "";
+
+  const avatar = avatarDraft !== undefined ? avatarDraft : (data?.avatar ?? null);
+
+  const setProfile = useCallback((next: React.SetStateAction<Profile>) => {
+    setProfileDraft((prevDraft) => {
+      const current = { ...INITIAL_PROFILE, ...(data?.profile ?? {}), ...prevDraft };
+      return typeof next === "function" ? next(current) : next;
+    });
+  }, [data?.profile]);
 
   // --------------------------------------------------------------------------
   // Computed Values
@@ -264,8 +270,8 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
 
   const handleCancel = () => {
     if (!data) return;
-    setProfile((prev) => ({ ...prev, ...data.profile }));
-    setAvatar(data.avatar);
+    setProfileDraft({});
+    setAvatarDraft(undefined);
     setPassword(INITIAL_PASSWORD);
     setStatus("idle");
     setError("");
@@ -319,7 +325,7 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
     );
 
     const dataUrl = canvas.toDataURL("image/png");
-    setAvatar(dataUrl);
+    setAvatarDraft(dataUrl);
     setCropOpen(false);
     setRawImage(null);
   };
@@ -826,7 +832,7 @@ type CropModalProps = {
   rawImage: string;
   zoom: number;
   offset: Offset;
-  imgRef: React.RefObject<HTMLImageElement | null>;
+  imgRef: React.RefObject<HTMLImageElement>;
   onClose: () => void;
   onZoomChange: (zoom: number) => void;
   onDragStart: (e: React.PointerEvent<HTMLDivElement>) => void;

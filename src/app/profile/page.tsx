@@ -4,7 +4,7 @@ import AppFooter from "@/components/layout/AppFooter";
 import AppNavbar from "@/components/layout/AppNavbar";
 import ProfileContent from "@/components/profile/ProfileContent";
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 const THEME_KEY = "theme-preference";
 
@@ -16,6 +16,14 @@ function getSystemTheme(): "light" | "dark" {
 }
 
 export default function ProfilePage() {
+  return (
+    <Suspense fallback={null}>
+      <ProfilePageContent />
+    </Suspense>
+  );
+}
+
+function ProfilePageContent() {
   const searchParams = useSearchParams();
   const embedded = searchParams?.get("embedded") === "1";
 

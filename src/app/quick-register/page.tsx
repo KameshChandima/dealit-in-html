@@ -13,7 +13,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { setLoggedIn } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -37,6 +37,14 @@ function formatSriLankaMobile(value: string) {
 }
 
 export default function QuickRegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <QuickRegisterPageContent />
+    </Suspense>
+  );
+}
+
+function QuickRegisterPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const embedded = searchParams?.get("embedded") === "1";

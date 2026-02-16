@@ -14,7 +14,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { setLoggedIn } from "@/lib/api";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -34,6 +34,14 @@ function getSystemTheme(): Theme {
 }
 
 export default function SignupPage() {
+  return (
+    <Suspense fallback={null}>
+      <SignupPageContent />
+    </Suspense>
+  );
+}
+
+function SignupPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const embedded = searchParams?.get("embedded") === "1";
