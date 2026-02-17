@@ -28,7 +28,7 @@ type Props = {
 export default function CallToActionBanner({
   title = "Start Bidding Today",
   subtitle = "Join live auctions, place quick bids, and win verified premium lots with secure payment and delivery.",
-  primaryHref = "/signup",
+  primaryHref = "#",
   primaryLabel = "Verify & Start",
   secondaryHref = "#live-lots",
   secondaryLabel = "Explore Auctions",

@@ -1015,10 +1015,11 @@ function ActivityFeedSection({
           <div
             key={it.id}
             className={[
-              "group relative overflow-hidden rounded-2xl border-2 transition-all duration-300",
+              "group relative overflow-hidden rounded-2xl border-2 transition-colors duration-300 min-h-[104px]",
               s.border,
-              isNew ? s.glow : "",
-              isNew ? "scale-[1.02]" : "hover:scale-[1.01]",
+              isNew
+                ? "ring-2 ring-[#0F828C]/25 dark:ring-emerald-400/25"
+                : "hover:border-slate-300 dark:hover:border-white/20",
               "bg-slate-50 dark:bg-[#0a0f1a]",
             ].join(" ")}
             style={{ animationDelay: `${index * 50}ms` }}
@@ -1033,10 +1034,10 @@ function ActivityFeedSection({
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             </div>
 
-            <div className="relative flex items-center gap-4 px-5 py-4">
+            <div className="relative flex items-center gap-4 px-5 py-4 max-[480px]:grid max-[480px]:grid-cols-[40px_minmax(0,1fr)] max-[480px]:items-start max-[480px]:gap-x-3 max-[480px]:gap-y-2 max-[480px]:px-4 max-[480px]:py-3.5">
               {/* Icon with gradient background */}
               <div
-                className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${s.gradient} shadow-lg`}
+                className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${s.gradient} shadow-lg max-[480px]:h-10 max-[480px]:w-10 max-[480px]:rounded-lg`}
               >
                 <div className="text-white">{s.icon}</div>
                 {isNew && (
@@ -1045,25 +1046,25 @@ function ActivityFeedSection({
               </div>
 
               {/* Content */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-2 max-[480px]:flex-wrap">
                   {it.user && (
-                    <span className="font-bold text-slate-900 dark:text-white">
+                    <span className="min-w-0 truncate font-bold text-slate-900 dark:text-white max-[480px]:text-[clamp(0.95rem,4.2vw,1.05rem)]">
                       {it.user}
                     </span>
                   )}
-                  <span className="text-slate-600 dark:text-white/70">
+                  <span className="text-slate-600 dark:text-white/70 max-[480px]:text-sm max-[480px]:leading-5">
                     {it.message}
                   </span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-white/40">
                   {it.lot && product && (
                     <span
-                      className={`px-2 py-0.5 rounded-md text-xs font-semibold ${s.bg} ${s.text} ${s.textDark}`}
+                      className={`max-w-full truncate rounded-md px-2 py-0.5 text-xs font-semibold max-[480px]:px-2 max-[480px]:py-0.5 ${s.bg} ${s.text} ${s.textDark}`}
                     >
                       {product.name}
                     </span>
                   )}
-                </div>
-                <div className="flex items-center gap-3 mt-1.5 text-xs text-slate-500 dark:text-white/40">
                   <div className="flex items-center gap-1.5">
                     <Clock className="h-3 w-3" />
                     <span>{formatAgo(it.ts, now)}</span>
@@ -1081,12 +1082,12 @@ function ActivityFeedSection({
 
               {/* Amount badge */}
               {it.amount && (
-                <div className="shrink-0 text-right">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-500 dark:text-white/40 mb-0.5">
+                <div className="shrink-0 text-right max-[480px]:col-span-2 max-[480px]:mt-1 max-[480px]:flex max-[480px]:w-full max-[480px]:items-center max-[480px]:gap-2 max-[480px]:text-left">
+                  <div className="mb-0.5 text-[10px] uppercase tracking-wider text-slate-500 dark:text-white/40 max-[480px]:mb-0 max-[480px]:shrink-0">
                     Bid Range
                   </div>
                   <div
-                    className={`flex items-center gap-1 px-3 py-1.5 rounded-lg ${s.bg} border ${s.border}`}
+                    className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 max-[480px]:h-9 max-[480px]:min-w-0 max-[480px]:flex-1 max-[480px]:justify-center max-[480px]:px-2.5 ${s.bg} ${s.border}`}
                   >
                     <ArrowUpRight
                       className={`h-3.5 w-3.5 ${s.text} ${s.textDark}`}

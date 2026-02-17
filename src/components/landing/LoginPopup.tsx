@@ -300,6 +300,16 @@ export default function LoginPopup({
           border-radius: 26px;
           background: linear-gradient(
             135deg,
+            #ffffff 0%,
+            #f8fafc 50%,
+            #f1f5f9 100%
+          );
+          color: #0f172a;
+        }
+
+        .dark .auth-content {
+          background: linear-gradient(
+            135deg,
             #0a0f18 0%,
             #080c14 50%,
             #060910 100%
@@ -367,6 +377,20 @@ export default function LoginPopup({
         .auth-grid {
           position: absolute;
           inset: 0;
+          opacity: 0.02;
+          background-image: linear-gradient(
+              rgba(15, 23, 42, 0.12) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(15, 23, 42, 0.12) 1px,
+              transparent 1px
+            );
+          background-size: 50px 50px;
+        }
+
+        .dark .auth-grid {
           opacity: 0.01;
           background-image: linear-gradient(
               rgba(255, 255, 255, 0.5) 1px,
@@ -377,7 +401,6 @@ export default function LoginPopup({
               rgba(255, 255, 255, 0.5) 1px,
               transparent 1px
             );
-          background-size: 50px 50px;
         }
 
         .auth-particles {
@@ -425,7 +448,7 @@ export default function LoginPopup({
           justify-content: space-between;
           gap: 16px;
           padding: 24px 24px 20px;
-          border-bottom: 1px solid rgba(120, 185, 181, 0.15);
+          border-bottom: 1px solid rgba(120, 185, 181, 0.25);
         }
 
         .auth-badge {
@@ -465,13 +488,24 @@ export default function LoginPopup({
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.12em;
-          color: rgba(226, 232, 240, 0.75);
+          color: rgba(51, 65, 85, 0.8);
           margin-bottom: 6px;
+        }
+
+        .dark .auth-kicker {
+          color: rgba(226, 232, 240, 0.75);
         }
 
         .auth-header h2 {
           font-size: 24px;
           font-weight: 800;
+          background: linear-gradient(135deg, #0f172a, #1e293b);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .dark .auth-header h2 {
           background: linear-gradient(135deg, #f8fafc, #e2e8f0);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -485,9 +519,14 @@ export default function LoginPopup({
           height: 40px;
           border-radius: 14px;
           border: 1px solid rgba(120, 185, 181, 0.2);
+          background: rgba(248, 250, 252, 0.9);
+          color: #334155;
+          transition: all 0.2s ease;
+        }
+
+        .dark .auth-close {
           background: rgba(15, 23, 42, 0.6);
           color: #e2e8f0;
-          transition: all 0.2s ease;
         }
 
         .auth-close:hover {
@@ -513,8 +552,12 @@ export default function LoginPopup({
         .label-text {
           font-size: 13px;
           font-weight: 600;
-          color: rgba(226, 232, 240, 0.9);
+          color: rgba(30, 41, 59, 0.9);
           letter-spacing: 0.01em;
+        }
+
+        .dark .label-text {
+          color: rgba(226, 232, 240, 0.9);
         }
 
         .input-wrapper {
@@ -542,14 +585,23 @@ export default function LoginPopup({
           gap: 12px;
           padding: 14px 16px;
           border-radius: 16px;
-          background: rgba(2, 6, 23, 0.75);
-          border: 1px solid rgba(120, 185, 181, 0.35);
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid rgba(120, 185, 181, 0.45);
           transition: all 0.3s ease;
         }
 
         .input:focus-within {
-          background: rgba(15, 23, 42, 0.9);
+          background: rgba(248, 250, 252, 1);
           border-color: rgba(15, 130, 140, 0.5);
+        }
+
+        .dark .input {
+          background: rgba(2, 6, 23, 0.75);
+          border: 1px solid rgba(120, 185, 181, 0.35);
+        }
+
+        .dark .input:focus-within {
+          background: rgba(15, 23, 42, 0.9);
         }
 
         .input-wrapper.error .input {
@@ -566,11 +618,19 @@ export default function LoginPopup({
           background: transparent;
           border: none;
           outline: none;
-          color: #f8fafc;
+          color: #0f172a;
           font-size: 14px;
         }
 
         .input input::placeholder {
+          color: rgba(100, 116, 139, 0.7);
+        }
+
+        .dark .input input {
+          color: #f8fafc;
+        }
+
+        .dark .input input::placeholder {
           color: rgba(226, 232, 240, 0.45);
         }
 
@@ -610,11 +670,15 @@ export default function LoginPopup({
           gap: 10px;
           font-size: 13px;
           font-weight: 500;
-          color: rgba(226, 232, 240, 0.9);
+          color: rgba(30, 41, 59, 0.85);
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
           line-height: 1;
+        }
+
+        .dark .auth-popup .checkbox-label {
+          color: rgba(226, 232, 240, 0.9);
         }
 
         .auth-popup .checkbox-label input {
@@ -626,10 +690,14 @@ export default function LoginPopup({
           height: 18px;
           border-radius: 5px;
           border: 1.5px solid rgba(120, 185, 181, 0.4);
-          background: rgba(15, 23, 42, 0.8);
+          background: rgba(248, 250, 252, 0.9);
           transition: all 0.2s ease;
           position: relative;
           flex-shrink: 0;
+        }
+
+        .dark .auth-popup .checkbox {
+          background: rgba(15, 23, 42, 0.8);
         }
 
         .auth-popup .checkbox-label input:checked + .checkbox {
@@ -731,10 +799,14 @@ export default function LoginPopup({
           text-align: center;
           font-size: 11px;
           font-weight: 600;
-          color: rgba(226, 232, 240, 0.65);
+          color: rgba(71, 85, 105, 0.7);
           text-transform: uppercase;
           letter-spacing: 0.1em;
           margin: 8px 0;
+        }
+
+        .dark .divider {
+          color: rgba(226, 232, 240, 0.65);
         }
 
         .divider::before,
@@ -764,9 +836,15 @@ export default function LoginPopup({
           align-items: center;
           justify-content: space-between;
           font-size: 13px;
-          color: rgba(226, 232, 240, 0.75);
+          color: rgba(51, 65, 85, 0.85);
           padding: 10px 14px;
           border-radius: 12px;
+          background: rgba(255, 255, 255, 0.75);
+          border: 1px solid rgba(120, 185, 181, 0.18);
+        }
+
+        .dark .alt-action {
+          color: rgba(226, 232, 240, 0.75);
           background: rgba(15, 23, 42, 0.4);
           border: 1px solid rgba(120, 185, 181, 0.1);
         }
@@ -790,6 +868,10 @@ export default function LoginPopup({
           padding: 16px;
           border-radius: 16px;
           border: 1px solid rgba(120, 185, 181, 0.2);
+          background: rgba(255, 255, 255, 0.7);
+        }
+
+        .dark .demo-box {
           background: rgba(15, 23, 42, 0.5);
         }
 
@@ -814,8 +896,12 @@ export default function LoginPopup({
           gap: 12px;
           padding: 10px 12px;
           border-radius: 10px;
-          background: rgba(15, 23, 42, 0.6);
+          background: rgba(248, 250, 252, 0.9);
           border: 1px solid rgba(120, 185, 181, 0.15);
+        }
+
+        .dark .demo-item {
+          background: rgba(15, 23, 42, 0.6);
         }
 
         .demo-number {
@@ -842,15 +928,23 @@ export default function LoginPopup({
         .demo-mobile {
           font-size: 13px;
           font-weight: 600;
-          color: rgba(226, 232, 240, 0.9);
+          color: rgba(15, 23, 42, 0.9);
           font-family: "Courier New", monospace;
+        }
+
+        .dark .demo-mobile {
+          color: rgba(226, 232, 240, 0.9);
         }
 
         .demo-password {
           font-size: 12px;
           font-weight: 500;
-          color: rgba(226, 232, 240, 0.65);
+          color: rgba(51, 65, 85, 0.75);
           font-family: "Courier New", monospace;
+        }
+
+        .dark .demo-password {
+          color: rgba(226, 232, 240, 0.65);
         }
 
         .spinner {

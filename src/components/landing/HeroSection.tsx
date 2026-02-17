@@ -215,10 +215,31 @@ function QuickBidInput({
             <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
               BID
             </span>
+            <div ref={infoRef} className="group relative ml-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setInfoOpen((open) => !open)}
+                className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-9 sm:w-9"
+                aria-label="Bid info"
+                aria-expanded={infoOpen}
+              >
+                <Info className="h-4 w-4" />
+              </button>
+              <div
+                className={`pointer-events-none absolute left-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
+                  infoOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}
+              >
+                <div>Lowest unique bid wins</div>
+                <div className="mt-1 text-[11px] font-medium">
+                  If multiple users place the same bid, it is disqualified
+                </div>
+              </div>
+            </div>
             <input
               type="text"
               inputMode="numeric"
-              className="h-full flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
               value={isFocused ? inputValue : bidValue.toLocaleString("en-US")}
               onChange={handleInputChange}
               onFocus={handleFocus}
@@ -233,35 +254,12 @@ function QuickBidInput({
           <button
             type="button"
             onClick={onSubmit}
-            className="group flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-5 font-bold text-white shadow-lg shadow-[#0F828C]/25 transition-all hover:shadow-xl hover:shadow-[#0F828C]/30 active:scale-95 sm:h-14 sm:flex-none sm:px-7"
+            className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-8 font-bold text-white shadow-xl shadow-[#0F828C]/20 transition-all hover:shadow-2xl hover:shadow-[#0F828C]/30 active:scale-[0.98] sm:h-14 sm:w-[240px]"
           >
             <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
             <span>Bid</span>
+            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </button>
-
-          <div ref={infoRef} className="group relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setInfoOpen((open) => !open)}
-              className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-14 sm:w-14"
-              aria-label="Bid info"
-              aria-expanded={infoOpen}
-            >
-              <Info className="h-5 w-5" />
-            </button>
-            <div
-              className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
-                infoOpen
-                  ? "opacity-100"
-                  : "opacity-0 group-hover:opacity-100"
-              }`}
-            >
-              <div>Lowest unique bid wins</div>
-              <div className="mt-1 text-[11px] font-medium">
-                If multiple users place the same bid, it is disqualified
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -545,62 +543,65 @@ export default function HeroSection({
 
                   {/* Stats */}
                   <div
-                    className={`mt-6 flex flex-wrap gap-4 transition-all duration-700 delay-300 sm:gap-6 ${
-                      isTransitioning
-                        ? "translate-y-4 opacity-0"
-                        : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F828C]/10">
-                        <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
-                      </div>
-                      <div className="min-w-[140px]">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                          Your Winning Chance
-                        </p>
-                        <div className="mt-1 flex items-center gap-2">
-                          <p className="text-lg font-bold text-slate-900 dark:text-white">
-                            {winningChance}%
-                          </p>
-                          <div className="h-2 w-20 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
-                              style={{ width: `${winningChance}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+  className={`mt-6 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 sm:flex sm:gap-6 ${
+    isTransitioning
+      ? "translate-y-4 opacity-0"
+      : "translate-y-0 opacity-100"
+  }`}
+>
+  {/* Winning Chance - full width on mobile */}
+  <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F828C]/10">
+    <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
+  </div>
+  <div className="flex-1">
+    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+      Your Winning Chance
+    </p>
+    <div className="mt-1 flex items-center gap-2">
+      <p className="text-lg font-bold text-slate-900 dark:text-white shrink-0">
+        {winningChance}%
+      </p>
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
+          style={{ width: `${winningChance}%` }}
+        />
+      </div>
+    </div>
+  </div>
+</div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#78B9B5]/10">
-                        <Users className="h-5 w-5 text-[#78B9B5] dark:text-cyan-400" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                          Bidders
-                        </p>
-                        <p className="text-lg font-bold text-slate-900 dark:text-white">
-                          {bidders}
-                        </p>
-                      </div>
-                    </div>
+  {/* Bidders */}
+  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#78B9B5]/10">
+      <Users className="h-5 w-5 text-[#78B9B5] dark:text-cyan-400" />
+    </div>
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+        Bidders
+      </p>
+      <p className="text-lg font-bold text-slate-900 dark:text-white">
+        {bidders}
+      </p>
+    </div>
+  </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#320A6B]/10">
-                        <Eye className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                          Watching
-                        </p>
-                        <p className="text-lg font-bold text-slate-900 dark:text-white">
-                          {watchers}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+  {/* Watching */}
+  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#320A6B]/10">
+      <Eye className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
+    </div>
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+        Watching
+      </p>
+      <p className="text-lg font-bold text-slate-900 dark:text-white">
+        {watchers}
+      </p>
+    </div>
+  </div>
+</div>
 
                   {/* Trust badges */}
                   <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-white/40">
