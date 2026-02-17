@@ -99,6 +99,22 @@ function getPageNumbers(current: number, total: number) {
   return Array.from(pages).sort((a, b) => a - b);
 }
 
+function getCompactPageNumbers(current: number, total: number) {
+  if (total <= 3) return Array.from({ length: total }, (_, i) => i + 1);
+  const start = Math.max(1, Math.min(current - 1, total - 2));
+  return [start, start + 1, start + 2];
+}
+
+function getCompactPaginationTokens(current: number, total: number) {
+  if (total <= 4) return Array.from({ length: total }, (_, i) => i + 1);
+  const core = getCompactPageNumbers(current, total);
+  const lastCore = core[core.length - 1];
+  const tokens: Array<number | "ellipsis"> = [...core];
+  if (lastCore < total - 1) tokens.push("ellipsis");
+  if (lastCore < total) tokens.push(total);
+  return tokens;
+}
+
 export default function ProductsGalleryModal({
   isOpen,
   onCloseAction,
@@ -130,6 +146,19 @@ export default function ProductsGalleryModal({
     currentPage: 1,
     itemsPerPage: 20,
   });
+
+  useEffect(() => {
+    if (!isOpen || typeof window === "undefined") return;
+    const isMobile = window.matchMedia("(max-width: 639px)").matches;
+    const id = window.setTimeout(() => {
+      setState((prev) => ({
+        ...prev,
+        itemsPerPage: isMobile ? 4 : prev.itemsPerPage === 4 ? 20 : prev.itemsPerPage,
+        currentPage: 1,
+      }));
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -304,7 +333,13 @@ export default function ProductsGalleryModal({
   const startIndex = (currentPage - 1) * state.itemsPerPage;
   const endIndex = Math.min(startIndex + state.itemsPerPage, total);
   const paged = sorted.slice(startIndex, endIndex);
-  const pageNumbers = getPageNumbers(currentPage, totalPages);
+  const isCompactMobile = state.itemsPerPage === 4;
+  const compactTokens = isCompactMobile
+    ? getCompactPaginationTokens(currentPage, totalPages)
+    : [];
+  const pageNumbers = isCompactMobile
+    ? getCompactPageNumbers(currentPage, totalPages)
+    : getPageNumbers(currentPage, totalPages);
 
   const setPage = (page: number) => {
     setState((prev) => ({ ...prev, currentPage: page }));
@@ -358,7 +393,7 @@ export default function ProductsGalleryModal({
                   <h2 className="text-xl font-black text-gray-900 dark:text-white">
                     Browse All Auctions
                   </h2>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                     {total} Active Lots
                   </span>
                 </div>
@@ -401,12 +436,12 @@ export default function ProductsGalleryModal({
 
           {/* Filters */}
           <div className="relative border-b border-gray-200 dark:border-slate-200/10 px-6 py-4 shrink-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setFiltersOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
@@ -416,21 +451,10 @@ export default function ProductsGalleryModal({
                     }`}
                   />
                 </button>
-                <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400">
-                  Showing{" "}
-                  <span className="font-semibold text-gray-800 dark:text-white">
-                    {startIndex + 1}-{endIndex}
-                  </span>{" "}
-                  of{" "}
-                  <span className="font-semibold text-gray-800 dark:text-white">
-                    {total}
-                  </span>{" "}
-                  results
-                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-500">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="hidden text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-500 sm:block">
                   Sort
                 </div>
                 <select
@@ -442,7 +466,7 @@ export default function ProductsGalleryModal({
                       currentPage: 1,
                     }))
                   }
-                  className="rounded-xl border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 transition hover:border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="w-[150px] rounded-xl border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 transition hover:border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:w-auto"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -451,6 +475,17 @@ export default function ProductsGalleryModal({
                   ))}
                 </select>
               </div>
+            </div>
+            <div className="mt-2 text-sm text-gray-500 dark:text-slate-400">
+              Showing{" "}
+              <span className="font-semibold text-gray-800 dark:text-white">
+                {startIndex + 1}-{endIndex}
+              </span>{" "}
+              of{" "}
+              <span className="font-semibold text-gray-800 dark:text-white">
+                {total}
+              </span>{" "}
+              results
             </div>
 
             {filtersOpen && (
@@ -669,10 +704,11 @@ export default function ProductsGalleryModal({
             )}
 
             {!isLoading && total > 0 && (
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div className="grid auto-rows-fr grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {paged.map((item, index) => (
                   <div
                     key={item.id}
+                    className="h-full"
                     style={{
                       animation: `fadeInStagger 400ms ease-out ${
                         index * 50
@@ -683,6 +719,7 @@ export default function ProductsGalleryModal({
                       item={item}
                     onClick={() => onProductClickAction(item)}
                       showWatchlist
+                      mobileCompact
                       className="min-w-0"
                       active={false}
                     />
@@ -695,47 +732,69 @@ export default function ProductsGalleryModal({
           {/* Pagination - STICKY BOTTOM */}
           <div className="sticky bottom-0 border-t border-gray-200 dark:border-slate-200/10 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-6 py-4 shrink-0">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="text-sm text-gray-500 dark:text-slate-400">
+              <div className="hidden text-sm text-gray-500 dark:text-slate-400 sm:block">
                 Showing {startIndex + 1}-{endIndex} of {total}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center justify-center gap-1 sm:w-auto sm:gap-2">
                 <button
                   onClick={() => setPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:gap-2 sm:px-3 sm:py-2 sm:text-sm"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   Previous
                 </button>
-                <div className="flex items-center gap-1">
-                  {pageNumbers.map((page, i) => {
-                    const showEllipsis = i > 0 && page - pageNumbers[i - 1] > 1;
-                    return (
-                      <span key={page}>
-                        {showEllipsis && (
-                          <span className="px-2 text-gray-400">…</span>
-                        )}
-                        <button
-                          onClick={() => setPage(page)}
-                          className={`h-9 w-9 rounded-lg text-sm font-semibold transition ${
-                            page === currentPage
-                              ? "bg-emerald-500 text-white shadow"
-                              : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                          }`}
-                        >
-                          {page}
-                        </button>
-                      </span>
-                    );
-                  })}
+                <div className="flex items-center gap-1 whitespace-nowrap">
+                  {isCompactMobile
+                    ? compactTokens.map((token, i) =>
+                        token === "ellipsis" ? (
+                          <span key={`ellipsis-${i}`} className="px-1 text-gray-400">
+                            …
+                          </span>
+                        ) : (
+                          <button
+                            key={token}
+                            onClick={() => setPage(token)}
+                            className={`h-8 w-8 rounded-lg text-xs font-semibold transition sm:h-9 sm:w-9 sm:text-sm ${
+                              token === currentPage
+                                ? "bg-emerald-500 text-white shadow"
+                                : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                            }`}
+                          >
+                            {token}
+                          </button>
+                        ),
+                      )
+                    : pageNumbers.map((page, i) => {
+                        const showEllipsis =
+                          i > 0 &&
+                          page - pageNumbers[i - 1] > 1;
+                        return (
+                          <span key={page}>
+                            {showEllipsis && (
+                              <span className="px-2 text-gray-400">…</span>
+                            )}
+                            <button
+                              onClick={() => setPage(page)}
+                              className={`h-8 w-8 rounded-lg text-xs font-semibold transition sm:h-9 sm:w-9 sm:text-sm ${
+                                page === currentPage
+                                  ? "bg-emerald-500 text-white shadow"
+                                  : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              }`}
+                            >
+                              {page}
+                            </button>
+                          </span>
+                        );
+                      })}
                 </div>
                 <button
                   onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:gap-2 sm:px-3 sm:py-2 sm:text-sm"
                 >
                   Next
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400">

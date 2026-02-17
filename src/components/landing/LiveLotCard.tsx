@@ -12,16 +12,19 @@ type Props = {
   onClick?: () => void;
   showWatchlist?: boolean;
   className?: string;
+  mobileCompact?: boolean;
 };
 
 function LiveCountdownInline({
   endAt,
   showIcon = false,
   showStatus = false,
+  compact = false,
 }: {
   endAt?: string | number | Date;
   showIcon?: boolean;
   showStatus?: boolean;
+  compact?: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState(0);
@@ -79,7 +82,7 @@ function LiveCountdownInline({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs ${colors}`}
+      className={`inline-flex items-center gap-2 rounded-xl border ${compact ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs"} ${colors}`}
     >
       <span className="relative flex h-2 w-2">
         <span
@@ -117,6 +120,7 @@ export default function LiveLotCard({
   onClick,
   showWatchlist = false,
   className = "",
+  mobileCompact = false,
 }: Props) {
   const stats = getItemStats(item);
 
@@ -124,7 +128,7 @@ export default function LiveLotCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative overflow-hidden rounded-2xl border-2 text-left transition-all duration-300 ${active
+      className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-300 ${active
           ? "border-[#0F828C]/50 bg-[#0F828C]/5 shadow-[0_0_30px_rgba(15,130,140,0.15)]"
           : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 shadow-sm dark:border-white/10 dark:bg-[#0c1220] dark:hover:border-white/20 dark:hover:bg-[#0e1424]"
         } ${className}`}
@@ -141,46 +145,46 @@ export default function LiveLotCard({
         <div className="absolute -right-10 -bottom-10 h-32 w-32 rounded-full bg-[#78B9B5]/10 blur-3xl" />
       </div>
 
-      <div className="relative p-4">
+      <div className={`relative flex h-full flex-col ${mobileCompact ? "p-3" : "p-4"}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className={`flex items-center gap-2 ${mobileCompact ? "hidden sm:flex" : ""}`}>
               <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider dark:text-white/50">
                 {item.id}
               </span>
               {stats.isHot && (
-                <span className="flex items-center gap-1 rounded bg-[#320A6B]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#320A6B] dark:text-rose-400">
+                <span className={`${mobileCompact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded bg-[#320A6B]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#320A6B] dark:text-rose-400`}>
                   <Flame className="h-3 w-3" />
                   Hot
                 </span>
               )}
               {stats.isTrending && (
-                <span className="flex items-center gap-1 rounded bg-[#78B9B5]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#78B9B5] dark:text-cyan-400">
+                <span className={`${mobileCompact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded bg-[#78B9B5]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#78B9B5] dark:text-cyan-400`}>
                   <TrendingUp className="h-3 w-3" />
                   Trending
                 </span>
               )}
             </div>
-            <h3 className="mt-2 line-clamp-1 text-base font-bold text-slate-900 group-hover:text-[#0F828C] transition-colors dark:text-white dark:group-hover:text-emerald-100">
+            <h3 className={`mt-2 font-bold text-slate-900 group-hover:text-[#0F828C] transition-colors dark:text-white dark:group-hover:text-emerald-100 ${mobileCompact ? "hidden" : "line-clamp-1 text-base"}`}>
               {item.title}
             </h3>
-            {item.subtitle && (
+            {item.subtitle && !mobileCompact && (
               <p className="mt-0.5 text-xs text-slate-500 dark:text-white/50 line-clamp-1">
                 {item.subtitle}
               </p>
             )}
           </div>
-          <div className="flex flex-col items-end gap-2">
-            <LiveCountdownInline endAt={item.endAt} showIcon={false} showStatus={false} />
+          <div className={`flex items-center gap-2 ${mobileCompact ? "flex-row" : "flex-col items-end"}`}>
+            <LiveCountdownInline endAt={item.endAt} showIcon={false} showStatus={false} compact={mobileCompact} />
             {showWatchlist && (
-              <div className="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:bg-rose-500/10">
+              <div className={`grid place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:bg-rose-500/10 ${mobileCompact ? "h-7 w-7" : "h-9 w-9"}`}>
                 <Heart className="h-4 w-4" />
               </div>
             )}
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className={`mt-3 flex flex-wrap gap-1.5 ${mobileCompact ? "hidden sm:flex" : ""}`}>
           <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60">
             {item.brand}
           </span>
@@ -194,7 +198,7 @@ export default function LiveLotCard({
           )}
         </div>
 
-        <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16]">
+        <div className={`relative ${mobileCompact ? "mt-3 aspect-[4/3]" : "mt-4 aspect-[4/3]"} w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16]`}>
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute left-[20%] top-[20%] h-20 w-20 rounded-full bg-[#0F828C]/15 blur-2xl" />
             <div className="absolute right-[20%] bottom-[20%] h-20 w-20 rounded-full bg-[#78B9B5]/10 blur-2xl" />
@@ -212,40 +216,58 @@ export default function LiveLotCard({
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
-              Current Bid
+        {mobileCompact ? (
+          <div className="mt-3 mt-auto space-y-1.5">
+            <div className="line-clamp-2 min-h-[2.5rem] text-[13px] font-bold leading-5 text-slate-900 dark:text-white">
+              {item.title}
             </div>
-            <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
-              {formatBidRange(item.price)}
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
+                Bid Range
+              </div>
+              <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
+                {formatBidRange(item.price)}
+              </div>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">
-            <span className="flex items-center gap-1">
-              <Users className="h-3.5 w-3.5" />
-              {stats.bidders}
-            </span>
-            <span className="flex items-center gap-1">
-              <Eye className="h-3.5 w-3.5" />
-              {stats.watchers}
-            </span>
-            <span className="flex items-center gap-1">
-              <TrendingUp className="h-3.5 w-3.5" />
-              {stats.bids}
-            </span>
+        ) : (
+          <div className="mt-4 mt-auto flex items-center justify-between">
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
+                Current Bid
+              </div>
+              <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
+                {formatBidRange(item.price)}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">
+              <span className="flex items-center gap-1">
+                <Users className="h-3.5 w-3.5" />
+                {stats.bidders}
+              </span>
+              <span className="flex items-center gap-1">
+                <Eye className="h-3.5 w-3.5" />
+                {stats.watchers}
+              </span>
+              <span className="flex items-center gap-1">
+                <TrendingUp className="h-3.5 w-3.5" />
+                {stats.bids}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="mt-3 h-1 w-full rounded-full bg-slate-200 overflow-hidden dark:bg-white/10">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${active
-                ? "bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
-                : "bg-slate-300 group-hover:bg-slate-400 dark:bg-white/20 dark:group-hover:bg-white/30"
-              }`}
-            style={{ width: `${30 + stats.bids * 3}%` }}
-          />
-        </div>
+        {!mobileCompact && (
+          <div className="mt-3 h-1 w-full rounded-full bg-slate-200 overflow-hidden dark:bg-white/10">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${active
+                  ? "bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
+                  : "bg-slate-300 group-hover:bg-slate-400 dark:bg-white/20 dark:group-hover:bg-white/30"
+                }`}
+              style={{ width: `${30 + stats.bids * 3}%` }}
+            />
+          </div>
+        )}
       </div>
     </button>
   );

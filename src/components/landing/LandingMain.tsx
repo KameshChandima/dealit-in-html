@@ -16,6 +16,7 @@ import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
+const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 
 const BASE_ITEMS: Omit<Item, "endAt">[] = [
   {
@@ -189,6 +190,24 @@ export default function LandingMain() {
     }, []);
 
     useEffect(() => {
+        if (typeof window === "undefined") return;
+        const raw = window.sessionStorage.getItem(PENDING_LOT_KEY);
+        if (!raw) return;
+        window.sessionStorage.removeItem(PENDING_LOT_KEY);
+        const id = window.setTimeout(() => {
+            try {
+                const lot = JSON.parse(raw);
+                window.dispatchEvent(
+                    new CustomEvent("open-lot-detail-modal", { detail: lot }),
+                );
+            } catch {
+                // ignore malformed pending payloads
+            }
+        }, 0);
+        return () => window.clearTimeout(id);
+    }, []);
+
+    useEffect(() => {
         if (typeof document === "undefined") return;
         document.body.style.overflow = authModal ? "hidden" : "";
         return () => {
@@ -212,15 +231,12 @@ export default function LandingMain() {
     );
     const current = hotDealItem;
 
-    const prev = () => setActive((p) => (p - 1 + items.length) % items.length);
-    const next = () => setActive((p) => (p + 1) % items.length);
-
     const modalWidth =
         authModal === "signup"
-            ? "sm:max-w-[980px]"
+            ? "max-w-[760px]"
             : authModal === "quick"
-            ? "sm:max-w-[700px]"
-            : "sm:max-w-[520px]";
+            ? "max-w-[520px]"
+            : "max-w-[460px]";
 
     return (
         <>
@@ -295,7 +311,6 @@ export default function LandingMain() {
                                     "max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)]",
                                     "sm:rounded-3xl",
                                     "sm:h-auto",
-                                    "sm:max-w-none",
                                     modalWidth,
                                 ].join(" ")}
                             >

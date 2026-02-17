@@ -1,6 +1,6 @@
 "use client";
 
-import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Plus, Minus, Eye, CheckCircle2, Zap, ArrowRight, Timer } from "lucide-react";
+import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Eye, CheckCircle2, Zap, ArrowRight, Timer } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
@@ -386,16 +386,7 @@ export default function LotDetailModal({
 
                                     <div className="space-y-3">
                                         <div className="text-sm font-semibold text-gray-900 dark:text-white">Your Bid</div>
-                                        <div className="flex items-center gap-2">
-                                            <button type="button" onClick={() => setBidAmount((v) => Math.max(currentBid + increment, v - increment))} className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-300 transition hover:bg-gray-100 dark:hover:bg-slate-600"><Minus className="h-5 w-5" /></button>
-                                            <input value={bidAmount ? formatLkr(bidAmount) : ""} onChange={(e) => setBidAmount(parseLkr(e.target.value))} className="h-12 flex-1 rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 text-center text-lg font-bold text-gray-900 dark:text-white outline-none transition focus:border-[#0F828C]/50" placeholder={formatLkr(currentBid + increment)} inputMode="numeric" />
-                                            <button type="button" onClick={() => setBidAmount((v) => v + increment)} className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-300 transition hover:bg-gray-100 dark:hover:bg-slate-600"><Plus className="h-5 w-5" /></button>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {[1, 2, 3, 5].map((m) => (
-                                                <button key={m} type="button" onClick={() => setBidAmount(currentBid + increment * m)} className={`flex-1 min-w-[70px] rounded-xl border px-3 py-2.5 text-xs font-bold transition ${m === 5 ? "border-[#0F828C]/30 bg-[#0F828C]/10 text-[#0F828C] hover:bg-[#0F828C]/20" : "border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-600"}`}>+{m}x</button>
-                                            ))}
-                                        </div>
+                                        <input value={bidAmount ? formatLkr(bidAmount) : ""} onChange={(e) => setBidAmount(parseLkr(e.target.value))} className="h-12 w-full rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 text-center text-lg font-bold text-gray-900 dark:text-white outline-none transition focus:border-[#0F828C]/50" placeholder={formatLkr(currentBid + increment)} inputMode="numeric" />
                                         <div className="text-xs text-gray-500 dark:text-slate-400">Min: {formatLkr(currentBid + increment)} • Increment: {formatLkr(increment)}</div>
                                     </div>
 
@@ -452,7 +443,7 @@ export default function LotDetailModal({
                             )}
                         </div>
 
-                        <div className="flex items-center justify-center gap-4 text-xs text-gray-500 dark:text-slate-400">
+                        <div className="hidden items-center justify-center gap-4 text-xs text-gray-500 dark:text-slate-400 sm:flex">
                             <span className="flex items-center gap-1"><Shield className="h-3.5 w-3.5 text-[#0F828C]" />Secure</span>
                             <span className="flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-[#78B9B5]" />Verified</span>
                             <span className="flex items-center gap-1"><Zap className="h-3.5 w-3.5 text-[#065084]" />Instant</span>

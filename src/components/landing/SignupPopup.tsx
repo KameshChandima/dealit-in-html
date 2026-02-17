@@ -317,7 +317,7 @@ export default function SignupPopup({
             />
             <span className="checkbox" />
             <span className="checkbox-text">
-              I agree to the terms & privacy policy
+              I agree to Terms & Privacy Policy
             </span>
           </label>
           {!terms && touched.terms && (
@@ -692,8 +692,9 @@ export default function SignupPopup({
           margin-top: -4px;
         }
 
-        .checkbox-label {
+        .auth-popup .checkbox-label {
           display: inline-flex;
+          flex-direction: row;
           align-items: center;
           gap: 10px;
           font-size: 13px;
@@ -703,13 +704,14 @@ export default function SignupPopup({
           margin-top: -4px;
           white-space: nowrap;
           flex-shrink: 0;
+          line-height: 1;
         }
 
-        .checkbox-label input {
+        .auth-popup .checkbox-label input {
           display: none;
         }
 
-        .checkbox {
+        .auth-popup .checkbox {
           width: 18px;
           height: 18px;
           border-radius: 5px;
@@ -720,12 +722,12 @@ export default function SignupPopup({
           flex-shrink: 0;
         }
 
-        .checkbox-label input:checked + .checkbox {
+        .auth-popup .checkbox-label input:checked + .checkbox {
           background: linear-gradient(135deg, #0f828c, #78b9b5);
           border-color: #0f828c;
         }
 
-        .checkbox-label input:checked + .checkbox::after {
+        .auth-popup .checkbox-label input:checked + .checkbox::after {
           content: "✓";
           position: absolute;
           inset: 0;
@@ -736,8 +738,8 @@ export default function SignupPopup({
           font-weight: 700;
         }
 
-        .checkbox-text {
-          display: inline-flex;
+        .auth-popup .checkbox-text {
+          display: inline-flex !important;
           align-items: center;
           white-space: nowrap;
         }

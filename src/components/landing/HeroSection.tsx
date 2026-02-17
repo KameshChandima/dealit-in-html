@@ -158,6 +158,19 @@ function QuickBidInput({
     bidValue.toLocaleString("en-US"),
   );
   const [isFocused, setIsFocused] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!infoOpen) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!infoRef.current) return;
+      if (infoRef.current.contains(event.target as Node)) return;
+      setInfoOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [infoOpen]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/[^\d]/g, "");
@@ -226,15 +239,23 @@ function QuickBidInput({
             <span>Bid</span>
           </button>
 
-          <div className="group relative shrink-0">
+          <div ref={infoRef} className="group relative shrink-0">
             <button
               type="button"
+              onClick={() => setInfoOpen((open) => !open)}
               className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-14 sm:w-14"
               aria-label="Bid info"
+              aria-expanded={infoOpen}
             >
               <Info className="h-5 w-5" />
             </button>
-            <div className="pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 opacity-0 shadow-lg transition-all group-hover:opacity-100 dark:border-white/10 dark:bg-slate-900 dark:text-white/70">
+            <div
+              className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
+                infoOpen
+                  ? "opacity-100"
+                  : "opacity-0 group-hover:opacity-100"
+              }`}
+            >
               <div>Lowest unique bid wins</div>
               <div className="mt-1 text-[11px] font-medium">
                 If multiple users place the same bid, it is disqualified
@@ -715,11 +736,11 @@ export default function HeroSection({
               </div>
 
               {/* ========== ROW 3: CTA Buttons ========== */}
-              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-6 flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
                 <button
                   type="button"
                   onClick={() => setDetailsOpen(true)}
-                  className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-8 py-4 font-bold text-white shadow-xl shadow-[#0F828C]/20 transition-all hover:shadow-2xl hover:shadow-[#0F828C]/30 active:scale-[0.98]"
+                  className="group relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-8 py-4 font-bold text-white shadow-xl shadow-[#0F828C]/20 transition-all hover:shadow-2xl hover:shadow-[#0F828C]/30 active:scale-[0.98] sm:w-auto"
                 >
                   <Gavel className="h-5 w-5" />
                   <span>View Full Details</span>
@@ -736,7 +757,7 @@ export default function HeroSection({
                       );
                     }
                   }}
-                  className="group inline-flex items-center gap-2 rounded-2xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-6 py-4 font-semibold text-[#0F828C] transition-all hover:border-[#0F828C]/40 hover:bg-[#0F828C]/15 hover:text-[#0F828C]"
+                  className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-6 py-4 font-semibold text-[#0F828C] transition-all hover:border-[#0F828C]/40 hover:bg-[#0F828C]/15 hover:text-[#0F828C] sm:w-auto"
                 >
                   <Play className="h-5 w-5" />
                   Explore Auctions
@@ -786,7 +807,7 @@ export default function HeroSection({
               )}
 
               {/* ========== ROW 5: Trust Indicators ========== */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-sm text-slate-600 dark:text-slate-400">
+              <div className="mt-6 hidden flex-wrap items-center justify-center gap-6 text-sm text-slate-600 dark:text-slate-400 sm:flex">
                 <span className="flex items-center gap-2">
                   <Shield className="h-5 w-5 text-[#0F828C]/70" />
                   Secure Bidding

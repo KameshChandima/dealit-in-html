@@ -36,13 +36,21 @@
         --color-accent-soft: var(--palette-white-5);
     }
 
-    body {
-        @apply bg-base text-text-primary antialiased transition-colors duration-300;
-    }
-
     html {
         scroll-padding-top: 96px;
         color-scheme: light;
+        overscroll-behavior-y: none;
+        background:
+            radial-gradient(120% 80% at 50% 0%, rgba(15, 130, 140, 0.14), transparent 60%),
+            radial-gradient(80% 70% at 50% 100%, rgba(120, 185, 181, 0.12), transparent 65%),
+            linear-gradient(180deg, #0a1020 0%, #070b14 55%, #05080f 100%);
+    }
+
+    body {
+        @apply text-text-primary antialiased transition-colors duration-300;
+        min-height: 100dvh;
+        overscroll-behavior-y: none;
+        background: transparent;
     }
 }
 

@@ -90,7 +90,6 @@ const authedNav: NavItem[] = [
   { name: "Live Auctions", href: "/auctions", icon: Gavel },
   { name: "My Bids", href: "/bids", icon: TrendingUp },
   { name: "Credits / Tokens", href: "/wallet", icon: Wallet },
-  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 const guestNav: NavItem[] = [
@@ -102,12 +101,6 @@ const guestNav: NavItem[] = [
     scrollToId: "how-bidding-works",
   },
   { name: "Contact Us", href: "/contact", icon: ExternalLink, opensContact: true },
-];
-
-const quickLinks = [
-  { name: "My Bids", href: "/bids", icon: TrendingUp },
-  { name: "Credits / Tokens", href: "/wallet", icon: Wallet },
-  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 // ============================================================
@@ -293,6 +286,7 @@ function NotificationPanel({
   onMarkAsRead,
   onMarkAllAsRead,
   onDelete,
+  triggerRef,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -300,6 +294,7 @@ function NotificationPanel({
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
   onDelete: (id: string) => void;
+  triggerRef: React.RefObject<HTMLElement | null>;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -307,7 +302,10 @@ function NotificationPanel({
   useEffect(() => {
     if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      if (panelRef.current) {
         onClose();
       }
     };
@@ -328,21 +326,29 @@ function NotificationPanel({
       document.removeEventListener("keydown", handleTab);
       prevFocus?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, triggerRef]);
 
   if (!isOpen) return null;
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <div
-      ref={panelRef}
-      className="absolute right-0 top-full mt-2 w-[380px] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out] z-[60]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      id="notifications-panel"
-    >
+    <>
+      <button
+        type="button"
+        aria-hidden="true"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-x-0 bottom-0 top-16 z-[55] bg-black/25 backdrop-blur-sm md:hidden"
+      />
+      <div
+        ref={panelRef}
+        className="fixed left-1/2 top-[76px] z-[60] w-[calc(100vw-2rem)] max-w-[320px] -translate-x-1/2 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out] md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-[340px] md:max-w-none md:translate-x-0"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        id="notifications-panel"
+      >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 px-4 py-3">
         <div className="flex items-center gap-2">
@@ -368,12 +374,6 @@ function NotificationPanel({
               Mark all read
             </button>
           )}
-          <button
-            onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-lg text-gray-500 dark:text-white/50 transition hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
       </div>
 
@@ -477,7 +477,8 @@ function NotificationPanel({
           <ExternalLink className="h-4 w-4" />
         </Link>
       </div>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -491,6 +492,7 @@ function ProfileDropdown({
   profile,
   onOpenProfile,
   onOpenAuthedDestination,
+  triggerRef,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -498,6 +500,7 @@ function ProfileDropdown({
   profile: UserProfile;
   onOpenProfile: () => void;
   onOpenAuthedDestination: (kind: "bids" | "wallet" | "settings") => void;
+  triggerRef: React.RefObject<HTMLElement | null>;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -505,7 +508,10 @@ function ProfileDropdown({
   useEffect(() => {
     if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      if (panelRef.current) {
         onClose();
       }
     };
@@ -526,7 +532,7 @@ function ProfileDropdown({
       document.removeEventListener("keydown", handleTab);
       prevFocus?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, triggerRef]);
 
   if (!isOpen) return null;
 
@@ -608,9 +614,9 @@ function ProfileDropdown({
         >
           <div className="flex items-center gap-2">
             <Wallet className="h-4 w-4 text-cyan-500" />
-            Available Credits / Tokens
+            Available Tokens
           </div>
-          <span className="text-xs font-semibold text-gray-500 dark:text-white/50">
+          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             {profile.credits} tokens
           </span>
         </button>
@@ -1026,6 +1032,8 @@ export default function AppNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const mobileMenuRef = useRef<HTMLElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
+  const notificationsTriggerRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1036,6 +1044,7 @@ export default function AppNavbar() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [landingPopup, setLandingPopup] = useState<
     null | "bids" | "wallet" | "settings"
   >(null);
@@ -1258,16 +1267,17 @@ export default function AppNavbar() {
   };
 
   const handleLogout = () => {
-    if (typeof window !== "undefined") {
-      const confirmed = window.confirm(
-        "Are you sure you want to log out of your account?",
-      );
-      if (!confirmed) return;
-    }
     clearUserContext();
     setProfileOpen(false);
     setNotificationsOpen(false);
     setMobileOpen(false);
+    setLogoutConfirmOpen(false);
+  };
+
+  const openLogoutConfirm = () => {
+    setLogoutConfirmOpen(true);
+    setProfileOpen(false);
+    setNotificationsOpen(false);
   };
 
   const openAuthModal = (mode: "login" | "signup" | "quick") => {
@@ -1513,6 +1523,7 @@ export default function AppNavbar() {
               {/* Notifications */}
               <div className="relative">
                 <button
+                  ref={notificationsTriggerRef}
                   onClick={() => {
                     setNotificationsOpen(!notificationsOpen);
                     setProfileOpen(false);
@@ -1543,6 +1554,7 @@ export default function AppNavbar() {
                   onMarkAsRead={handleMarkAsRead}
                   onMarkAllAsRead={handleMarkAllAsRead}
                   onDelete={handleDeleteNotification}
+                  triggerRef={notificationsTriggerRef}
                 />
               </div>
 
@@ -1563,6 +1575,7 @@ export default function AppNavbar() {
               {authed ? (
                 <div className="relative hidden sm:block">
                   <button
+                    ref={profileTriggerRef}
                     onClick={() => {
                       setProfileOpen(!profileOpen);
                       setNotificationsOpen(false);
@@ -1591,10 +1604,11 @@ export default function AppNavbar() {
                   <ProfileDropdown
                     isOpen={profileOpen}
                     onClose={() => setProfileOpen(false)}
-                    onLogout={handleLogout}
+                    onLogout={openLogoutConfirm}
                     profile={profile}
                     onOpenProfile={() => setProfileModalOpen(true)}
                     onOpenAuthedDestination={openAuthedDestination}
+                    triggerRef={profileTriggerRef}
                   />
                 </div>
               ) : (
@@ -1740,7 +1754,7 @@ export default function AppNavbar() {
                       <button
                         onClick={() => {
                           setMobileOpen(false);
-                          handleLogout();
+                          openLogoutConfirm();
                         }}
                         className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
                       >
@@ -1832,7 +1846,7 @@ export default function AppNavbar() {
                               setMobileOpen(false);
                               openGalleryModal();
                             }}
-                            className={itemClasses}
+                            className={`${itemClasses} w-full`}
                           >
                             <div className="flex items-center gap-3">
                               <span className={iconClass}>
@@ -1854,7 +1868,7 @@ export default function AppNavbar() {
                               setMobileOpen(false);
                               openContact();
                             }}
-                            className={itemClasses}
+                            className={`${itemClasses} w-full`}
                           >
                             <div className="flex items-center gap-3">
                               <span className={iconClass}>
@@ -1888,7 +1902,7 @@ export default function AppNavbar() {
                               setMobileOpen(false);
                               openAuthedDestination(kind);
                             }}
-                            className={itemClasses}
+                            className={`${itemClasses} w-full`}
                           >
                             <div className="flex items-center gap-3">
                               <span className={iconClass}>
@@ -1913,7 +1927,7 @@ export default function AppNavbar() {
                                 handleScrollToSection(n.scrollToId!, n.href);
                               }
                             }}
-                            className={itemClasses}
+                            className={`${itemClasses} w-full`}
                           >
                             <div className="flex items-center gap-3">
                               <span className={iconClass}>
@@ -1930,7 +1944,7 @@ export default function AppNavbar() {
                         <Link
                           key={n.name}
                           href={n.href}
-                          className={itemClasses}
+                          className={`${itemClasses} w-full`}
                         >
                           <div className="flex items-center gap-3">
                             <span className={iconClass}>
@@ -1944,34 +1958,6 @@ export default function AppNavbar() {
                     })}
                   </nav>
                 </div>
-
-                {/* Quick Links */}
-                {authed && (
-                  <div className="mb-4">
-                    <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white/40">
-                      Quick Access
-                    </div>
-                    <nav className="grid grid-cols-2 gap-2">
-                      {quickLinks.map((link) => {
-                        const IconComponent = link.icon;
-                        return (
-                          <Link
-                            key={link.name}
-                            href={link.href}
-                            className="group flex flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-4 transition hover:bg-white/5"
-                          >
-                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-white/50 transition group-hover:bg-white/15 group-hover:text-white/70">
-                              <IconComponent className="h-4 w-4" />
-                            </span>
-                            <span className="text-xs font-medium text-white/60 group-hover:text-white/80">
-                              {link.name}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </nav>
-                  </div>
-                )}
 
                 {/* Notifications (Mobile) */}
                 <div className="mb-4">
@@ -2041,7 +2027,7 @@ export default function AppNavbar() {
                       Settings
                     </Link>
                     <button
-                      onClick={handleLogout}
+                      onClick={openLogoutConfirm}
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500/20 to-rose-500/10 py-3 font-medium text-rose-400 transition hover:from-rose-500/30 hover:to-rose-500/20"
                     >
                       <LogOut className="h-4 w-4" />
@@ -2102,6 +2088,34 @@ export default function AppNavbar() {
           </div>
         </SimpleModal>
       )}
+      <SimpleModal
+        isOpen={logoutConfirmOpen}
+        onClose={() => setLogoutConfirmOpen(false)}
+        title="Sign out of your account?"
+        subtitle="You can sign in again at any time."
+      >
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
+            This will end your current session and return guest access.
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/80 dark:hover:bg-white/[0.06]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(244,63,94,0.28)] transition hover:opacity-90"
+            >
+              Log Out
+            </button>
+          </div>
+        </div>
+      </SimpleModal>
 
       <style jsx global>{`
         @keyframes fadeIn {

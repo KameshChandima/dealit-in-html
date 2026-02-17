@@ -364,38 +364,40 @@ function ProductDropdown({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={[
-          "flex w-full flex-col items-start gap-3 rounded-2xl border-2 px-4 py-4 transition-all duration-200 sm:flex-row sm:items-center sm:gap-4 sm:px-5",
+          "flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-4 transition-all duration-200 sm:gap-4 sm:px-5",
           "bg-white hover:bg-slate-50 dark:bg-[#0c1220] dark:hover:bg-[#101828]",
           isOpen
             ? "border-[#0F828C]/50 shadow-[0_0_30px_rgba(15,130,140,0.15)]"
             : "border-slate-200 hover:border-slate-300 dark:border-white/10 dark:hover:border-white/20",
         ].join(" ")}
       >
-        <div className="flex w-full items-start gap-3 sm:w-auto sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
           <div className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 sm:h-12 sm:w-12">
             <CandlestickChart className="h-5 w-5 text-[#0F828C] dark:text-emerald-400 sm:h-6 sm:w-6" />
           </div>
-          <div className="flex-1 text-left">
-            <div className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
+          <div className="min-w-0 flex-1 text-left">
+            <div className="truncate text-sm font-bold text-slate-900 dark:text-white sm:text-base">
               {selected.name}
             </div>
-            <div className="text-xs text-slate-600 dark:text-white/50 sm:text-sm">
+            <div className="truncate text-xs text-slate-600 dark:text-white/50 sm:text-sm">
               {selected.id} • {selected.subtitle}
             </div>
           </div>
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="rounded-xl border border-[#0F828C]/20 bg-[#0F828C]/10 px-4 py-2 text-left sm:text-right">
+            <div className="text-[10px] uppercase tracking-wider text-[#0F828C]/70 dark:text-emerald-400/70">
+              Est. Range
+            </div>
+            <div className="text-lg font-bold text-[#0F828C] dark:text-emerald-400">
+              {selected.range}
+            </div>
+          </div>
           <ChevronDown
-            className={`ml-auto h-5 w-5 text-slate-400 dark:text-white/50 transition-transform duration-200 sm:ml-0 sm:h-6 sm:w-6 ${
+            className={`h-5 w-5 text-slate-400 dark:text-white/50 transition-transform duration-200 sm:h-6 sm:w-6 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
-        </div>
-        <div className="w-full rounded-xl border border-[#0F828C]/20 bg-[#0F828C]/10 px-4 py-2 text-left sm:w-auto sm:text-right">
-          <div className="text-[10px] uppercase tracking-wider text-[#0F828C]/70 dark:text-emerald-400/70">
-            Est. Range
-          </div>
-          <div className="text-lg font-bold text-[#0F828C] dark:text-emerald-400">
-            {selected.range}
-          </div>
         </div>
       </button>
 
@@ -426,7 +428,7 @@ function ProductDropdown({
             </div>
 
             {/* Options List */}
-            <div className="max-h-[320px] overflow-y-auto p-2 bg-white dark:bg-[#080c14]">
+            <div className="lot-options-scroll max-h-[320px] overflow-y-auto p-2 bg-white dark:bg-[#080c14]">
               {filtered.length === 0 ? (
                 <div className="py-8 text-center text-sm text-slate-500 dark:text-white/40">
                   No lots found matching &quot;{search}&quot;
@@ -1390,6 +1392,31 @@ export default function BidActivityFeed({
             opacity: 1;
             transform: translateY(0) scale(1);
           }
+        }
+
+        .lot-options-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(100, 116, 139, 0.65) transparent;
+        }
+
+        .lot-options-scroll::-webkit-scrollbar {
+          width: 8px;
+        }
+
+        .lot-options-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+
+        .lot-options-scroll::-webkit-scrollbar-thumb {
+          border-radius: 9999px;
+          background: linear-gradient(180deg, rgba(15, 130, 140, 0.55), rgba(15, 130, 140, 0.35));
+          border: 2px solid transparent;
+          background-clip: padding-box;
+        }
+
+        .lot-options-scroll::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(180deg, rgba(15, 130, 140, 0.75), rgba(15, 130, 140, 0.5));
+          background-clip: padding-box;
         }
       `}</style>
     </section>
