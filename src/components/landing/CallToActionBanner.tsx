@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { scrollToSectionById } from "@/lib/scroll";
 
 type Props = {
   title?: string;
@@ -52,6 +53,9 @@ export default function CallToActionBanner({
   }, []);
 
   const stickyClass = stickyOnDesktop ? "lg:sticky lg:bottom-4" : "";
+  const secondaryTargetId = secondaryHref.startsWith("#")
+    ? secondaryHref.slice(1)
+    : "live-lots";
 
   return (
     <div ref={wrapRef} className={`relative ${stickyClass}`}>
@@ -108,8 +112,7 @@ export default function CallToActionBanner({
               <button
                 type="button"
                 onClick={() => {
-                  const el = document.getElementById("live-lots");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                  scrollToSectionById(secondaryTargetId);
                 }}
                 className="group inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-gray-300 bg-gray-100 px-6 py-4 text-base font-semibold text-gray-700 transition-all hover:bg-gray-200 hover:border-gray-400 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-white/85 dark:hover:bg-white/10 dark:hover:border-white/20"
               >

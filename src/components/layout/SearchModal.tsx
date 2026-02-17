@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { formatBidRange } from "@/lib/bidRange";
+import type { LotItem } from "@/components/landing/LotDetailModal";
 import {
   Search,
   X,
@@ -137,9 +138,25 @@ const TRENDING_ITEMS = MOCK_RESULTS.filter(
 const HISTORY_KEY = "dealit.search.history";
 const MAX_HISTORY = 5;
 const RESULTS_LIMIT = 6;
+const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 
 function normalize(str: string) {
   return str.toLowerCase().trim();
+}
+
+function toLotItem(result: SearchResult): LotItem {
+  return {
+    id: result.id,
+    title: result.title,
+    subtitle: result.subtitle ?? "",
+    price: result.price ?? "LKR 0",
+    tag: result.tag ?? (result.type === "auction" ? "Live" : "Featured"),
+    brand: result.brand ?? "Other",
+    category: result.category || "Watches",
+    image:
+      result.image ??
+      "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
+  };
 }
 
 function highlightText(text: string, query: string) {
@@ -170,6 +187,7 @@ export default function SearchModal({
   data?: SearchResult[];
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -287,6 +305,20 @@ export default function SearchModal({
       if (item) {
         updateHistory(query);
         onCloseAction();
+        if (item.type === "product" || item.type === "auction") {
+          const lot = toLotItem(item);
+          if (typeof window !== "undefined") {
+            if (pathname === "/landing") {
+              window.dispatchEvent(
+                new CustomEvent("open-lot-detail-modal", { detail: lot }),
+              );
+              return;
+            }
+            window.sessionStorage.setItem(PENDING_LOT_KEY, JSON.stringify(lot));
+          }
+          router.push("/landing");
+          return;
+        }
         router.push(item.href);
         return;
       }
@@ -295,7 +327,7 @@ export default function SearchModal({
       onCloseAction();
       router.push(`/search?q=${encodeURIComponent(query.trim())}`);
     },
-    [onCloseAction, query, router, updateHistory],
+    [onCloseAction, pathname, query, router, updateHistory],
   );
 
   const handleKeyDown = useCallback(

@@ -1,7 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { BadgeCheck, Gavel, Trophy, ArrowRight, Play, CheckCircle2 } from "lucide-react";
+import { scrollToSectionById } from "@/lib/scroll";
+import { isLoggedIn } from "@/lib/api";
+import { useEffect, useState } from "react";
 
 type Step = {
     n: string;
@@ -77,6 +79,32 @@ function getStyles(accent: Step["accent"]) {
 }
 
 export default function HowBiddingWorks() {
+    const [authed, setAuthed] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const syncAuth = () => setAuthed(isLoggedIn());
+        const id = window.setTimeout(syncAuth, 0);
+        window.addEventListener("auth-changed", syncAuth);
+        window.addEventListener("storage", syncAuth);
+        return () => {
+            window.clearTimeout(id);
+            window.removeEventListener("auth-changed", syncAuth);
+            window.removeEventListener("storage", syncAuth);
+        };
+    }, []);
+
+    const openSignup = () => {
+        if (typeof window === "undefined") return;
+        if (window.location.pathname === "/landing") {
+            window.dispatchEvent(
+                new CustomEvent("open-auth-modal", { detail: { mode: "signup" } }),
+            );
+            return;
+        }
+        window.location.assign("/landing?auth=signup");
+    };
+
     return (
         <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#0a0f1a] dark:to-[#060912] dark:text-white transition-colors duration-300">
             {/* Background effects */}
@@ -108,21 +136,23 @@ export default function HowBiddingWorks() {
 
                     {/* CTA Buttons */}
                     <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-                        <Link
-                            href="/signup"
-                            className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl px-5 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                            <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-cyan-500" />
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                            <span className="relative">Create Account</span>
-                            <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
-                        </Link>
+                        {!authed && (
+                            <button
+                                type="button"
+                                onClick={openSignup}
+                                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl px-5 py-3 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                            >
+                                <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 to-cyan-500" />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                                <span className="relative">Create Account</span>
+                                <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
+                            </button>
+                        )}
 
                         <button
                             type="button"
                             onClick={() => {
-                                const el = document.getElementById("live-lots");
-                                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                                scrollToSectionById("live-lots");
                             }}
                             className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-white/80 dark:hover:bg-white/10"
                         >

@@ -112,6 +112,33 @@ export default function LiveLots({
         return () => window.removeEventListener("open-products-gallery", handleOpenGallery);
     }, []);
 
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const handleOpenLotDetail = (event: Event) => {
+            const detail = (event as CustomEvent).detail as Item | undefined;
+            if (!detail) return;
+            const normalized: Item = {
+                ...detail,
+                subtitle: detail.subtitle ?? "",
+                price: detail.price ?? "LKR 0",
+                tag: detail.tag ?? "Featured",
+                brand: detail.brand ?? "Other",
+                category: detail.category ?? "Watches",
+                image: detail.image ?? items[0]?.image ?? "",
+                endAt: detail.endAt ?? new Date(Date.now() + 30 * 60_000),
+            };
+            setModalItems([normalized]);
+            setModalIndex(0);
+            setModalOpen(true);
+        };
+        window.addEventListener("open-lot-detail-modal", handleOpenLotDetail as EventListener);
+        return () =>
+            window.removeEventListener(
+                "open-lot-detail-modal",
+                handleOpenLotDetail as EventListener,
+            );
+    }, [items]);
+
     const openModal = (idx: number, sourceItems: Item[] = items) => {
         if (sourceItems === items) onSelectAction(idx);
         setModalItems(sourceItems);

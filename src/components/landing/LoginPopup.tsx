@@ -603,8 +603,9 @@ export default function LoginPopup({
           flex-wrap: nowrap;
         }
 
-        .checkbox-label {
+        .auth-popup .checkbox-label {
           display: inline-flex;
+          flex-direction: row;
           align-items: center;
           gap: 10px;
           font-size: 13px;
@@ -613,13 +614,14 @@ export default function LoginPopup({
           cursor: pointer;
           white-space: nowrap;
           flex-shrink: 0;
+          line-height: 1;
         }
 
-        .checkbox-label input {
+        .auth-popup .checkbox-label input {
           display: none;
         }
 
-        .checkbox {
+        .auth-popup .checkbox {
           width: 18px;
           height: 18px;
           border-radius: 5px;
@@ -627,14 +629,15 @@ export default function LoginPopup({
           background: rgba(15, 23, 42, 0.8);
           transition: all 0.2s ease;
           position: relative;
+          flex-shrink: 0;
         }
 
-        .checkbox-label input:checked + .checkbox {
+        .auth-popup .checkbox-label input:checked + .checkbox {
           background: linear-gradient(135deg, #0f828c, #78b9b5);
           border-color: #0f828c;
         }
 
-        .checkbox-label input:checked + .checkbox::after {
+        .auth-popup .checkbox-label input:checked + .checkbox::after {
           content: "✓";
           position: absolute;
           inset: 0;
@@ -645,14 +648,14 @@ export default function LoginPopup({
           font-weight: 700;
         }
 
-        .checkbox-text {
-          display: inline-flex;
+        .auth-popup .checkbox-text {
+          display: inline-flex !important;
           align-items: center;
           gap: 6px;
           white-space: nowrap;
         }
 
-        .checkbox-label input:checked ~ .checkbox-text {
+        .auth-popup .checkbox-label input:checked ~ .checkbox-text {
           color: #14b8a6;
         }
 

@@ -6,7 +6,6 @@ import {
   Sparkles,
   Timer,
   X,
-  Volume2,
   Radio,
   ChevronLeft,
   ChevronRight,
@@ -295,15 +294,6 @@ export default function AuctioneerMessages({
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Bottom hint */}
-        <div className="mt-4 flex items-center justify-center gap-3 text-xs text-slate-400 transition-colors dark:text-white/30">
-          <span className="flex items-center gap-1.5">
-            <Volume2 className="h-3.5 w-3.5" />
-            Hover to pause
-          </span>
-          <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import AppNavbar from "@/components/layout/AppNavbar";
 import AppFooter from "@/components/layout/AppFooter";
 import LandingMain from "@/components/landing/LandingMain";
+import { scrollToSectionById } from "@/lib/scroll";
 
 export default function LandingPage() {
     const [showScrollTop, setShowScrollTop] = useState(false);
@@ -27,8 +28,7 @@ export default function LandingPage() {
             html.scrollTop = 0;
             html.style.scrollBehavior = prevBehavior;
             if (targetId) {
-                const el = document.getElementById(targetId);
-                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                scrollToSectionById(targetId);
                 history.replaceState(null, "", "/landing");
             }
         }, 0);
