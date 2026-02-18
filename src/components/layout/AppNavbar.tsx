@@ -1646,10 +1646,10 @@ export default function AppNavbar() {
           className="fixed inset-0 z-[200] md:hidden"
           onClick={() => setMobileOpen(false)}
         >
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]" />
+          <div className="absolute inset-0 bg-slate-900/35 backdrop-blur-sm dark:bg-black/70 animate-[fadeIn_200ms_ease-out]" />
 
           <aside
-            className="absolute left-3 top-3 bottom-3 w-[calc(100%-24px)] max-w-[340px] overflow-hidden rounded-3xl border border-white/10 bg-[#080c14] shadow-[0_40px_150px_rgba(0,0,0,0.8)] animate-[slideIn_300ms_ease-out]"
+            className="absolute left-3 top-3 bottom-3 w-[calc(100%-24px)] max-w-[340px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.2)] dark:border-white/10 dark:bg-[#080c14] dark:shadow-[0_40px_150px_rgba(0,0,0,0.8)] animate-[slideIn_300ms_ease-out]"
             onClick={(e) => e.stopPropagation()}
             id="mobile-menu"
             role="dialog"
@@ -1666,19 +1666,19 @@ export default function AppNavbar() {
 
             <div className="relative flex h-full flex-col">
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-white/10 p-4">
+              <div className="flex items-center justify-between border-b border-slate-200 p-4 dark:border-white/10">
                 <div className="flex items-center gap-3">
                   <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 font-bold text-white">
                     D
                   </div>
                   <div>
-                    <div className="text-sm font-bold text-white">DEAL IT</div>
-                    <div className="text-[10px] text-white/50">Menu</div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-white">DEAL IT</div>
+                    <div className="text-[10px] text-slate-500 dark:text-white/50">Menu</div>
                   </div>
                 </div>
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10"
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-slate-100 text-slate-600 transition hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
                   aria-label="Close menu"
                 >
                   <X className="h-5 w-5" />
@@ -1686,7 +1686,7 @@ export default function AppNavbar() {
               </div>
 
               {/* User Profile (Mobile) */}
-              <div className="border-b border-white/10 p-4">
+              <div className="border-b border-slate-200 p-4 dark:border-white/10">
                 {authed ? (
                   <div>
                     <div className="flex items-center gap-3">
@@ -1695,7 +1695,7 @@ export default function AppNavbar() {
                           {profile.initials}
                         </div>
                         {profile.verified && (
-                          <div className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-[#080c14]">
+                          <div className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-white dark:bg-[#080c14]">
                             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                           </div>
                         )}
@@ -1707,11 +1707,11 @@ export default function AppNavbar() {
                             setMobileOpen(false);
                             setProfileModalOpen(true);
                           }}
-                          className="text-left font-semibold text-white transition hover:text-emerald-200"
+                          className="text-left font-semibold text-slate-900 transition hover:text-emerald-600 dark:text-white dark:hover:text-emerald-200"
                         >
                           {profile.name}
                         </button>
-                        <p className="text-xs text-white/50">
+                        <p className="text-xs text-slate-500 dark:text-white/50">
                           {profile.email}
                         </p>
                       </div>
@@ -1724,7 +1724,7 @@ export default function AppNavbar() {
                           setMobileOpen(false);
                           openAuthedDestination("bids");
                         }}
-                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
                       >
                         <Gavel className="h-4 w-4 text-emerald-400" />
                         My Bids
@@ -1735,7 +1735,7 @@ export default function AppNavbar() {
                           setMobileOpen(false);
                           openAuthedDestination("wallet");
                         }}
-                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
                       >
                         <Wallet className="h-4 w-4 text-cyan-400" />
                         Credits
@@ -1746,7 +1746,7 @@ export default function AppNavbar() {
                           setMobileOpen(false);
                           openAuthedDestination("settings");
                         }}
-                        className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/5"
+                        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
                       >
                         <Settings className="h-4 w-4 text-violet-400" />
                         Settings
@@ -1771,7 +1771,7 @@ export default function AppNavbar() {
                         setMobileOpen(false);
                         openAuthModal("login");
                       }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 py-3 text-sm font-semibold text-emerald-200"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/10 py-3 text-sm font-semibold text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-200"
                     >
                       <User className="h-4 w-4" />
                       Login
@@ -1789,9 +1789,9 @@ export default function AppNavbar() {
                       setMobileOpen(false);
                       openSearch();
                     }}
-                    className="flex w-full items-center gap-3 rounded-xl border-2 border-white/10 bg-white/5 px-4 py-3 text-sm text-white/70 transition hover:bg-white/10"
+                    className="flex w-full items-center gap-3 rounded-xl border-2 border-slate-200 bg-slate-100/70 px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
                   >
-                    <Search className="h-4 w-4 text-white/40" />
+                    <Search className="h-4 w-4 text-slate-400 dark:text-white/40" />
                     <span>Search products...</span>
                   </button>
                 </div>
@@ -1801,7 +1801,7 @@ export default function AppNavbar() {
               <div className="flex-1 overflow-y-auto px-4 pb-4">
                 {/* Main Nav */}
                 <div className="mb-4">
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-white/40">
+                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-white/40">
                     Navigation
                   </div>
                   <nav className="space-y-1">
@@ -1815,26 +1815,26 @@ export default function AppNavbar() {
                           "border-emerald-400/60 bg-emerald-500/15 shadow-[0_0_24px_rgba(16,185,129,0.2)]",
                         active
                           ? "border-emerald-500/40 bg-emerald-500/10 shadow-[0_0_20px_rgba(16,185,129,0.1)]"
-                          : "border-transparent bg-white/[0.03] hover:bg-white/5",
+                          : "border-slate-200 bg-slate-100/70 hover:bg-slate-100 dark:border-transparent dark:bg-white/[0.03] dark:hover:bg-white/5",
                       );
                       const iconClass = cx(
                         "grid h-8 w-8 place-items-center rounded-lg transition-colors",
                         isPrimary && "bg-emerald-500/20 text-emerald-300",
                         active
                           ? "bg-emerald-500/20 text-emerald-400"
-                          : "bg-white/10 text-white/50 group-hover:text-white/70",
+                          : "bg-slate-200/70 text-slate-500 group-hover:text-slate-700 dark:bg-white/10 dark:text-white/50 dark:group-hover:text-white/70",
                       );
                       const textClass = cx(
                         "text-sm font-semibold transition-colors",
                         isPrimary && "text-white",
-                        active ? "text-white" : "text-white/70",
+                        active ? "text-slate-900 dark:text-white" : "text-slate-700 dark:text-white/70",
                       );
                       const chevronClass = cx(
                         "h-4 w-4 transition-all",
                         isPrimary && "text-emerald-300",
                         active
                           ? "text-emerald-400"
-                          : "text-white/30 group-hover:translate-x-1 group-hover:text-white/50",
+                          : "text-slate-400 group-hover:translate-x-1 group-hover:text-slate-600 dark:text-white/30 dark:group-hover:text-white/50",
                       );
 
                       if ("opensGallery" in n && n.opensGallery) {
@@ -1967,11 +1967,11 @@ export default function AppNavbar() {
                       setMobileOpen(false);
                       setNotificationsOpen(true);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] p-4 text-left transition hover:bg-white/5"
+                    className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-100/70 p-4 text-left transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-white/5"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-white/10">
-                        <Bell className="h-5 w-5 text-white/50" />
+                      <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-slate-200/70 dark:bg-white/10">
+                        <Bell className="h-5 w-5 text-slate-500 dark:text-white/50" />
                         {unreadCount > 0 && (
                           <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
                             {unreadCount}
@@ -1979,15 +1979,15 @@ export default function AppNavbar() {
                         )}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-white/70">
+                        <p className="text-sm font-medium text-slate-700 dark:text-white/70">
                           Notifications
                         </p>
-                        <p className="text-xs text-white/40">
+                        <p className="text-xs text-slate-500 dark:text-white/40">
                           {unreadCount} unread
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-white/30" />
+                    <ChevronRight className="h-4 w-4 text-slate-400 dark:text-white/30" />
                   </button>
                 </div>
 
@@ -2004,10 +2004,10 @@ export default function AppNavbar() {
                       </span>
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-white">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white">
                         12 Live Auctions
                       </div>
-                      <div className="text-xs text-white/50">
+                      <div className="text-xs text-slate-500 dark:text-white/50">
                         Bid now before they end
                       </div>
                     </div>
@@ -2016,12 +2016,12 @@ export default function AppNavbar() {
               </div>
 
               {/* Footer */}
-              <div className="border-t border-white/10 p-4 space-y-2">
+              <div className="border-t border-slate-200 p-4 space-y-2 dark:border-white/10">
                 {authed ? (
                   <>
                     <Link
                       href="/settings"
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 py-3 font-medium text-white/70 transition hover:bg-white/10"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 py-3 font-medium text-slate-700 transition hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10"
                     >
                       <Settings className="h-4 w-4" />
                       Settings
@@ -2042,7 +2042,7 @@ export default function AppNavbar() {
                         setMobileOpen(false);
                         openAuthModal("login");
                       }}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 py-3 font-medium text-emerald-200"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/10 py-3 font-medium text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-200"
                     >
                       <User className="h-4 w-4" />
                       Login

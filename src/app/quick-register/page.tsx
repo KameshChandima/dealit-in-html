@@ -8,7 +8,6 @@ import {
   Info,
   Moon,
   Phone,
-  Sparkles,
   Sun,
   UserPlus,
   X,

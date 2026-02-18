@@ -177,29 +177,6 @@ export default function HowBiddingWorks() {
                         ))}
                     </div>
                 </div>
-
-                {/* Bottom stats */}
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-cyan-400 bg-cyan-50/50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-                    <div className="text-center">
-                        <div className="text-2xl font-black text-emerald-400 dark:text-emerald-400">2min</div>
-                        <div className="text-xs text-gray-500 dark:text-white/40">Avg. Setup Time</div>
-                    </div>
-                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
-                        <div className="text-center">
-                        <div className="text-2xl font-black text-yellow-500 dark:text-emerald-400">99.9%</div>
-                    <div className="text-xs text-gray-500 dark:text-white/40">Uptime</div>
-                    </div>
-                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
-                        <div className="text-center">
-                        <div className="text-2xl font-black text-cyan-400 dark:text-cyan-400">24/7</div>
-                    <div className="text-xs text-gray-500 dark:text-white/40">Support</div>
-                    </div>
-                    <div className="h-8 w-px bg-gray-200 dark:bg-white/10" />
-                        <div className="text-center">
-                        <div className="text-2xl font-black text-violet-400 dark:text-violet-400">100%</div>
-                        <div className="text-xs text-gray-500 dark:text-white/40">Secure</div>
-                    </div>
-                </div>
             </div>
 
             <style jsx global>{`
