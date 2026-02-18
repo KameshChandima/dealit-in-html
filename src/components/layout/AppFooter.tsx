@@ -231,8 +231,6 @@ export default function AppFooter() {
                         <div className="flex items-center gap-1 text-sm text-slate-500 dark:text-white/40">
                             © {new Date().getFullYear()} Deal It. Powered by Syntaurix.
                         </div>
-
-                        
                     </div>
                 </div>
             </div>
