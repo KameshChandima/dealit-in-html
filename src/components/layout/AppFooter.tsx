@@ -9,10 +9,6 @@ import {
     Mail,
     Phone,
     MapPin,
-    ShieldCheck,
-    CreditCard,
-    Truck,
-    Award,
     ArrowRight,
     Heart,
     ExternalLink,
@@ -21,18 +17,14 @@ import {
 const footerLinks = {
     auctions: [
         { name: "Live Auctions", href: "/auctions" },
-        { name: "Upcoming", href: "/auctions/upcoming" },
-        { name: "Past Results", href: "/auctions/past" },
-        { name: "Featured Lots", href: "/auctions/featured" },
+    
     ],
     account: [
         { name: "My Bids", href: "/bids" },
-        { name: "Watchlist", href: "/watchlist" },
         { name: "Wallet", href: "/wallet" },
         { name: "Settings", href: "/settings" },
     ],
     support: [
-        { name: "Help Center", href: "/help" },
         { name: "Contact Us", href: "/contact" },
         { name: "FAQs", href: "/faq" },
         { name: "Shipping Info", href: "/shipping" },
@@ -41,7 +33,6 @@ const footerLinks = {
         { name: "Terms of Service", href: "/terms" },
         { name: "Privacy Policy", href: "/privacy" },
         { name: "Auction Rules", href: "/rules" },
-        { name: "Buyer Protection", href: "/protection" },
     ],
 };
 
@@ -50,13 +41,6 @@ const socialLinks = [
     { icon: <Twitter className="h-5 w-5" />, href: "#", label: "Twitter" },
     { icon: <Instagram className="h-5 w-5" />, href: "#", label: "Instagram" },
     { icon: <Youtube className="h-5 w-5" />, href: "#", label: "YouTube" },
-];
-
-const trustBadges = [
-    { icon: <ShieldCheck className="h-5 w-5" />, text: "Secure Bidding", color: "emerald" },
-    { icon: <CreditCard className="h-5 w-5" />, text: "Safe Payments", color: "cyan" },
-    { icon: <Truck className="h-5 w-5" />, text: "Insured Delivery", color: "violet" },
-    { icon: <Award className="h-5 w-5" />, text: "Verified Sellers", color: "amber" },
 ];
 
 export default function AppFooter() {
@@ -83,30 +67,6 @@ export default function AppFooter() {
             </div>
 
             <div className="relative mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
-                {/* Trust Badges */}
-                <div className="border-b border-slate-200 py-8 dark:border-white/10">
-                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        {trustBadges.map((badge, i) => {
-                            const colors = {
-                                emerald: "from-emerald-500/10 to-emerald-500/5 border-emerald-500/20 text-emerald-400",
-                                cyan: "from-cyan-500/10 to-cyan-500/5 border-cyan-500/20 text-cyan-400",
-                                violet: "from-violet-500/10 to-violet-500/5 border-violet-500/20 text-violet-400",
-                                amber: "from-amber-500/10 to-amber-500/5 border-amber-500/20 text-amber-400",
-                            }[badge.color];
-
-                            return (
-                                <div
-                                    key={i}
-                                    className={`flex items-center gap-3 rounded-xl border bg-gradient-to-r p-4 ${colors}`}
-                                >
-                                    {badge.icon}
-                                    <span className="text-sm font-semibold text-slate-700 dark:text-white/80">{badge.text}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-
                 {/* Main Footer Content */}
                 <div className="grid gap-10 py-12 lg:grid-cols-[1.5fr_2fr]">
                     {/* Left: Brand & Newsletter */}
@@ -269,20 +229,10 @@ export default function AppFooter() {
                 <div className="border-t border-slate-200 py-6 dark:border-white/10">
                     <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
                         <div className="flex items-center gap-1 text-sm text-slate-500 dark:text-white/40">
-                            © {new Date().getFullYear()} Deal It. Made with
-                            <Heart className="h-4 w-4 text-rose-400" />
-                            in Sri Lanka
+                            © {new Date().getFullYear()} Deal It. Powered by Syntaurix.
                         </div>
 
-                        <div className="flex items-center gap-4">
-                            <span className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400">
-                                <span className="relative flex h-2 w-2">
-                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                                </span>
-                                All Systems Operational
-                            </span>
-                        </div>
+                        
                     </div>
                 </div>
             </div>
