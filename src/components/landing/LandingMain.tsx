@@ -277,9 +277,9 @@ export default function LandingMain() {
                     </Section>
 
 
-                    <Section className="pt-0">
+                    {/* <Section className="pt-0">
                         <WinningMomentsCarousel />
-                    </Section>
+                    </Section> */}
 
                     <Section className="pt-0">
                         <Testimonials />
