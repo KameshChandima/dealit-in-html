@@ -1,11 +1,10 @@
 "use client";
 
-import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Eye, CheckCircle2, Zap, ArrowRight, Timer } from "lucide-react";
+import { X, Gavel, Heart, Share2, Shield, Award, TrendingUp, Users, Clock, ChevronLeft, ChevronRight, Eye, CheckCircle2, Zap, ArrowRight, Timer, Flame } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { isLoggedIn } from "@/lib/api";
-import { formatBidRange } from "@/lib/bidRange";
 
 
 // ============================================================
@@ -55,18 +54,26 @@ function LiveCountdownInline({
     const pad = (x: number) => String(x).padStart(2, "0");
     const timeText = hh > 0 ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
 
-    const danger = left <= 2 * 60 * 1000;
-    const warn = left <= 10 * 60 * 1000;
+    const redThreshold = 30 * 60 * 1000;
+    const yellowThreshold = 60 * 60 * 1000;
+    const isRed = left <= redThreshold;
+    const isYellow = left <= yellowThreshold && left > redThreshold;
 
     const colors = ended
         ? "bg-slate-100 border-slate-200 text-slate-500"
-        : danger
-            ? "bg-[#320A6B]/10 border-[#320A6B]/30 text-[#320A6B]"
-            : warn
-                ? "bg-[#065084]/10 border-[#065084]/30 text-[#065084]"
-                : "bg-[#0F828C]/10 border-[#0F828C]/30 text-[#0F828C]";
+        : isRed
+            ? "bg-rose-500/10 border-rose-500/30 text-rose-500"
+            : isYellow
+                ? "bg-amber-500/10 border-amber-500/30 text-amber-500"
+                : "bg-emerald-500/10 border-emerald-500/30 text-emerald-500";
 
-    const dotColor = ended ? "bg-slate-400/60" : danger ? "bg-[#320A6B]" : warn ? "bg-[#065084]" : "bg-[#0F828C]";
+    const dotColor = ended
+        ? "bg-slate-400/60"
+        : isRed
+            ? "bg-rose-500"
+            : isYellow
+                ? "bg-amber-500"
+                : "bg-emerald-500";
     const sizeClass = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
 
     return (
@@ -94,6 +101,7 @@ export type LotItem = {
     category: string;
     image: string;
     endAt?: string | number | Date;
+    prefillBidAmount?: number;
     fullDetails?: Array<{ label: string; value: string }>;
     conditionsOfBusiness?: string;
 };
@@ -186,14 +194,19 @@ export default function LotDetailModal({
         return 8 + (seed % 25);
     }, [item.id]);
 
-    const [bidAmount, setBidAmount] = useState<number>(() => currentBid + increment);
+    const [bidAmount, setBidAmount] = useState<number>(
+        () => item.prefillBidAmount ?? currentBid + increment
+    );
 
     useEffect(() => {
         // Reset bid amount asynchronously when the item or pricing changes
         // so we don't call setState directly in the effect body.
-        const id = setTimeout(() => setBidAmount(currentBid + increment), 0);
+        const id = setTimeout(
+            () => setBidAmount(item.prefillBidAmount ?? currentBid + increment),
+            0
+        );
         return () => clearTimeout(id);
-    }, [item.id, currentBid, increment]);
+    }, [item.id, item.prefillBidAmount, currentBid, increment]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -264,6 +277,7 @@ export default function LotDetailModal({
                 ],
         [item.fullDetails, item.brand, item.category]
     );
+    const isHotTag = item.tag?.toLowerCase() === "hot";
 
     if (!mounted || !isOpen) return null;
 
@@ -293,7 +307,16 @@ export default function LotDetailModal({
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="rounded-lg bg-gray-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-gray-700 dark:text-slate-300">{item.id}</span>
-                        <span className="rounded-lg bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 px-2.5 py-1 text-xs font-bold text-[#0F828C]">{item.tag}</span>
+                        <span
+                            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
+                                isHotTag
+                                    ? "bg-gradient-to-r from-amber-400/25 to-yellow-400/25 border border-amber-400/40 text-amber-600 dark:text-amber-400"
+                                    : "bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 text-[#0F828C]"
+                            }`}
+                        >
+                            {isHotTag && <Flame className="h-3.5 w-3.5" />}
+                            {item.tag}
+                        </span>
                         <LiveCountdownInline endAt={item.endAt} size="sm" showIcon />
                     </div>
                     <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">{item.title}</h2>
@@ -363,13 +386,13 @@ export default function LotDetailModal({
                                 <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
                                     <div className="rounded-xl bg-gradient-to-r from-[#0F828C]/10 to-[#78B9B5]/10 border border-[#0F828C]/30 p-4">
                                         <div className="flex items-center justify-between">
-                                            <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">Current Bid Range</span>
+                                            <span className="text-xs font-semibold text-gray-600 dark:text-slate-300">Market Price</span>
                                             <span className="flex items-center gap-1.5 text-xs text-[#0F828C]">
                                                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F828C] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#0F828C]" /></span>
                                                 Live
                                             </span>
                                         </div>
-                                        <div className="mt-2 text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0F828C] to-[#78B9B5]">{formatBidRange(currentBid)}</div>
+                                        <div className="mt-2 text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0F828C] to-[#78B9B5]">{item.price}</div>
                                         <div className="mt-2 flex items-center gap-4 text-xs text-gray-600 dark:text-slate-400">
                                             <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{bidders} bidders</span>
                                             <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" />{totalBids} bids</span>

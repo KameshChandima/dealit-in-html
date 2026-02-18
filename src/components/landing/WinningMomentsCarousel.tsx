@@ -265,7 +265,13 @@ export default function WinningMomentsCarousel({
                                         Verified
                                     </span>
                                     {current.badge && (
-                                        <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-500 dark:text-violet-400">
+                                        <span
+                                            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${
+                                                current.badge.toLowerCase() === "hot"
+                                                    ? "border border-amber-400/40 bg-gradient-to-r from-amber-400/25 to-yellow-400/25 text-amber-600 dark:text-amber-400"
+                                                    : "border border-violet-500/30 bg-violet-500/10 text-violet-500 dark:text-violet-400"
+                                            }`}
+                                        >
                                             <Flame className="h-3.5 w-3.5" />
                                             {current.badge}
                                         </span>
@@ -404,8 +410,15 @@ export default function WinningMomentsCarousel({
                                                     {m.user}
                                                 </span>
                                                 {m.badge && (
-                                                    <span className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${isActive ? "bg-emerald-500/20 text-emerald-500 dark:text-emerald-400" : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/50"
-                                                        }`}>
+                                                    <span
+                                                        className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold ${
+                                                            m.badge.toLowerCase() === "hot"
+                                                                ? "bg-gradient-to-r from-amber-400/25 to-yellow-400/25 border border-amber-400/40 text-amber-600 dark:text-amber-400"
+                                                                : isActive
+                                                                    ? "bg-emerald-500/20 text-emerald-500 dark:text-emerald-400"
+                                                                    : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/50"
+                                                        }`}
+                                                    >
                                                         {m.badge}
                                                     </span>
                                                 )}

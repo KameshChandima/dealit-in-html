@@ -330,46 +330,6 @@ export default function StatsRow() {
             <StatCard key={stat.key} stat={stat} index={index} />
           ))}
         </div>
-
-        {/* Bottom stats bar */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 p-5 dark:border-white/10 dark:bg-white/[0.02]">
-          <div className="text-center">
-            <div className="text-2xl font-black text-emerald-500 dark:text-emerald-400">
-              99.8%
-            </div>
-            <div className="text-xs text-slate-600 dark:text-white/40">
-              Success Rate
-            </div>
-          </div>
-          <div className="h-8 w-px bg-slate-200 dark:bg-white/10" />
-          <div className="text-center">
-            <div className="text-2xl font-black text-cyan-500 dark:text-cyan-400">
-              1.2M+
-            </div>
-            <div className="text-xs text-slate-600 dark:text-white/40">
-              Bids Placed
-            </div>
-          </div>
-          <div className="h-8 w-px bg-slate-200 dark:bg-white/10" />
-          <div className="text-center">
-            <div className="text-2xl font-black text-violet-500 dark:text-violet-400">
-              500+
-            </div>
-            <div className="text-xs text-slate-600 dark:text-white/40">
-              Daily Auctions
-            </div>
-          </div>
-          <div className="h-8 w-px bg-slate-200 dark:bg-white/10" />
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-1 text-2xl font-black text-amber-500 dark:text-amber-400">
-              <TrendingUp className="h-5 w-5" />
-              <span>32%</span>
-            </div>
-            <div className="text-xs text-slate-600 dark:text-white/40">
-              Monthly Growth
-            </div>
-          </div>
-        </div>
       </div>
 
       <style jsx global>{`

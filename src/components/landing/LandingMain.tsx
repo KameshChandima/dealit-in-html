@@ -280,9 +280,9 @@ export default function LandingMain() {
                         <HowBiddingWorks />
                     </Section>
 
-                    <Section className="pt-0">
+                    {/* <Section className="pt-0">
                         <BidActivityFeed basePrice={current.price} />
-                    </Section>
+                    </Section> */}
 
 
                     {/* <Section className="pt-0">
@@ -321,8 +321,9 @@ export default function LandingMain() {
                             <div
                                 className={[
                                     "auth-modal-scroll relative w-full overflow-visible rounded-2xl",
+                                    "max-h-[82dvh]",
                                     "sm:rounded-3xl",
-                                    "sm:h-auto",
+                                    "sm:h-auto sm:max-h-none",
                                     modalWidth,
                                 ].join(" ")}
                             >
