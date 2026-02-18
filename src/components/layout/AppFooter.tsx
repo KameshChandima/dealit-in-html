@@ -10,7 +10,6 @@ import {
     Phone,
     MapPin,
     ArrowRight,
-    Heart,
     ExternalLink,
 } from "lucide-react";
 
@@ -86,7 +85,7 @@ export default function AppFooter() {
                             The premier destination for luxury watch auctions. Bid on verified timepieces from trusted sellers worldwide.
                         </p>
 
-                        {/* Newsletter */}
+                        {/* Newsletter
                         <div className="mt-6">
                             <div className="text-sm font-bold text-slate-900 dark:text-white">Subscribe to our newsletter</div>
                             <p className="mt-1 text-xs text-slate-500 dark:text-white/40">Get updates on new auctions and exclusive offers.</p>
@@ -103,7 +102,7 @@ export default function AppFooter() {
                                     <ArrowRight className="h-5 w-5" />
                                 </button>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Social Links */}
                         <div className="mt-6 flex items-center gap-3">
