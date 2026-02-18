@@ -126,6 +126,7 @@ export default function LiveLots({
                 category: detail.category ?? "Watches",
                 image: detail.image ?? items[0]?.image ?? "",
                 endAt: detail.endAt ?? new Date(Date.now() + 30 * 60_000),
+                prefillBidAmount: detail.prefillBidAmount,
             };
             setModalItems([normalized]);
             setModalIndex(0);

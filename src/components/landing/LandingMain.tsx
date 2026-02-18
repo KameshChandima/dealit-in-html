@@ -280,9 +280,9 @@ export default function LandingMain() {
                         <HowBiddingWorks />
                     </Section>
 
-                    <Section className="pt-0">
+                    {/* <Section className="pt-0">
                         <BidActivityFeed basePrice={current.price} />
-                    </Section>
+                    </Section> */}
 
 
                     {/* <Section className="pt-0">

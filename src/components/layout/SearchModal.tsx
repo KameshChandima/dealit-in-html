@@ -13,6 +13,7 @@ import {
   ArrowRight,
   TrendingUp,
   Clock,
+  Flame,
   Tag,
 } from "lucide-react";
 
@@ -662,7 +663,10 @@ export default function SearchModal({
                                         {item.id}
                                       </span>
                                       {item.tag && (
-                                        <span className="rounded bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+                                          {item.tag.toLowerCase() === "hot" && (
+                                            <Flame className="h-3 w-3" />
+                                          )}
                                           {item.tag}
                                         </span>
                                       )}

@@ -2,7 +2,6 @@
 
 import LotDetailModal, { type LotItem } from "./LotDetailModal";
 import { isLoggedIn } from "@/lib/api";
-import { formatBidRange } from "@/lib/bidRange";
 import {
   ChevronLeft,
   ChevronRight,
@@ -79,23 +78,25 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
 
   const pad = (x: number) => String(x).padStart(2, "0");
 
-  const danger = left <= 2 * 60 * 1000;
-  const warn = left <= 10 * 60 * 1000;
+  const redThreshold = 30 * 60 * 1000;
+  const yellowThreshold = 60 * 60 * 1000;
+  const isRed = left <= redThreshold;
+  const isYellow = left <= yellowThreshold && left > redThreshold;
 
   const dotColor = ended
     ? "bg-gray-300 dark:bg-white/30"
-    : danger
-    ? "bg-[#320A6B]"
-    : warn
-    ? "bg-[#065084]"
-    : "bg-[#0F828C]";
+    : isRed
+    ? "bg-rose-500"
+    : isYellow
+    ? "bg-amber-500"
+    : "bg-emerald-500";
   const textColor = ended
     ? "text-gray-400 dark:text-white/40"
-    : danger
-    ? "text-[#320A6B]"
-    : warn
-    ? "text-[#065084]"
-    : "text-[#0F828C]";
+    : isRed
+    ? "text-rose-500"
+    : isYellow
+    ? "text-amber-500"
+    : "text-emerald-500";
 
   const endLabel = new Date(endMs).toLocaleString(undefined, {
     dateStyle: "medium",
@@ -698,7 +699,7 @@ export default function HeroSection({
                     </div>
                   </div>
 
-                  {/* Trust badges */}
+                  {/* Trust badges
                   <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-white/40">
                     <span className="flex items-center gap-1.5">
                       <Flame className="h-4 w-4 text-[#0F828C] dark:text-emerald-400" />
@@ -714,7 +715,7 @@ export default function HeroSection({
                       <ArrowDown className="h-4 w-4 text-[#065084] dark:text-amber-400" />
                       Lowest unique bid wins • Unique
                     </span>
-                  </div>
+                  </div> */}
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
@@ -804,10 +805,10 @@ export default function HeroSection({
                       <div className="flex items-center justify-between border-t border-slate-200 bg-slate-100 px-5 py-4 dark:border-slate-700/50 dark:bg-slate-800/90">
                         <div>
                           <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                            Lot {current.id}
+                            Market Price
                           </p>
                           <p className="mt-0.5 text-2xl font-black text-slate-900 dark:text-white">
-                            {formatBidRange(currentBid)}
+                            {current.price}
                           </p>
                         </div>
                         <span className="flex items-center gap-2 rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 text-sm font-bold text-[#0F828C] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">

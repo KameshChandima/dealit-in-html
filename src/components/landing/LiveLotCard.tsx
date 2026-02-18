@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { Eye, TrendingUp, Flame, Users, Timer, Heart } from "lucide-react";
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
+import { Eye, TrendingUp, Flame, Users, Timer, Heart, Gavel } from "lucide-react";
 import type { LotItem as Item } from "./LotDetailModal";
-import { formatBidRange } from "@/lib/bidRange";
+import { isLoggedIn } from "@/lib/api";
 
 type Props = {
   item: Item;
@@ -14,6 +14,15 @@ type Props = {
   className?: string;
   mobileCompact?: boolean;
 };
+
+function parseLkr(value: string) {
+  const num = Number(String(value).replace(/[^\d]/g, ""));
+  return Number.isFinite(num) ? num : 0;
+}
+
+function formatLkr(n: number) {
+  return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
+}
 
 function LiveCountdownInline({
   endAt,
@@ -61,24 +70,26 @@ function LiveCountdownInline({
   const pad = (x: number) => String(x).padStart(2, "0");
   const timeText = hh > 0 ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
 
-  const danger = left <= 2 * 60 * 1000;
-  const warn = left <= 10 * 60 * 1000;
+  const redThreshold = 30 * 60 * 1000;
+  const yellowThreshold = 60 * 60 * 1000;
+  const isRed = left <= redThreshold;
+  const isYellow = left <= yellowThreshold && left > redThreshold;
 
   const colors = ended
     ? "bg-white/5 border-white/10 text-white/50"
-    : danger
-      ? "bg-[#320A6B]/10 border-[#320A6B]/30 text-[#320A6B]"
-      : warn
-        ? "bg-[#065084]/10 border-[#065084]/30 text-[#065084]"
-        : "bg-[#0F828C]/10 border-[#0F828C]/30 text-[#0F828C]";
+    : isRed
+      ? "bg-rose-500/10 border-rose-500/30 text-rose-500"
+      : isYellow
+        ? "bg-amber-500/10 border-amber-500/30 text-amber-500"
+        : "bg-emerald-500/10 border-emerald-500/30 text-emerald-500";
 
   const dotColor = ended
     ? "bg-white/40"
-    : danger
-      ? "bg-[#320A6B]"
-      : warn
-        ? "bg-[#065084]"
-        : "bg-[#0F828C]";
+    : isRed
+      ? "bg-rose-500"
+      : isYellow
+        ? "bg-amber-500"
+        : "bg-emerald-500";
 
   return (
     <div
@@ -123,15 +134,78 @@ export default function LiveLotCard({
   mobileCompact = false,
 }: Props) {
   const stats = getItemStats(item);
+  const isHotTag = item.tag?.toLowerCase() === "hot";
+  const showHotChip = stats.isHot && !isHotTag;
+  const baseBid = useMemo(() => parseLkr(item.price), [item.price]);
+  const increment = useMemo(() => {
+    if (baseBid < 1_000_000) return 25_000;
+    if (baseBid < 2_000_000) return 50_000;
+    if (baseBid < 5_000_000) return 100_000;
+    return 150_000;
+  }, [baseBid]);
+  const minBid = useMemo(() => baseBid + increment, [baseBid, increment]);
+  const [bidInput, setBidInput] = useState("");
+  const [bidError, setBidError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setBidInput("");
+      setBidError(null);
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [item.id, minBid]);
+
+  const openAuthModal = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("open-auth-modal", { detail: { mode: "login" } }),
+      );
+    }
+  };
+
+  const handleQuickBid = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    const bidAmount = Number(bidInput);
+
+    if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
+      setBidError("Enter a valid bid amount.");
+      return;
+    }
+    if (bidAmount < minBid) {
+      setBidError(`Min ${formatLkr(minBid)}`);
+      return;
+    }
+    setBidError(null);
+
+    if (!isLoggedIn()) {
+      openAuthModal();
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("open-lot-detail-modal", {
+          detail: { ...item, prefillBidAmount: bidAmount },
+        }),
+      );
+    }
+  };
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if ((e.key === "Enter" || e.key === " ") && onClick) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-300 ${active
           ? "border-[#0F828C]/50 bg-[#0F828C]/5 shadow-[0_0_30px_rgba(15,130,140,0.15)]"
           : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 shadow-sm dark:border-white/10 dark:bg-[#0c1220] dark:hover:border-white/20 dark:hover:bg-[#0e1424]"
-        } ${className}`}
+        } ${className} cursor-pointer`}
     >
       <div
         className={`h-1 w-full bg-gradient-to-r ${active
@@ -149,15 +223,6 @@ export default function LiveLotCard({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className={`flex items-center gap-2 ${mobileCompact ? "hidden sm:flex" : ""}`}>
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider dark:text-white/50">
-                {item.id}
-              </span>
-              {stats.isHot && (
-                <span className={`${mobileCompact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded bg-[#320A6B]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#320A6B] dark:text-rose-400`}>
-                  <Flame className="h-3 w-3" />
-                  Hot
-                </span>
-              )}
               {stats.isTrending && (
                 <span className={`${mobileCompact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded bg-[#78B9B5]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#78B9B5] dark:text-cyan-400`}>
                   <TrendingUp className="h-3 w-3" />
@@ -191,8 +256,21 @@ export default function LiveLotCard({
           <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60">
             {item.category}
           </span>
+          {showHotChip && (
+            <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-gradient-to-r from-amber-400/25 to-yellow-400/25 px-2 py-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              <Flame className="h-3 w-3" />
+              Hot
+            </span>
+          )}
           {item.tag && (
-            <span className="rounded-lg bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 px-2 py-1 text-[10px] font-semibold text-[#0F828C] dark:text-emerald-400">
+            <span
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${
+                isHotTag
+                  ? "bg-gradient-to-r from-amber-400/25 to-yellow-400/25 border border-amber-400/40 text-amber-600 dark:text-amber-400"
+                  : "bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 text-[#0F828C] dark:text-emerald-400"
+              }`}
+            >
+              {isHotTag && <Flame className="h-3 w-3" />}
               {item.tag}
             </span>
           )}
@@ -223,10 +301,10 @@ export default function LiveLotCard({
             </div>
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
-                Bid Range
+                Market Price
               </div>
               <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
-                {formatBidRange(item.price)}
+                {item.price}
               </div>
             </div>
           </div>
@@ -234,10 +312,10 @@ export default function LiveLotCard({
           <div className="mt-4 mt-auto flex items-center justify-between">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
-                Current Bid
+                Market Price
               </div>
               <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
-                {formatBidRange(item.price)}
+                {item.price}
               </div>
             </div>
             <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">
@@ -268,7 +346,52 @@ export default function LiveLotCard({
             />
           </div>
         )}
+
+        <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
+          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
+            <span>Your Bid</span>
+            <span>Min {formatLkr(minBid)}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              value={bidInput}
+              onChange={(e) => {
+                setBidInput(e.target.value.replace(/[^\d]/g, ""));
+                if (bidError) setBidError(null);
+              }}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const btn = e.currentTarget
+                    .parentElement
+                    ?.querySelector<HTMLButtonElement>("[data-quick-bid]");
+                  btn?.click();
+                }
+              }}
+              className={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 dark:border-white/10 dark:bg-[#0f1627] dark:text-white ${mobileCompact ? "text-xs" : ""}`}
+              placeholder="Enter amount"
+              inputMode="numeric"
+              aria-label={`Enter bid amount for ${item.title}`}
+            />
+            <button
+              type="button"
+              data-quick-bid
+              onClick={handleQuickBid}
+              className="inline-flex h-10 items-center gap-1 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-3 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            >
+              <Gavel className="h-3.5 w-3.5" />
+              Bid
+            </button>
+          </div>
+          {bidError && (
+            <div className="text-[11px] font-semibold text-rose-500">
+              {bidError}
+            </div>
+          )}
+        </div>
       </div>
-    </button>
+    </div>
   );
 }
