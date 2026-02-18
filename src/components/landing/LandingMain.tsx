@@ -268,6 +268,14 @@ export default function LandingMain() {
                         onNextAction={() => {}}
                     />
 
+                    <Section className="pt-0" id="live-lots">
+                        <LiveLots
+                            items={items}
+                            activeIndex={active}
+                            onSelectAction={setActive}
+                        />
+                    </Section>
+
                     <Section id="how-bidding-works">
                         <HowBiddingWorks />
                     </Section>
@@ -290,13 +298,7 @@ export default function LandingMain() {
                     </Section> */}
 
                     {/* Live lots already has top margin inside; reduce wrapper padding-top */}
-                    <Section className="pt-0" id="live-lots">
-                        <LiveLots
-                            items={items}
-                            activeIndex={active}
-                            onSelectAction={setActive}
-                        />
-                    </Section>
+                    
 
                     <Section className="pt-0">
                         <AuctionRulesQuickView />
