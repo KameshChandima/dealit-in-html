@@ -277,17 +277,17 @@ export default function LandingMain() {
                     </Section>
 
 
-                    <Section className="pt-0">
+                    {/* <Section className="pt-0">
                         <WinningMomentsCarousel />
-                    </Section>
+                    </Section> */}
 
                     <Section className="pt-0">
                         <Testimonials />
                     </Section>
 
-                    <Section className="pt-0">
+                    {/* <Section className="pt-0">
                         <AuctioneerMessages />
-                    </Section>
+                    </Section> */}
 
                     {/* Live lots already has top margin inside; reduce wrapper padding-top */}
                     <Section className="pt-0" id="live-lots">
