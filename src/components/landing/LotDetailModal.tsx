@@ -301,7 +301,7 @@ export default function LotDetailModal({
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <button onClick={toggleWatchlist} className={`grid h-11 w-11 place-items-center rounded-xl border-2 transition-all ${isWatchlisted ? "border-[#320A6B]/40 bg-[#320A6B]/10 text-[#320A6B]" : "border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-slate-200"}`} aria-label="Toggle watchlist">
+                    <button onClick={toggleWatchlist} className={`grid h-11 w-11 place-items-center rounded-xl border-2 transition-all ${isWatchlisted ? "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400" : "border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-slate-200"}`} aria-label="Toggle watchlist">
                         <Heart className={`h-5 w-5 ${isWatchlisted ? "fill-current" : ""}`} />
                     </button>
                     <button className="grid h-11 w-11 place-items-center rounded-xl border-2 border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-slate-400 transition hover:bg-gray-100 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-slate-200" aria-label="Share">

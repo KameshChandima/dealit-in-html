@@ -2,6 +2,7 @@
 
 import LotDetailModal, { type LotItem } from "./LotDetailModal";
 import { isLoggedIn } from "@/lib/api";
+import { formatBidRange } from "@/lib/bidRange";
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,7 +22,7 @@ import {
   Info,
 } from "lucide-react";
 import Image from "next/image";
-import { formatBidRange } from "@/lib/bidRange";
+import { createPortal } from "react-dom";
 import React, {
   useEffect,
   useMemo,
@@ -146,18 +147,18 @@ function parseLkr(value: string) {
 // Simple Quick Bid
 // ============================================================
 function QuickBidInput({
-  bidValue,
-  onBidChange,
+  inputAmount,
+  onInputChange,
   onSubmit,
+  inlineError,
+  tokensLeft,
 }: {
-  bidValue: number;
-  onBidChange: (value: number) => void;
+  inputAmount: string;
+  onInputChange: (value: string) => void;
   onSubmit: () => void;
+  inlineError: string;
+  tokensLeft: number;
 }) {
-  const [inputValue, setInputValue] = useState(
-    bidValue.toLocaleString("en-US"),
-  );
-  const [isFocused, setIsFocused] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const infoRef = useRef<HTMLDivElement>(null);
 
@@ -172,85 +173,37 @@ function QuickBidInput({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [infoOpen]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/[^\d]/g, "");
-    setInputValue(raw ? Number(raw).toLocaleString("en-US") : "");
-  };
-
-  const handleBlur = () => {
-    setIsFocused(false);
-    const raw = inputValue.replace(/[^\d]/g, "");
-    const numValue = raw ? Number(raw) : 0;
-    onBidChange(Math.max(0, numValue));
-    setInputValue(Math.max(0, numValue).toLocaleString("en-US"));
-  };
-
-  const handleFocus = () => {
-    setIsFocused(true);
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      handleBlur();
-      onSubmit();
-    }
+    if (e.key === "Enter") onSubmit();
   };
 
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-        <div className={`relative w-full flex-1 ${isFocused ? "z-10" : ""}`}>
-          <div
-            className={`absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] opacity-0 blur transition-opacity ${
-              isFocused ? "opacity-30" : ""
-            }`}
-          />
+      <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+        <div className="relative order-1 min-w-0 flex-1">
           <div
             className={`relative flex h-12 items-center rounded-xl border bg-white dark:bg-black/50 outline transition-all sm:h-14 ${
-              isFocused
-                ? "border-[#0F828C]/50"
-                : "border-gray-200 dark:border-white/10"
+              inlineError
+                ? "border-rose-400 dark:border-rose-500/50"
+                : "border-gray-200 focus-within:border-[#0F828C]/50 dark:border-white/10"
             }`}
           >
             <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
               BID
             </span>
-            <div ref={infoRef} className="group relative ml-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setInfoOpen((open) => !open)}
-                className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-9 sm:w-9"
-                aria-label="Bid info"
-                aria-expanded={infoOpen}
-              >
-                <Info className="h-4 w-4" />
-              </button>
-              <div
-                className={`pointer-events-none absolute left-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
-                  infoOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                }`}
-              >
-                <div>Lowest unique bid wins</div>
-                <div className="mt-1 text-[11px] font-medium">
-                  If multiple users place the same bid, it is disqualified
-                </div>
-              </div>
-            </div>
             <input
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               className="h-full min-w-0 flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
-              value={isFocused ? inputValue : bidValue.toLocaleString("en-US")}
-              onChange={handleInputChange}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
+              value={inputAmount}
+              onChange={(e) => onInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Enter amount"
             />
           </div>
         </div>
 
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:shrink-0">
           <button
             type="button"
             onClick={onSubmit}
@@ -261,14 +214,43 @@ function QuickBidInput({
             <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
           </button>
         </div>
+
+        <div
+          ref={infoRef}
+          className="group relative order-2 flex w-auto shrink-0 justify-start sm:order-3"
+        >
+          <button
+            type="button"
+            onClick={() => setInfoOpen((open) => !open)}
+            className="grid h-12 w-12 place-items-center rounded-lg border border-slate-900 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-9 sm:w-9 sm:border-slate-200"
+            aria-label="Bid info"
+            aria-expanded={infoOpen}
+          >
+            <Info className="h-5 w-5 sm:h-4 sm:w-4" />
+          </button>
+          <div
+            className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
+              infoOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            <div>Lowest unique bid wins</div>
+            <div className="mt-1 text-[11px] font-medium">
+              If multiple users place the same bid, it is disqualified
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between px-1 text-xs">
+        <span className="min-h-4 text-rose-500">{inlineError}</span>
+        <span className="font-semibold text-slate-600 dark:text-white/60">
+          Tokens left: {tokensLeft}
+        </span>
       </div>
     </div>
   );
 }
 
-// ============================================================
-// Floating Particles
-// ============================================================
 function FloatingParticles() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -376,13 +358,6 @@ export default function HeroSection({
     return Math.round(basePrice * (1 + jitter));
   }, [basePrice, current.id]);
 
-  const increment = useMemo(() => {
-    if (currentBid < 1_000_000) return 25_000;
-    if (currentBid < 2_000_000) return 50_000;
-    if (currentBid < 5_000_000) return 100_000;
-    return 150_000;
-  }, [currentBid]);
-
   const bidders = useMemo(() => {
     const seed = Array.from(current.id).reduce(
       (a, c) => a * 31 + c.charCodeAt(0),
@@ -407,26 +382,146 @@ export default function HeroSection({
     () => ({ ...current, endAt }),
     [current, endAt],
   );
-  const minBid = useMemo(() => currentBid + increment, [currentBid, increment]);
-  const [bidValue, setBidValue] = useState<number>(minBid);
+  const currentRangeStep = useMemo(() => {
+    if (currentBid < 200_000) return 2_500;
+    if (currentBid < 5_000_000) return 5_000;
+    return 10_000;
+  }, [currentBid]);
+  const currentRangeMin = useMemo(
+    () => Math.floor(currentBid / currentRangeStep) * currentRangeStep,
+    [currentBid, currentRangeStep],
+  );
+  const currentRangeMax = useMemo(
+    () => currentRangeMin + currentRangeStep,
+    [currentRangeMin, currentRangeStep],
+  );
+  const tokenCostPerBid = 5;
+  const [tokensLeft, setTokensLeft] = useState<number>(50);
+  const [existingBids, setExistingBids] = useState<number[]>([100, 150, 200]);
+  const [inputAmount, setInputAmount] = useState("");
+  const [inlineError, setInlineError] = useState("");
+  const [resultOpen, setResultOpen] = useState(false);
+  const [resultState, setResultState] = useState<{
+    type: "success" | "error";
+    title: string;
+    message: string;
+    tokensSpent: number;
+    tokensAfter: number;
+  } | null>(null);
+  const resultModalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const id = setTimeout(() => setBidValue(minBid), 0);
-    return () => clearTimeout(id);
-  }, [current.id, minBid]);
+    if (resultOpen) {
+      resultModalRef.current?.focus({ preventScroll: true });
+    }
+  }, [resultOpen]);
 
-  const handleBidChange = useCallback(
-    (value: number) => setBidValue(value),
-    [],
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (resultOpen) setResultOpen(false);
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [resultOpen]);
+
+  // validateAmount(): amount must be a positive number.
+  const validateAmount = useCallback((amount: string) => {
+    const parsed = Number.parseFloat(amount.trim());
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return { ok: false as const, value: null };
+    }
+    return { ok: true as const, value: Number(parsed) };
+  }, []);
+
+  // hasEnoughTokens(): token sufficiency check.
+  const hasEnoughTokens = useCallback(
+    (balance: number) => balance >= tokenCostPerBid,
+    [tokenCostPerBid],
   );
+
+  // isDuplicateBid(): exact uniqueness by normalized numeric value.
+  const isDuplicateBid = useCallback((amount: number, bids: number[]) => {
+    const normalized = Number(amount);
+    return bids.some((bid) => Number(bid) === normalized);
+  }, []);
+
+  // placeBid(): runs validation, token check, duplicate check, and final placement.
+  const placeBid = useCallback(() => {
+    const checked = validateAmount(inputAmount);
+    if (!checked.ok || checked.value === null) {
+      setInlineError("Please enter a valid positive bid amount.");
+      return;
+    }
+    const bidAmount = checked.value;
+    if (bidAmount < currentRangeMin || bidAmount >= currentRangeMax) {
+      setInlineError(
+        `Bid must be in current range ${currentRangeMin.toLocaleString("en-US")} - ${(
+          currentRangeMax - 1
+        ).toLocaleString("en-US")}.`,
+      );
+      return;
+    }
+
+    if (!hasEnoughTokens(tokensLeft)) {
+      setResultState({
+        type: "error",
+        title: "Bid failed",
+        message: "Not enough tokens to place a bid.",
+        tokensSpent: 0,
+        tokensAfter: tokensLeft,
+      });
+      setResultOpen(true);
+      return;
+    }
+
+    if (isDuplicateBid(bidAmount, existingBids)) {
+      const newBalance = tokensLeft - tokenCostPerBid;
+      setTokensLeft(newBalance);
+      setResultState({
+        type: "error",
+        title: "Duplicate bid",
+        message: "This bid amount already exists. Please enter a unique bid.",
+        tokensSpent: tokenCostPerBid,
+        tokensAfter: newBalance,
+      });
+      setResultOpen(true);
+      return;
+    }
+
+    const newBalance = tokensLeft - tokenCostPerBid;
+    setTokensLeft(newBalance);
+    setExistingBids((prev) => [...prev, bidAmount]);
+    setInputAmount("");
+    setInlineError("");
+    setResultState({
+      type: "success",
+      title: "Bid placed successfully!",
+      message: "Your bid has been recorded.",
+      tokensSpent: tokenCostPerBid,
+      tokensAfter: newBalance,
+    });
+    setResultOpen(true);
+  }, [
+    existingBids,
+    hasEnoughTokens,
+    inputAmount,
+    isDuplicateBid,
+    currentRangeMin,
+    currentRangeMax,
+    tokenCostPerBid,
+    tokensLeft,
+    validateAmount,
+  ]);
+
   const handleSubmitBid = useCallback(() => {
     if (typeof window !== "undefined" && !isLoggedIn()) {
       openAuthModal("login");
       return;
     }
-    setDetailsOpen(true);
-    console.log("Submit bid", { lotId: current.id, bidValue });
-  }, [current.id, bidValue, openAuthModal]);
+    setInlineError("");
+    placeBid();
+  }, [openAuthModal, placeBid]);
 
   return (
     <>
@@ -543,65 +638,65 @@ export default function HeroSection({
 
                   {/* Stats */}
                   <div
-  className={`mt-6 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 sm:flex sm:gap-6 ${
-    isTransitioning
-      ? "translate-y-4 opacity-0"
-      : "translate-y-0 opacity-100"
-  }`}
->
-  {/* Winning Chance - full width on mobile */}
-  <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F828C]/10">
-    <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
-  </div>
-  <div className="flex-1">
-    <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-      Your Winning Chance
-    </p>
-    <div className="mt-1 flex items-center gap-2">
-      <p className="text-lg font-bold text-slate-900 dark:text-white shrink-0">
-        {winningChance}%
-      </p>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
-          style={{ width: `${winningChance}%` }}
-        />
-      </div>
-    </div>
-  </div>
-</div>
+                    className={`mt-6 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 sm:flex sm:gap-6 ${
+                      isTransitioning
+                        ? "translate-y-4 opacity-0"
+                        : "translate-y-0 opacity-100"
+                    }`}
+                  >
+                    {/* Winning Chance - full width on mobile */}
+                    <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F828C]/10">
+                        <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                          Your Winning Chance
+                        </p>
+                        <div className="mt-1 flex items-center gap-2">
+                          <p className="text-lg font-bold text-slate-900 dark:text-white shrink-0">
+                            {winningChance}%
+                          </p>
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
+                              style={{ width: `${winningChance}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
 
-  {/* Bidders */}
-  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#78B9B5]/10">
-      <Users className="h-5 w-5 text-[#78B9B5] dark:text-cyan-400" />
-    </div>
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-        Bidders
-      </p>
-      <p className="text-lg font-bold text-slate-900 dark:text-white">
-        {bidders}
-      </p>
-    </div>
-  </div>
+                    {/* Bidders */}
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#78B9B5]/10">
+                        <Users className="h-5 w-5 text-[#78B9B5] dark:text-cyan-400" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                          Bidders
+                        </p>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                          {bidders}
+                        </p>
+                      </div>
+                    </div>
 
-  {/* Watching */}
-  <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#320A6B]/10">
-      <Eye className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
-    </div>
-    <div>
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-        Watching
-      </p>
-      <p className="text-lg font-bold text-slate-900 dark:text-white">
-        {watchers}
-      </p>
-    </div>
-  </div>
-</div>
+                    {/* Watching */}
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#320A6B]/10">
+                        <Eye className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                          Watching
+                        </p>
+                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                          {watchers}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
 
                   {/* Trust badges */}
                   <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-white/40">
@@ -727,17 +822,19 @@ export default function HeroSection({
 
               {/* ========== ROW 2: Quick Bid ========== */}
               <div className="mt-8 flex justify-center">
-                <div className="w-full max-w-xl">
+                <div className="mx-auto w-full max-w-xl">
                   <QuickBidInput
-                    bidValue={bidValue}
-                    onBidChange={handleBidChange}
+                    inputAmount={inputAmount}
+                    onInputChange={setInputAmount}
                     onSubmit={handleSubmitBid}
+                    inlineError={inlineError}
+                    tokensLeft={tokensLeft}
                   />
                 </div>
               </div>
 
               {/* ========== ROW 3: CTA Buttons ========== */}
-              <div className="mt-6 flex w-full max-w-xl flex-col items-center justify-center gap-3 sm:max-w-none sm:flex-row">
+              <div className="mx-auto mt-6 flex w-full max-w-xl flex-col gap-3 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
                 <button
                   type="button"
                   onClick={() => setDetailsOpen(true)}
@@ -854,6 +951,63 @@ export default function HeroSection({
           }
         `}</style>
       </section>
+
+      {typeof window !== "undefined" &&
+        createPortal(
+          <>
+            {resultOpen && resultState && (
+              <div className="fixed inset-0 z-[220] flex items-center justify-center p-4">
+                <button
+                  type="button"
+                  aria-label="Close result"
+                  onClick={() => setResultOpen(false)}
+                  className="absolute inset-0 backdrop-blur-sm"
+                />
+                <div
+                  ref={resultModalRef}
+                  tabIndex={-1}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl outline-none dark:border-white/10 dark:bg-[#0b1220]"
+                >
+                  <h3
+                    className={`text-lg font-extrabold ${
+                      resultState.type === "success"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-rose-600 dark:text-rose-400"
+                    }`}
+                  >
+                    {resultState.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-white/65">
+                    {resultState.message}
+                  </p>
+                  <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-500 dark:text-white/50">Tokens spent</span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {resultState.tokensSpent}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-500 dark:text-white/50">Tokens left</span>
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {resultState.tokensAfter}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setResultOpen(false)}
+                    className="mt-5 w-full rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-4 py-2.5 text-sm font-bold text-white"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </>,
+          document.body,
+        )}
 
       {typeof window !== "undefined" && (
         <LotDetailModal

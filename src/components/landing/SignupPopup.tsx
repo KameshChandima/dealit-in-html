@@ -393,10 +393,21 @@ export default function SignupPopup({
           border-radius: 26px;
           background: linear-gradient(
             135deg,
+            #ffffff 0%,
+            #f8fafc 50%,
+            #f1f5f9 100%
+          );
+          color: #0f172a;
+        }
+
+        .dark .auth-content {
+          background: linear-gradient(
+            135deg,
             #0a0f18 0%,
             #080c14 50%,
             #060910 100%
           );
+          color: #f8fafc;
         }
 
         .auth-top-accent {
@@ -461,6 +472,20 @@ export default function SignupPopup({
           inset: 0;
           opacity: 0.02;
           background-image: linear-gradient(
+              rgba(15, 23, 42, 0.12) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(15, 23, 42, 0.12) 1px,
+              transparent 1px
+            );
+          background-size: 50px 50px;
+        }
+
+        .dark .auth-grid {
+          opacity: 0.01;
+          background-image: linear-gradient(
               rgba(255, 255, 255, 0.5) 1px,
               transparent 1px
             ),
@@ -469,7 +494,6 @@ export default function SignupPopup({
               rgba(255, 255, 255, 0.5) 1px,
               transparent 1px
             );
-          background-size: 50px 50px;
         }
 
         .auth-particles {
@@ -557,13 +581,24 @@ export default function SignupPopup({
           font-weight: 600;
           text-transform: uppercase;
           letter-spacing: 0.12em;
-          color: rgba(148, 163, 184, 0.7);
+          color: rgba(51, 65, 85, 0.8);
           margin-bottom: 6px;
+        }
+
+        .dark .auth-kicker {
+          color: rgba(226, 232, 240, 0.75);
         }
 
         .auth-header h2 {
           font-size: 24px;
           font-weight: 800;
+          background: linear-gradient(135deg, #0f172a, #1e293b);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .dark .auth-header h2 {
           background: linear-gradient(135deg, #f8fafc, #e2e8f0);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -577,9 +612,14 @@ export default function SignupPopup({
           height: 40px;
           border-radius: 14px;
           border: 1px solid rgba(120, 185, 181, 0.2);
+          background: rgba(248, 250, 252, 0.9);
+          color: #334155;
+          transition: all 0.2s ease;
+        }
+
+        .dark .auth-close {
           background: rgba(15, 23, 42, 0.6);
           color: #e2e8f0;
-          transition: all 0.2s ease;
         }
 
         .auth-close:hover {
@@ -611,8 +651,12 @@ export default function SignupPopup({
         .label-text {
           font-size: 13px;
           font-weight: 600;
-          color: rgba(226, 232, 240, 0.9);
+          color: rgba(30, 41, 59, 0.9);
           letter-spacing: 0.01em;
+        }
+
+        .dark .label-text {
+          color: rgba(226, 232, 240, 0.9);
         }
 
         .input-wrapper {
@@ -640,14 +684,23 @@ export default function SignupPopup({
           gap: 12px;
           padding: 14px 16px;
           border-radius: 16px;
-          background: rgba(15, 23, 42, 0.7);
-          border: 1px solid rgba(120, 185, 181, 0.25);
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid rgba(120, 185, 181, 0.45);
           transition: all 0.3s ease;
         }
 
         .input:focus-within {
-          background: rgba(15, 23, 42, 0.9);
+          background: rgba(248, 250, 252, 1);
           border-color: rgba(15, 130, 140, 0.5);
+        }
+
+        .dark .input {
+          background: rgba(2, 6, 23, 0.75);
+          border: 1px solid rgba(120, 185, 181, 0.35);
+        }
+
+        .dark .input:focus-within {
+          background: rgba(15, 23, 42, 0.9);
         }
 
         .input-wrapper.error .input {
@@ -664,12 +717,20 @@ export default function SignupPopup({
           background: transparent;
           border: none;
           outline: none;
-          color: #f8fafc;
+          color: #0f172a;
           font-size: 14px;
         }
 
         .input input::placeholder {
-          color: rgba(148, 163, 184, 0.5);
+          color: rgba(100, 116, 139, 0.7);
+        }
+
+        .dark .input input {
+          color: #f8fafc;
+        }
+
+        .dark .input input::placeholder {
+          color: rgba(226, 232, 240, 0.45);
         }
 
         .input-action {
@@ -699,12 +760,16 @@ export default function SignupPopup({
           gap: 10px;
           font-size: 13px;
           font-weight: 500;
-          color: rgba(226, 232, 240, 0.8);
+          color: rgba(30, 41, 59, 0.85);
           cursor: pointer;
           margin-top: -4px;
           white-space: nowrap;
           flex-shrink: 0;
           line-height: 1;
+        }
+
+        .dark .auth-popup .checkbox-label {
+          color: rgba(226, 232, 240, 0.9);
         }
 
         .auth-popup .checkbox-label input {
@@ -716,10 +781,14 @@ export default function SignupPopup({
           height: 18px;
           border-radius: 5px;
           border: 1.5px solid rgba(120, 185, 181, 0.4);
-          background: rgba(15, 23, 42, 0.8);
+          background: rgba(248, 250, 252, 0.9);
           transition: all 0.2s ease;
           position: relative;
           flex-shrink: 0;
+        }
+
+        .dark .auth-popup .checkbox {
+          background: rgba(15, 23, 42, 0.8);
         }
 
         .auth-popup .checkbox-label input:checked + .checkbox {
@@ -802,10 +871,14 @@ export default function SignupPopup({
           text-align: center;
           font-size: 11px;
           font-weight: 600;
-          color: rgba(148, 163, 184, 0.6);
+          color: rgba(71, 85, 105, 0.7);
           text-transform: uppercase;
           letter-spacing: 0.1em;
           margin: 8px 0;
+        }
+
+        .dark .divider {
+          color: rgba(226, 232, 240, 0.65);
         }
 
         .divider::before,
@@ -835,9 +908,15 @@ export default function SignupPopup({
           align-items: center;
           justify-content: space-between;
           font-size: 13px;
-          color: rgba(148, 163, 184, 0.7);
+          color: rgba(51, 65, 85, 0.85);
           padding: 10px 14px;
           border-radius: 12px;
+          background: rgba(255, 255, 255, 0.75);
+          border: 1px solid rgba(120, 185, 181, 0.18);
+        }
+
+        .dark .alt-action {
+          color: rgba(226, 232, 240, 0.75);
           background: rgba(15, 23, 42, 0.4);
           border: 1px solid rgba(120, 185, 181, 0.1);
         }

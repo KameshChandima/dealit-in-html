@@ -3,7 +3,6 @@
 import AuctionRulesQuickView from "./AuctionRulesQuickView";
 import AuctioneerMessages from "./AuctioneerMessages";
 import BidActivityFeed from "./BidActivityFeed";
-import CallToActionBanner from "./CallToActionBanner";
 import HeroSection from "./HeroSection";
 import HowBiddingWorks from "./HowBiddingWorks";
 import LiveLots, { type Item } from "./LiveLots";
@@ -209,9 +208,26 @@ export default function LandingMain() {
 
     useEffect(() => {
         if (typeof document === "undefined") return;
-        document.body.style.overflow = authModal ? "hidden" : "";
+        const body = document.body;
+        const html = document.documentElement;
+        const prevBodyOverflow = body.style.overflow;
+        const prevBodyTouchAction = body.style.touchAction;
+        const prevHtmlOverflow = html.style.overflow;
+
+        if (authModal) {
+            body.style.overflow = "hidden";
+            body.style.touchAction = "none";
+            html.style.overflow = "hidden";
+        } else {
+            body.style.overflow = "";
+            body.style.touchAction = "";
+            html.style.overflow = "";
+        }
+
         return () => {
-            document.body.style.overflow = "";
+            body.style.overflow = prevBodyOverflow;
+            body.style.touchAction = prevBodyTouchAction;
+            html.style.overflow = prevHtmlOverflow;
         };
     }, [authModal]);
 
@@ -233,10 +249,10 @@ export default function LandingMain() {
 
     const modalWidth =
         authModal === "signup"
-            ? "max-w-[760px]"
+            ? "max-w-[620px] sm:max-w-[760px]"
             : authModal === "quick"
-            ? "max-w-[520px]"
-            : "max-w-[460px]";
+            ? "max-w-[420px] sm:max-w-[520px]"
+            : "max-w-[380px] sm:max-w-[460px]";
 
     return (
         <>
@@ -254,11 +270,6 @@ export default function LandingMain() {
 
                     <Section id="how-bidding-works">
                         <HowBiddingWorks />
-                    </Section>
-
-                    {/* CTA: keep it simple + aligned */}
-                    <Section className="pt-0">
-                        <CallToActionBanner stickyOnDesktop />
                     </Section>
 
                     <Section className="pt-0">
@@ -304,11 +315,10 @@ export default function LandingMain() {
                             aria-hidden="true"
                             className="absolute inset-0 backdrop-blur-md pointer-events-none"
                         />
-                        <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-10">
+                        <div className="absolute inset-0 flex items-center justify-center overflow-x-hidden overflow-y-auto p-2 sm:overflow-y-hidden sm:p-10">
                             <div
                                 className={[
-                                    "auth-modal-scroll relative w-full overflow-y-auto overflow-x-hidden rounded-2xl border border-white/10 bg-[#0b1220] shadow-[0_40px_120px_rgba(0,0,0,0.6)]",
-                                    "max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-5rem)]",
+                                    "auth-modal-scroll relative w-full overflow-visible rounded-2xl",
                                     "sm:rounded-3xl",
                                     "sm:h-auto",
                                     modalWidth,

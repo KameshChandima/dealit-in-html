@@ -720,7 +720,6 @@ function LoginPageContent() {
           border: 1px dashed var(--border);
           border-radius: 12px;
           padding: 12px;
-          background: rgba(148, 163, 184, 0.08);
         }
 
         .demo-title {

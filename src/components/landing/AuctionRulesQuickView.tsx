@@ -8,10 +8,8 @@ import {
     Truck,
     ShieldCheck,
     X,
-    ArrowRight,
     CheckCircle2,
     Scale,
-    FileText,
     HelpCircle,
     ChevronRight,
 } from "lucide-react";
@@ -53,7 +51,7 @@ function getStyles(accent: RuleCard["accent"]) {
 
 export default function AuctionRulesQuickView({
     title = "Auction Rules",
-    subtitle = "Clear rules prevent disputes — and make bidding feel trustworthy.",
+    subtitle = "Clear rules prevent disputes  and make bidding feel trustworthy.",
 }: {
     title?: string;
     subtitle?: string;
@@ -138,17 +136,6 @@ export default function AuctionRulesQuickView({
                             </h3>
                             <p className="mt-2 max-w-xl text-base text-slate-600 dark:text-white/50">{subtitle}</p>
                         </div>
-
-                        {/* CTA Button */}
-                        <button
-                            type="button"
-                            onClick={() => setOpen(true)}
-                            className="group inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 transition-all hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-white/85 dark:hover:bg-white/10 dark:hover:border-white/20"
-                        >
-                            <FileText className="h-5 w-5" />
-                            View Full Rules
-                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                        </button>
                     </div>
 
                     {/* Rule Cards */}
@@ -346,7 +333,6 @@ function RuleCardComponent({ card, index }: { card: RuleCard; index: number }) {
                         </div>
                         <div>
                             <h4 className="text-base font-bold text-slate-900 dark:text-white">{card.title}</h4>
-                            <span className="text-xs text-slate-500 dark:text-white/40">Quick summary</span>
                         </div>
                     </div>
 
@@ -364,13 +350,6 @@ function RuleCardComponent({ card, index }: { card: RuleCard; index: number }) {
                         </li>
                     ))}
                 </ul>
-
-                {/* View more hint */}
-                <div className="relative mt-4 pt-4 border-t border-slate-200 dark:border-white/10">
-                    <span className="text-xs text-slate-500 dark:text-white/40">
-                        Click &quot;View Full Rules&quot; for complete details
-                    </span>
-                </div>
             </div>
         </div>
     );
