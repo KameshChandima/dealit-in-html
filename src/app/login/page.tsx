@@ -262,7 +262,7 @@ function LoginPageContent() {
 
             <div className="signup">
               <span>Don&apos;t have an account?</span>
-              <a href={embedded ? "/signup?embedded=1" : "/signup"}>Sign Up</a>
+              <a href="/landing?auth=signup">Sign Up</a>
             </div>
 
             <div className="demo">

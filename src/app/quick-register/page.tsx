@@ -344,7 +344,7 @@ function QuickRegisterPageContent() {
             <div className="alt-links">
               <a
                 className="alt-link"
-                href={embedded ? "/signup?embedded=1" : "/signup"}
+                href="/landing?auth=signup"
               >
                 <UserPlus size={16} />
                 Complete Registration Instead

@@ -1,8 +1,8 @@
 "use client";
 
 import AuctionRulesQuickView from "./AuctionRulesQuickView";
-import AuctioneerMessages from "./AuctioneerMessages";
-import BidActivityFeed from "./BidActivityFeed";
+//import AuctioneerMessages from "./AuctioneerMessages";
+//import BidActivityFeed from "./BidActivityFeed";
 import HeroSection from "./HeroSection";
 import HowBiddingWorks from "./HowBiddingWorks";
 import LiveLots, { type Item } from "./LiveLots";
@@ -11,7 +11,7 @@ import QuickRegisterPopup from "./QuickRegisterPopup";
 import SignupPopup from "./SignupPopup";
 import StatsRow from "./StatsRow";
 import Testimonials from "./Testimonials";
-import WinningMomentsCarousel from "./WinningMomentsCarousel";
+//import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 

@@ -190,7 +190,7 @@ export default function LiveLots({
                 </div>
 
                 {/* Grid */}
-                <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory lg:grid lg:grid-cols-3 lg:overflow-visible lg:snap-none scrollbar-hide">
+                <div className="grid grid-flow-col auto-cols-[280px] gap-4 overflow-x-auto pb-4 snap-x snap-mandatory lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-3 lg:overflow-visible lg:snap-none scrollbar-hide">
                     {items.map((item, idx) => {
                         const active = idx === activeIndex;
                         return (
@@ -199,7 +199,7 @@ export default function LiveLots({
                                 item={item}
                                 active={active}
                                 onClick={() => openModal(idx)}
-                                className="min-w-[280px] snap-start lg:min-w-0"
+                                className="snap-start lg:min-w-0"
                             />
                         );
                     })}

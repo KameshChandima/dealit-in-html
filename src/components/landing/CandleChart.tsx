@@ -208,17 +208,12 @@ export default function CandleChart({
         };
     }, [candles, dimensions, showVolume]);
 
-    if (!mounted || !chartData) {
-        return (
-            <div
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b1220]"
-                style={{ height }}
-            />
-        );
-    }
-
     const handleMouseMove = useCallback(
         (e: React.MouseEvent<SVGSVGElement>) => {
+            if (!chartData) {
+                setHoveredIndex(null);
+                return;
+            }
             const svg = e.currentTarget;
             const rect = svg.getBoundingClientRect();
             const x = e.clientX - rect.left - chartData.padding.left;
@@ -232,6 +227,15 @@ export default function CandleChart({
         },
         [chartData, candles.length]
     );
+
+    if (!mounted || !chartData) {
+        return (
+            <div
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#0b1220]"
+                style={{ height }}
+            />
+        );
+    }
 
     const hoveredCandle = hoveredIndex !== null ? candles[hoveredIndex] : null;
 
