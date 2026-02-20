@@ -295,7 +295,7 @@ export default function LiveLotCard({
         </div>
 
         {mobileCompact ? (
-          <div className="mt-3 mt-auto space-y-1.5">
+          <div className="mt-auto space-y-1.5 pt-3">
             <div className="line-clamp-2 min-h-[2.5rem] text-[13px] font-bold leading-5 text-slate-900 dark:text-white">
               {item.title}
             </div>
@@ -309,7 +309,7 @@ export default function LiveLotCard({
             </div>
           </div>
         ) : (
-          <div className="mt-4 mt-auto flex items-center justify-between">
+          <div className="mt-4 flex items-center justify-between">
             <div>
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price

@@ -80,6 +80,10 @@ function SignupPageContent() {
   const mobileCheckRef = useRef<number | null>(null);
 
   useEffect(() => {
+    router.replace("/landing?auth=signup");
+  }, [router]);
+
+  useEffect(() => {
     const saved = typeof window !== "undefined" && localStorage.getItem(THEME_KEY);
     const initial = (saved as Theme | null) ?? getSystemTheme();
     document.documentElement.dataset.theme = initial;

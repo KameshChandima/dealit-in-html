@@ -9,7 +9,6 @@ import {
     Mail,
     Phone,
     MapPin,
-    ArrowRight,
     ExternalLink,
 } from "lucide-react";
 
