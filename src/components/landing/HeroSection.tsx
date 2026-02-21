@@ -149,13 +149,11 @@ function QuickBidInput({
   onInputChange,
   onSubmit,
   inlineError,
-  tokensLeft,
 }: {
   inputAmount: string;
   onInputChange: (value: string) => void;
   onSubmit: () => void;
   inlineError: string;
-  tokensLeft: number;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const infoRef = useRef<HTMLDivElement>(null);
@@ -241,9 +239,6 @@ function QuickBidInput({
 
       <div className="flex items-center justify-between px-1 text-xs">
         <span className="min-h-4 text-rose-500">{inlineError}</span>
-        <span className="font-semibold text-slate-600 dark:text-white/60">
-          Tokens left: {tokensLeft}
-        </span>
       </div>
     </div>
   );
@@ -588,9 +583,9 @@ export default function HeroSection({
             {/* Content */}
             <div className="relative p-5 sm:p-8 lg:p-10">
               {/* ========== ROW 1: Text + LARGE Image ========== */}
-              <div className="grid items-center gap-6 lg:grid-cols-[1fr,1.2fr] lg:gap-10">
+              <div className="grid items-center gap-6 lg:grid-cols-[1fr,1.2fr] lg:items-stretch lg:gap-10">
                 {/* LEFT: Text Content */}
-                <div className="order-2 lg:order-1">
+                <div className="order-2 lg:order-1 lg:flex lg:flex-col">
                   {/* Live badge */}
                   <div
                     className={`mb-4 transition-all duration-700 ${
@@ -636,13 +631,13 @@ export default function HeroSection({
 
                   {/* Stats */}
                   <div
-                    className={`mt-6 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 sm:flex sm:gap-6 ${
+                    className={`mt-10 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 lg:mt-auto lg:pt-6 xl:flex xl:gap-6 ${
                       isTransitioning
                         ? "translate-y-4 opacity-0"
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    {/* Winning Chance - full width on mobile */}
+                    
                     <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F828C]/10">
                         <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
@@ -740,7 +735,7 @@ export default function HeroSection({
                       <button
                         type="button"
                         onClick={() => setDetailsOpen(true)}
-                        className="group relative block h-[320px] w-full cursor-pointer bg-gradient-to-br from-white via-slate-50 to-white dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] outline-none sm:h-[380px] lg:h-[440px] transition-colors"
+                        className="group relative block h-[320px] w-full cursor-pointer bg-gradient-to-br from-white via-slate-50 to-white dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] outline-none sm:h-[380px] md:h-[420px] lg:h-[440px] transition-colors"
                         aria-label="View lot details"
                       >
                         {/* Ambient light */}
@@ -826,7 +821,6 @@ export default function HeroSection({
                     onInputChange={setInputAmount}
                     onSubmit={handleSubmitBid}
                     inlineError={inlineError}
-                    tokensLeft={tokensLeft}
                   />
                 </div>
               </div>
@@ -979,20 +973,6 @@ export default function HeroSection({
                   <p className="mt-2 text-sm text-slate-600 dark:text-white/65">
                     {resultState.message}
                   </p>
-                  <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-500 dark:text-white/50">Tokens spent</span>
-                      <span className="font-bold text-slate-900 dark:text-white">
-                        {resultState.tokensSpent}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-500 dark:text-white/50">Tokens left</span>
-                      <span className="font-bold text-slate-900 dark:text-white">
-                        {resultState.tokensAfter}
-                      </span>
-                    </div>
-                  </div>
                   <button
                     type="button"
                     onClick={() => setResultOpen(false)}

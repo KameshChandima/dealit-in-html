@@ -174,9 +174,6 @@ export default function Testimonials({
       className="w-full"
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
     >
       <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 text-slate-900 dark:border-white/10 dark:from-[#0a0f1a] dark:to-[#060912] dark:text-white transition-colors duration-300">
         {/* Background effects */}
@@ -207,7 +204,7 @@ export default function Testimonials({
             </div>
 
             {/* Mobile Stats Row - Horizontal scroll with proper constraints */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1">
+            <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-hide -mx-1 px-1 md:mx-0 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:px-0">
               <div className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm dark:bg-white/5 dark:border-white/10">
                 <Users className="h-4 w-4 text-slate-700 dark:text-white/60 shrink-0" />
                 <div className="flex items-baseline gap-1 whitespace-nowrap">
@@ -246,7 +243,12 @@ export default function Testimonials({
 
           {/* Main Quote Card - Full width on mobile, grid on desktop */}
           <div className="mt-5 space-y-4 sm:space-y-5">
-            <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#0c1220] transition-colors">
+            <div
+              className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#0c1220] transition-colors"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+            >
   {/* Quote background icon */}
   <div className="pointer-events-none absolute -right-4 -top-4 sm:-right-8 sm:-top-8 opacity-[0.05] dark:opacity-[0.07]">
     <Quote className="h-20 w-20 sm:h-32 sm:w-32 text-slate-900 dark:text-white" />
@@ -382,8 +384,8 @@ export default function Testimonials({
               </div>
 
               {/* Horizontal scroll container - Proper width constraints */}
-              <div className="overflow-x-auto -mx-3 px-3">
-                <div className="flex gap-2.5 pb-2 snap-x snap-mandatory scrollbar-hide min-w-max">
+              <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:overflow-visible md:px-0">
+                <div className="flex gap-2.5 pb-2 snap-x snap-mandatory scrollbar-hide min-w-max md:grid md:min-w-0 md:grid-cols-2 lg:flex lg:min-w-max">
                   {items.map((t, idx) => {
                     const isActive = idx === active;
                     return (
@@ -391,7 +393,7 @@ export default function Testimonials({
                         key={t.id}
                         type="button"
                         onClick={() => setActive(idx)}
-                        className={`snap-start shrink-0 w-[150px] sm:w-[170px] rounded-xl p-3 text-left transition-all duration-200 ${
+                        className={`snap-start shrink-0 w-[150px] sm:w-[170px] md:w-auto rounded-xl p-3 text-left transition-all duration-200 ${
                           isActive
                             ? "bg-emerald-500/15 border-2 border-emerald-500/40 shadow-sm"
                             : "bg-slate-50 border-2 border-slate-200 shadow-sm hover:border-slate-300 dark:bg-white/[0.03] dark:border-white/10 dark:hover:border-white/20"

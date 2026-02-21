@@ -24,6 +24,19 @@ function formatLkr(n: number) {
   return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
 }
 
+function splitPrice(price: string) {
+  const cleaned = String(price ?? "").trim();
+  const m = cleaned.match(/^([A-Za-z]{3})\s*(.+)$/);
+  if (m) {
+    return { currency: m[1].toUpperCase(), amount: m[2] };
+  }
+  const numeric = parseLkr(cleaned);
+  return {
+    currency: "LKR",
+    amount: Math.max(0, Math.round(numeric)).toLocaleString("en-US"),
+  };
+}
+
 function LiveCountdownInline({
   endAt,
   showIcon = false,
@@ -134,6 +147,7 @@ export default function LiveLotCard({
   mobileCompact = false,
 }: Props) {
   const stats = getItemStats(item);
+  const priceParts = useMemo(() => splitPrice(item.price), [item.price]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
   const showHotChip = stats.isHot && !isHotTag;
   const baseBid = useMemo(() => parseLkr(item.price), [item.price]);
@@ -303,8 +317,13 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
-                {item.price}
+              <div className="mt-0.5 leading-tight">
+                <div className="text-base font-black text-slate-900 dark:text-white">
+                  {priceParts.currency}
+                </div>
+                <div className="text-[1.15rem] font-black text-slate-900 dark:text-white">
+                  {priceParts.amount}
+                </div>
               </div>
             </div>
           </div>
@@ -314,8 +333,13 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
-                {item.price}
+              <div className="mt-0.5 leading-tight">
+                <div className="text-lg font-black text-slate-900 dark:text-white">
+                  {priceParts.currency}
+                </div>
+                <div className="text-[1.75rem] font-black text-slate-900 dark:text-white">
+                  {priceParts.amount}
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">

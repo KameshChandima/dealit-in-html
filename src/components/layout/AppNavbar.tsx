@@ -89,7 +89,7 @@ type UserProfile = {
 const authedNav: NavItem[] = [
   { name: "Live Auctions", href: "/auctions", icon: Gavel },
   { name: "My Bids", href: "/bids", icon: TrendingUp },
-  { name: "Credits / Tokens", href: "/wallet", icon: Wallet },
+  { name: "Wallet", href: "/wallet", icon: Wallet },
 ];
 
 const guestNav: NavItem[] = [
@@ -614,11 +614,8 @@ function ProfileDropdown({
         >
           <div className="flex items-center gap-2">
             <Wallet className="h-4 w-4 text-cyan-500" />
-            Available Tokens
+            Wallet
           </div>
-          <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            {profile.credits} tokens
-          </span>
         </button>
         <button
           type="button"
@@ -1071,8 +1068,8 @@ export default function AppNavbar() {
         }
       : landingPopup === "wallet"
       ? {
-          title: "Wallet / Credits",
-          subtitle: "Manage your tokens and balance",
+          title: "Wallet",
+          subtitle: "Manage your balance",
         }
       : landingPopup === "settings"
       ? {
@@ -1738,7 +1735,7 @@ export default function AppNavbar() {
                         className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
                       >
                         <Wallet className="h-4 w-4 text-cyan-400" />
-                        Credits
+                        Wallet
                       </button>
                       <button
                         type="button"

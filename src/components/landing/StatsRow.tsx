@@ -6,7 +6,6 @@ import {
   Zap,
   Trophy,
   UserCheck,
-  TrendingUp,
 } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 
@@ -325,7 +324,7 @@ export default function StatsRow() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 lg:gap-5">
           {STATS.map((stat, index) => (
             <StatCard key={stat.key} stat={stat} index={index} />
           ))}
