@@ -150,14 +150,6 @@ export default function LiveLotCard({
   const priceParts = useMemo(() => splitPrice(item.price), [item.price]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
   const showHotChip = stats.isHot && !isHotTag;
-  const baseBid = useMemo(() => parseLkr(item.price), [item.price]);
-  const increment = useMemo(() => {
-    if (baseBid < 1_000_000) return 25_000;
-    if (baseBid < 2_000_000) return 50_000;
-    if (baseBid < 5_000_000) return 100_000;
-    return 150_000;
-  }, [baseBid]);
-  const minBid = useMemo(() => baseBid + increment, [baseBid, increment]);
   const [bidInput, setBidInput] = useState("");
   const [bidError, setBidError] = useState<string | null>(null);
 
@@ -167,7 +159,7 @@ export default function LiveLotCard({
       setBidError(null);
     }, 0);
     return () => window.clearTimeout(id);
-  }, [item.id, minBid]);
+  }, [item.id]);
 
   const openAuthModal = () => {
     if (typeof window !== "undefined") {
@@ -183,10 +175,6 @@ export default function LiveLotCard({
 
     if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
       setBidError("Enter a valid bid amount.");
-      return;
-    }
-    if (bidAmount < minBid) {
-      setBidError(`Min ${formatLkr(minBid)}`);
       return;
     }
     setBidError(null);
@@ -359,7 +347,7 @@ export default function LiveLotCard({
           </div>
         )}
 
-        {!mobileCompact && (
+        {/* {!mobileCompact && (
           <div className="mt-3 h-1 w-full rounded-full bg-slate-200 overflow-hidden dark:bg-white/10">
             <div
               className={`h-full rounded-full transition-all duration-500 ${active
@@ -369,12 +357,12 @@ export default function LiveLotCard({
               style={{ width: `${30 + stats.bids * 3}%` }}
             />
           </div>
-        )}
+        )} */}
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
           <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
             <span>Your Bid</span>
-            <span>Min {formatLkr(minBid)}</span>
+            <span>Any amount</span>
           </div>
           <div className="flex items-center gap-2">
             <input

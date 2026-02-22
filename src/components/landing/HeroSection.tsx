@@ -341,16 +341,6 @@ export default function HeroSection({
     };
   }, [current.id]);
 
-  const basePrice = useMemo(() => parseLkr(current.price), [current.price]);
-  const currentBid = useMemo(() => {
-    const seed = Array.from(current.id).reduce(
-      (a, c) => a + c.charCodeAt(0),
-      0,
-    );
-    const jitter = ((seed % 18) - 6) / 100;
-    return Math.round(basePrice * (1 + jitter));
-  }, [basePrice, current.id]);
-
   const bidders = useMemo(() => {
     const seed = Array.from(current.id).reduce(
       (a, c) => a * 31 + c.charCodeAt(0),
@@ -374,19 +364,6 @@ export default function HeroSection({
   const itemWithEndAt = useMemo(
     () => ({ ...current, endAt }),
     [current, endAt],
-  );
-  const currentRangeStep = useMemo(() => {
-    if (currentBid < 200_000) return 2_500;
-    if (currentBid < 5_000_000) return 5_000;
-    return 10_000;
-  }, [currentBid]);
-  const currentRangeMin = useMemo(
-    () => Math.floor(currentBid / currentRangeStep) * currentRangeStep,
-    [currentBid, currentRangeStep],
-  );
-  const currentRangeMax = useMemo(
-    () => currentRangeMin + currentRangeStep,
-    [currentRangeMin, currentRangeStep],
   );
   const tokenCostPerBid = 5;
   const [tokensLeft, setTokensLeft] = useState<number>(50);
@@ -447,14 +424,6 @@ export default function HeroSection({
       return;
     }
     const bidAmount = checked.value;
-    if (bidAmount < currentRangeMin || bidAmount >= currentRangeMax) {
-      setInlineError(
-        `Bid must be in current range ${currentRangeMin.toLocaleString("en-US")} - ${(
-          currentRangeMax - 1
-        ).toLocaleString("en-US")}.`,
-      );
-      return;
-    }
 
     if (!hasEnoughTokens(tokensLeft)) {
       setResultState({
@@ -500,8 +469,6 @@ export default function HeroSection({
     hasEnoughTokens,
     inputAmount,
     isDuplicateBid,
-    currentRangeMin,
-    currentRangeMax,
     tokenCostPerBid,
     tokensLeft,
     validateAmount,
