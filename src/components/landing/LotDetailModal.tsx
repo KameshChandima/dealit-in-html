@@ -195,14 +195,14 @@ export default function LotDetailModal({
     }, [item.id]);
 
     const [bidAmount, setBidAmount] = useState<number>(
-        () => item.prefillBidAmount ?? currentBid + increment
+        () => item.prefillBidAmount ?? currentBid
     );
 
     useEffect(() => {
         // Reset bid amount asynchronously when the item or pricing changes
         // so we don't call setState directly in the effect body.
         const id = setTimeout(
-            () => setBidAmount(item.prefillBidAmount ?? currentBid + increment),
+            () => setBidAmount(item.prefillBidAmount ?? currentBid),
             0
         );
         return () => clearTimeout(id);
@@ -237,9 +237,13 @@ export default function LotDetailModal({
             openAuthModal();
             return;
         }
-        const minBid = currentBid + increment;
-        if (bidAmount < minBid) {
-            setToast(`Minimum bid is ${formatLkr(minBid)}`);
+        if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
+            setToast("Enter a valid positive bid amount");
+            return;
+        }
+        const existingBidValues = [currentBid, ...bidHistory.map((bid) => parseLkr(bid.amount))];
+        if (existingBidValues.includes(bidAmount)) {
+            setToast("This bid amount already exists. Enter a unique bid.");
             return;
         }
         setToast(`Bid placed: ${formatLkr(bidAmount)}`);
@@ -410,7 +414,7 @@ export default function LotDetailModal({
                                     <div className="space-y-3">
                                         <div className="text-sm font-semibold text-gray-900 dark:text-white">Your Bid</div>
                                         <input value={bidAmount ? formatLkr(bidAmount) : ""} onChange={(e) => setBidAmount(parseLkr(e.target.value))} className="h-12 w-full rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 text-center text-lg font-bold text-gray-900 dark:text-white outline-none transition focus:border-[#0F828C]/50" placeholder={formatLkr(currentBid + increment)} inputMode="numeric" />
-                                        <div className="text-xs text-gray-500 dark:text-slate-400">Min: {formatLkr(currentBid + increment)} • Increment: {formatLkr(increment)}</div>
+                                        <div className="text-xs text-gray-500 dark:text-slate-400">Any positive amount • Duplicates are not allowed</div>
                                     </div>
 
                                     <button type="button" onClick={placeBid} className="group relative w-full overflow-hidden rounded-xl py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]">

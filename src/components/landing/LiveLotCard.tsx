@@ -24,6 +24,19 @@ function formatLkr(n: number) {
   return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
 }
 
+function splitPrice(price: string) {
+  const cleaned = String(price ?? "").trim();
+  const m = cleaned.match(/^([A-Za-z]{3})\s*(.+)$/);
+  if (m) {
+    return { currency: m[1].toUpperCase(), amount: m[2] };
+  }
+  const numeric = parseLkr(cleaned);
+  return {
+    currency: "LKR",
+    amount: Math.max(0, Math.round(numeric)).toLocaleString("en-US"),
+  };
+}
+
 function LiveCountdownInline({
   endAt,
   showIcon = false,
@@ -134,16 +147,9 @@ export default function LiveLotCard({
   mobileCompact = false,
 }: Props) {
   const stats = getItemStats(item);
+  const priceParts = useMemo(() => splitPrice(item.price), [item.price]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
   const showHotChip = stats.isHot && !isHotTag;
-  const baseBid = useMemo(() => parseLkr(item.price), [item.price]);
-  const increment = useMemo(() => {
-    if (baseBid < 1_000_000) return 25_000;
-    if (baseBid < 2_000_000) return 50_000;
-    if (baseBid < 5_000_000) return 100_000;
-    return 150_000;
-  }, [baseBid]);
-  const minBid = useMemo(() => baseBid + increment, [baseBid, increment]);
   const [bidInput, setBidInput] = useState("");
   const [bidError, setBidError] = useState<string | null>(null);
 
@@ -153,7 +159,7 @@ export default function LiveLotCard({
       setBidError(null);
     }, 0);
     return () => window.clearTimeout(id);
-  }, [item.id, minBid]);
+  }, [item.id]);
 
   const openAuthModal = () => {
     if (typeof window !== "undefined") {
@@ -169,10 +175,6 @@ export default function LiveLotCard({
 
     if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
       setBidError("Enter a valid bid amount.");
-      return;
-    }
-    if (bidAmount < minBid) {
-      setBidError(`Min ${formatLkr(minBid)}`);
       return;
     }
     setBidError(null);
@@ -303,8 +305,13 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 text-base font-black text-slate-900 dark:text-white">
-                {item.price}
+              <div className="mt-0.5 leading-tight">
+                <div className="text-base font-black text-slate-900 dark:text-white">
+                  {priceParts.currency}
+                </div>
+                <div className="text-[1.15rem] font-black text-slate-900 dark:text-white">
+                  {priceParts.amount}
+                </div>
               </div>
             </div>
           </div>
@@ -314,8 +321,13 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 text-lg font-black text-slate-900 dark:text-white">
-                {item.price}
+              <div className="mt-0.5 leading-tight">
+                <div className="text-lg font-black text-slate-900 dark:text-white">
+                  {priceParts.currency}
+                </div>
+                <div className="text-[1.75rem] font-black text-slate-900 dark:text-white">
+                  {priceParts.amount}
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-3 text-[10px] text-slate-500 dark:text-white/40">
@@ -335,7 +347,7 @@ export default function LiveLotCard({
           </div>
         )}
 
-        {!mobileCompact && (
+        {/* {!mobileCompact && (
           <div className="mt-3 h-1 w-full rounded-full bg-slate-200 overflow-hidden dark:bg-white/10">
             <div
               className={`h-full rounded-full transition-all duration-500 ${active
@@ -345,12 +357,12 @@ export default function LiveLotCard({
               style={{ width: `${30 + stats.bids * 3}%` }}
             />
           </div>
-        )}
+        )} */}
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
           <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
             <span>Your Bid</span>
-            <span>Min {formatLkr(minBid)}</span>
+            <span>Any amount</span>
           </div>
           <div className="flex items-center gap-2">
             <input

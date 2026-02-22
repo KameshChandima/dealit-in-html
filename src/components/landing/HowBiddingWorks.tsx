@@ -171,7 +171,7 @@ export default function HowBiddingWorks() {
                     </div>
 
                     {/* Step Cards */}
-                    <div className="grid gap-5 lg:grid-cols-3">
+                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                         {STEPS.map((step, idx) => (
                             <StepCard key={step.n} step={step} index={idx} />
                         ))}

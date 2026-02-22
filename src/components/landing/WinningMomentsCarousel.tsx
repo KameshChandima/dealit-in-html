@@ -236,7 +236,7 @@ export default function WinningMomentsCarousel({
                 </div>
 
                 {/* Main Content */}
-                <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
+                <div className="mt-6 grid gap-5 md:grid-cols-[1.15fr_0.85fr] lg:grid-cols-[1.3fr_0.7fr]">
                     {/* Hero Win Card */}
                     <div className="relative overflow-hidden rounded-2xl border-2 border-slate-200 bg-white shadow-lg dark:border-white/10 dark:bg-[#0c1220] transition-colors">
                         {/* Celebration gradient top */}
