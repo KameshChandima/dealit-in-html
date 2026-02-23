@@ -1,7 +1,6 @@
 "use client";
 
-import SearchModal from "./SearchModal";
-import WalletCouponPanel from "./WalletCouponPanel";
+import dynamic from "next/dynamic";
 import { clearUserContext, isLoggedIn } from "@/lib/api";
 import {
   Bell,
@@ -46,6 +45,18 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+
+const SearchModal = dynamic(() => import("./SearchModal"), {
+  ssr: false,
+  loading: () => null,
+});
+
+const WalletCouponPanel = dynamic(() => import("./WalletCouponPanel"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[520px] w-full animate-pulse rounded-2xl border border-white/10 bg-white/5" />
+  ),
+});
 
 type NavItem = {
   name: string;

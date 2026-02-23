@@ -1,20 +1,38 @@
 "use client";
 
-import AuctionRulesQuickView from "./AuctionRulesQuickView";
-//import AuctioneerMessages from "./AuctioneerMessages";
-//import BidActivityFeed from "./BidActivityFeed";
+import dynamic from "next/dynamic";
 import HeroSection from "./HeroSection";
-import HowBiddingWorks from "./HowBiddingWorks";
 import LiveLots, { type Item } from "./LiveLots";
-import LoginPopup from "./LoginPopup";
-import QuickRegisterPopup from "./QuickRegisterPopup";
-import SignupPopup from "./SignupPopup";
-import StatsRow from "./StatsRow";
-import Testimonials from "./Testimonials";
 //import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { getAllItems } from "@/components/admin/cim/api";
+
+const HowBiddingWorks = dynamic(() => import("./HowBiddingWorks"), {
+    loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const Testimonials = dynamic(() => import("./Testimonials"), {
+    loading: () => <div className="h-44 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const AuctionRulesQuickView = dynamic(() => import("./AuctionRulesQuickView"), {
+    loading: () => <div className="h-36 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const StatsRow = dynamic(() => import("./StatsRow"), {
+    loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+
+const LoginPopup = dynamic(() => import("./LoginPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[420px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const SignupPopup = dynamic(() => import("./SignupPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[560px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const QuickRegisterPopup = dynamic(() => import("./QuickRegisterPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[440px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 const FALLBACK_ITEM: Omit<Item, "endAt"> = {

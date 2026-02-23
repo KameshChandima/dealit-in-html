@@ -1,5 +1,3 @@
-"use client";
-
 import AppFooter from "@/components/layout/AppFooter";
 import AppNavbar from "@/components/layout/AppNavbar";
 import { WatchlistContent, SectionStyles } from "@/components/profile/sections";
