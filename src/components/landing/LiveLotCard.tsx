@@ -72,12 +72,13 @@ function LiveCountdownInline({
 
   const left = Math.max(0, endMs - now);
   const ended = left <= 0;
-  const seconds = Math.floor(left / 1000);
-  const hh = Math.floor(seconds / 3600);
-  const mm = Math.floor((seconds % 3600) / 60);
-  const ss = seconds % 60;
+  const totalSeconds = Math.floor(left / 1000);
+  const dd = Math.floor(totalSeconds / 86400);
+  const hh = Math.floor((totalSeconds % 86400) / 3600);
+  const mm = Math.floor((totalSeconds % 3600) / 60);
+  const ss = totalSeconds % 60;
   const pad = (x: number) => String(x).padStart(2, "0");
-  const timeText = hh > 0 ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
+  const timeText = `${dd}D ${pad(hh)}H ${pad(mm)}M ${pad(ss)}S`;
 
   const redThreshold = 30 * 60 * 1000;
   const yellowThreshold = 60 * 60 * 1000;
@@ -274,7 +275,13 @@ export default function LiveLotCard({
           )}
         </div>
 
-        <div className={`relative ${mobileCompact ? "mt-3 aspect-[4/3]" : "mt-4 aspect-[4/3]"} w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16]`}>
+        <div
+          className={`relative w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] ${
+            mobileCompact
+              ? "mt-3 h-36"
+              : "mt-4 h-44 lg:h-48 xl:h-52"
+          }`}
+        >
           <div className="pointer-events-none absolute inset-0">
             <div className="absolute left-[20%] top-[20%] h-20 w-20 rounded-full bg-[#0F828C]/15 blur-2xl" />
             <div className="absolute right-[20%] bottom-[20%] h-20 w-20 rounded-full bg-[#78B9B5]/10 blur-2xl" />
@@ -356,10 +363,6 @@ export default function LiveLotCard({
         )} */}
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
-          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
-            <span>Your Bid</span>
-            <span>Any amount</span>
-          </div>
           <div className="flex items-center gap-2">
             <input
               value={bidInput}

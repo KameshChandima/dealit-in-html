@@ -700,7 +700,7 @@ function ContactModal({
   if (!isOpen) return null;
 
   const modal = (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center px-4 py-8">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center px-3 py-4 sm:px-4 sm:py-6 lg:px-6 lg:py-8">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
         onClick={onClose}
@@ -918,7 +918,7 @@ function SimpleModal({
       <div
         ref={panelRef}
         className={cx(
-          "relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]",
+          "relative w-full max-w-[calc(100vw-1.5rem)] sm:max-w-[560px] lg:max-w-[640px] xl:max-w-[760px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]",
           panelClassName,
         )}
         role="dialog"
@@ -926,7 +926,7 @@ function SimpleModal({
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 px-6 py-5">
+        <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 px-4 py-4 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
           <div>
             <p
               id={titleId}
@@ -948,9 +948,9 @@ function SimpleModal({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-5 lg:p-6">{children}</div>
         {ctaLabel && onCtaClick && (
-          <div className="border-t border-slate-200/70 dark:border-white/10 px-6 py-4">
+          <div className="border-t border-slate-200/70 dark:border-white/10 px-4 py-4 sm:px-5 lg:px-6">
             <button
               type="button"
               onClick={onCtaClick}
@@ -2085,7 +2085,11 @@ export default function AppNavbar() {
           onClose={() => setLandingPopup(null)}
           title={landingPopupConfig.title}
           subtitle={landingPopupConfig.subtitle}
-          panelClassName={landingPopup === "wallet" ? "max-w-[1120px]" : undefined}
+          panelClassName={
+            landingPopup === "wallet"
+              ? "max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px]"
+              : undefined
+          }
         >
           {landingPopup === "wallet" ? (
             <WalletCouponPanel />

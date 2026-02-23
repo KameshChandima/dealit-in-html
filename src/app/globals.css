@@ -91,4 +91,36 @@
     .font-numeric {
         font-family: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
+
+    .hide-at-lg {
+        @apply hidden lg:block;
+    }
+
+    .show-until-lg {
+        @apply block lg:hidden;
+    }
+
+    .responsive-container {
+        @apply mx-auto w-full px-3 sm:px-4 lg:px-6 xl:px-8 3xl:max-w-[1800px] 4xl:max-w-[2200px];
+    }
+
+    .responsive-modal-shell {
+        @apply w-[95vw] max-w-sm lg:max-w-lg xl:max-w-2xl 2xl:max-w-3xl p-4 lg:p-5 xl:p-6;
+    }
+
+    .responsive-form-grid {
+        @apply grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4;
+    }
+
+    .responsive-table-wrap {
+        @apply w-full overflow-x-auto;
+    }
+
+    .responsive-table {
+        @apply min-w-full text-xs lg:text-sm;
+    }
+
+    .responsive-grid {
+        @apply grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-4;
+    }
 }

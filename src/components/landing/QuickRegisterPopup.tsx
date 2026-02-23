@@ -3,6 +3,7 @@
 import { setLoggedIn } from "@/lib/api";
 import { Phone, X, Sparkles, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 type QuickRegisterPopupProps = {
   onCloseAction: () => void;
@@ -52,8 +53,15 @@ export default function QuickRegisterPopup({
     }, 800);
   };
 
+  const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
+
   return (
-    <div className="auth-popup">
+    <div
+      ref={popupRef}
+      className="auth-popup"
+      onClick={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+    >
       {/* Animated gradient border */}
       <div
         className="auth-gradient-border"
@@ -746,6 +754,46 @@ export default function QuickRegisterPopup({
 
         .alt-button:hover {
           color: #0f828c;
+        }
+
+        @media (min-width: 1024px) and (max-width: 1279px) {
+          .auth-header {
+            padding: 20px 20px 16px;
+            gap: 12px;
+          }
+
+          .auth-header h2 {
+            font-size: 22px;
+          }
+
+          .auth-form {
+            padding: 20px;
+            gap: 16px;
+          }
+
+          .input {
+            padding: 12px 14px;
+          }
+
+          .submit-button {
+            height: 48px;
+            font-size: 14px;
+          }
+
+          .alt-action {
+            padding: 9px 12px;
+            font-size: 12px;
+          }
+        }
+
+        @media (min-width: 1920px) {
+          .auth-header {
+            padding: 28px 28px 22px;
+          }
+
+          .auth-form {
+            padding: 28px;
+          }
         }
 
         .spinner {

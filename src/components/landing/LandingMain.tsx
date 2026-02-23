@@ -259,10 +259,10 @@ export default function LandingMain() {
 
     const modalWidth =
         authModal === "signup"
-            ? "max-w-[620px] sm:max-w-[760px]"
+            ? "max-w-[640px] lg:max-w-[760px] xl:max-w-[860px] 2xl:max-w-[920px]"
             : authModal === "quick"
-            ? "max-w-[420px] sm:max-w-[520px]"
-            : "max-w-[380px] sm:max-w-[460px]";
+            ? "max-w-[420px] lg:max-w-[520px] xl:max-w-[560px]"
+            : "max-w-[390px] lg:max-w-[470px] xl:max-w-[520px]";
 
     return (
         <>
@@ -325,17 +325,26 @@ export default function LandingMain() {
                     <div className="fixed inset-0 z-[9999]">
                         <div
                             aria-hidden="true"
-                            className="absolute inset-0 backdrop-blur-md pointer-events-none"
+                            className="absolute inset-0 backdrop-blur-md"
+                            onClick={() => setAuthModal(null)}
+                            onTouchEnd={() => setAuthModal(null)}
+                            role="presentation"
                         />
-                        <div className="absolute inset-0 flex items-center justify-center overflow-x-hidden overflow-y-auto p-2 sm:overflow-y-hidden sm:p-10">
+                        <div
+                            className="absolute inset-0 flex items-center justify-center overflow-x-hidden overflow-y-auto p-3 sm:p-4 lg:p-6 xl:p-8"
+                            onClick={() => setAuthModal(null)}
+                            onTouchEnd={() => setAuthModal(null)}
+                            role="presentation"
+                        >
                             <div
                                 className={[
                                     "auth-modal-scroll relative w-full overflow-visible rounded-2xl",
-                                    "max-h-[82dvh]",
-                                    "sm:rounded-3xl",
-                                    "sm:h-auto sm:max-h-none",
+                                    "max-h-[88dvh] lg:max-h-[90dvh]",
+                                    "sm:rounded-3xl sm:h-auto",
                                     modalWidth,
                                 ].join(" ")}
+                                onClick={(e) => e.stopPropagation()}
+                                onTouchEnd={(e) => e.stopPropagation()}
                             >
                                 {authModal === "login" ? (
                                     <LoginPopup
