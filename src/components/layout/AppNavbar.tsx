@@ -1,6 +1,7 @@
 "use client";
 
 import SearchModal from "./SearchModal";
+import WalletCouponPanel from "./WalletCouponPanel";
 import { clearUserContext, isLoggedIn } from "@/lib/api";
 import {
   Bell,
@@ -855,6 +856,7 @@ function SimpleModal({
   children,
   ctaLabel,
   onCtaClick,
+  panelClassName,
 }: {
   isOpen: boolean;
   title: string;
@@ -863,6 +865,7 @@ function SimpleModal({
   children: ReactNode;
   ctaLabel?: string;
   onCtaClick?: () => void;
+  panelClassName?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -903,7 +906,10 @@ function SimpleModal({
       />
       <div
         ref={panelRef}
-        className="relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]"
+        className={cx(
+          "relative w-full max-w-[560px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_40px_120px_rgba(15,23,42,0.18)] dark:border-white/10 dark:bg-[#0b1220] dark:shadow-[0_50px_160px_rgba(0,0,0,0.7)] animate-[dropdownIn_200ms_ease-out]",
+          panelClassName,
+        )}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -1348,7 +1354,6 @@ export default function AppNavbar() {
             ? "border-b border-slate-200/70 bg-white/65 backdrop-blur-2xl shadow-[0_8px_30px_rgba(15,23,42,0.12)] dark:border-white/10 dark:bg-[#03050a]/95 dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
             : "border-b border-slate-200/50 bg-white/40 backdrop-blur-xl dark:border-white/10 dark:bg-[#0b0f21]/90",
         )}
-        style={{ position: "fixed", top: 0, left: 0, right: 0 }}
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between sm:h-20">
@@ -2069,20 +2074,25 @@ export default function AppNavbar() {
           onClose={() => setLandingPopup(null)}
           title={landingPopupConfig.title}
           subtitle={landingPopupConfig.subtitle}
+          panelClassName={landingPopup === "wallet" ? "max-w-[1120px]" : undefined}
         >
-          <div className="space-y-3">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
-              This section is available in a popup on the landing page.
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-700 dark:text-emerald-300">
-                Live updates available
+          {landingPopup === "wallet" ? (
+            <WalletCouponPanel />
+          ) : (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
+                This section is available in a popup on the landing page.
               </div>
-              <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-xs text-cyan-700 dark:text-cyan-300">
-                Secure account access
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-xs text-emerald-700 dark:text-emerald-300">
+                  Live updates available
+                </div>
+                <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-xs text-cyan-700 dark:text-cyan-300">
+                  Secure account access
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </SimpleModal>
       )}
       <SimpleModal

@@ -247,8 +247,7 @@ function StatCard({ stat, index }: { stat: Stat; index: number }) {
         <div className="relative mt-4">
           <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-white/10" />
           <div
-            className={`absolute top-0 h-1.5 rounded-full bg-gradient-to-r ${styles.gradient} transition-all duration-500 group-hover:w-full`}
-            style={{ width: "60%" }}
+            className={`absolute top-0 h-1.5 w-3/5 rounded-full bg-gradient-to-r ${styles.gradient} transition-all duration-500 group-hover:w-full`}
           />
         </div>
       </div>
