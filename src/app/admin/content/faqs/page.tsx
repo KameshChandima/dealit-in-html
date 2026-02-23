@@ -30,7 +30,7 @@ export default function FaqsPage() {
     fetchFaqs({ search, status, category }, { page, limit: 10, sortBy: "order", sortDirection: "asc" }),
   );
 
-  const rows = data?.rows ?? [];
+  const rows = useMemo(() => data?.rows ?? [], [data?.rows]);
   const total = data?.total ?? 0;
   const totalPages = data?.totalPages ?? 1;
 

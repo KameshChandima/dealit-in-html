@@ -28,7 +28,7 @@ export default function EmailTemplatesPage() {
     fetchEmailTemplates({ search, category, status }, { page: 1, limit: 50, sortBy: "updatedAt", sortDirection: "desc" }),
   );
 
-  const rows = data?.rows ?? [];
+  const rows = useMemo(() => data?.rows ?? [], [data?.rows]);
   const categories = useMemo(() => Array.from(new Set(rows.map((x) => x.category))), [rows]);
 
   return (

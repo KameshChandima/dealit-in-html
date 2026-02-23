@@ -257,13 +257,15 @@ export default function SearchModal({
   const updateHistory = useCallback((value: string) => {
     const trimmed = value.trim();
     if (!trimmed || typeof window === "undefined") return;
-    const next = [trimmed, ...history.filter((h) => h !== trimmed)].slice(
-      0,
-      MAX_HISTORY,
-    );
-    setHistory(next);
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  }, [history]);
+    setHistory((prev) => {
+      const next = [trimmed, ...prev.filter((h) => h !== trimmed)].slice(
+        0,
+        MAX_HISTORY,
+      );
+      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
   const results = useMemo(() => {
     if (!debouncedQuery) return [];

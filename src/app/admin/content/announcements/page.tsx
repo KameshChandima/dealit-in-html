@@ -30,7 +30,7 @@ export default function AnnouncementsPage() {
     fetchAnnouncements({ search, status, location }, { page, limit: 10, sortBy: "startDate", sortDirection: "desc" }),
   );
 
-  const rows = data?.rows ?? [];
+  const rows = useMemo(() => data?.rows ?? [], [data?.rows]);
   const totalPages = data?.totalPages ?? 1;
 
   const stats = useMemo(() => ({
