@@ -24,7 +24,7 @@ import {
   Award,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback, memo } from "react";
 
 // ============================================================================
 // PRODUCT DATA
@@ -321,7 +321,7 @@ function buildMockEvent(
 // PRODUCT DROPDOWN COMPONENT (WITH THEME SUPPORT)
 // ============================================================================
 
-function ProductDropdown({
+const ProductDropdown = memo(function ProductDropdown({
   selectedId,
   onSelect,
 }: {
@@ -500,13 +500,13 @@ function ProductDropdown({
       )}
     </div>
   );
-}
+});
 
 // ============================================================================
 // CANDLE CHART COMPONENT (RANGE-BASED DISPLAY)
 // ============================================================================
 
-function CandleChartSection({
+const CandleChartSection = memo(function CandleChartSection({
   basePrice,
   height = 300,
 }: {
@@ -989,27 +989,29 @@ function CandleChartSection({
       </div>
     </div>
   );
-}
+});
 
 // ============================================================================
 // ACTIVITY FEED - WITH THEME SUPPORT
 // ============================================================================
 
-function ActivityFeedSection({
+const ActivityFeedSection = memo(function ActivityFeedSection({
   items,
   newItemId,
   now,
+  productById,
 }: {
   items: FeedItem[];
   newItemId: string | null;
   now: number;
+  productById: Map<string, (typeof PRODUCTS)[0]>;
 }) {
   return (
     <div className="space-y-3">
       {items.map((it, index) => {
         const s = typeStyles(it.type);
         const isNew = it.id === newItemId;
-        const product = PRODUCTS.find((p) => p.id === it.lot);
+        const product = it.lot ? productById.get(it.lot) : undefined;
 
         return (
           <div
@@ -1106,7 +1108,7 @@ function ActivityFeedSection({
       })}
     </div>
   );
-}
+});
 
 // ============================================================================
 // MAIN COMPONENT
@@ -1139,18 +1141,26 @@ export default function BidActivityFeed({
   const [items, setItems] = useState<FeedItem[]>([]);
 
   const [newItemId, setNewItemId] = useState<string | null>(null);
+  const productById = useMemo(
+    () => new Map(PRODUCTS.map((product) => [product.id, product])),
+    [],
+  );
 
   useEffect(() => {
     const tick = window.setTimeout(() => {
       setMounted(true);
       setNow(Date.now());
     }, 0);
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => {
-      window.clearInterval(id);
       window.clearTimeout(tick);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mounted || activeTab !== "activity") return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [mounted, activeTab]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -1169,7 +1179,7 @@ export default function BidActivityFeed({
   }, [mounted, maxItems, basePrice]);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || activeTab !== "activity") return;
     const id = window.setInterval(() => {
       seedRef.current += 1;
       const seed = hashSeed(`tick-${seedRef.current}-${Date.now()}`);
@@ -1185,20 +1195,22 @@ export default function BidActivityFeed({
     }, intervalMs);
 
     return () => window.clearInterval(id);
-  }, [intervalMs, maxItems, basePrice, mounted]);
-
-  const tabs = [
-    {
-      id: "chart" as TabType,
-      label: "Price Chart",
-      icon: <BarChart3 className="h-4 w-4" />,
-    },
-    {
-      id: "activity" as TabType,
-      label: "Live Activity",
-      icon: <Activity className="h-4 w-4" />,
-    },
-  ];
+  }, [intervalMs, maxItems, basePrice, mounted, activeTab]);
+  const tabs = useMemo(
+    () => [
+      {
+        id: "chart" as TabType,
+        label: "Price Chart",
+        icon: <BarChart3 className="h-4 w-4" />,
+      },
+      {
+        id: "activity" as TabType,
+        label: "Live Activity",
+        icon: <Activity className="h-4 w-4" />,
+      },
+    ],
+    [],
+  );
 
   return (
     <section
@@ -1347,7 +1359,12 @@ export default function BidActivityFeed({
               </div>
             </div>
 
-            <ActivityFeedSection items={items} newItemId={newItemId} now={now} />
+            <ActivityFeedSection
+              items={items}
+              newItemId={newItemId}
+              now={now}
+              productById={productById}
+            />
 
             {/* Footer */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 dark:border-white/10 dark:bg-[#0c1220]">

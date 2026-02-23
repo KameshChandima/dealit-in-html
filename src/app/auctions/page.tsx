@@ -1,6 +1,4 @@
-﻿"use client";
-
-import { useEffect, useState } from "react";
+﻿
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, Gavel, Sparkles } from "lucide-react";
@@ -35,28 +33,19 @@ type AuctionListItem = {
     };
 };
 
-export default function AuctionsPage() {
-    const [auctions, setAuctions] = useState<AuctionListItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+export default async function AuctionsPage() {
+    let auctions: AuctionListItem[] = [];
+    let error: string | null = null;
 
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const data = await apiFetch<{ items: AuctionListItem[] }>(
-                    "/api/v1/auctions?limit=24"
-                );
-                setAuctions(data.items);
-            } catch (err) {
-                const message = err instanceof Error ? err.message : "Failed to load auctions.";
-                setError(message);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        void load();
-    }, []);
+    try {
+        const data = await apiFetch<{ items: AuctionListItem[] }>(
+            "/api/v1/auctions?limit=24",
+            { includeAuth: false, cache: "no-store" },
+        );
+        auctions = data.items;
+    } catch (err) {
+        error = err instanceof Error ? err.message : "Failed to load auctions.";
+    }
 
     return (
         <div className="min-h-screen bg-[var(--color-bg-primary)] px-4 py-10 sm:px-6 lg:px-8">
@@ -77,17 +66,13 @@ export default function AuctionsPage() {
                     </Link>
                 </div>
 
-                {loading && (
-                    <div className="mt-12 text-sm text-white/60">Loading auctions...</div>
-                )}
-
                 {error && (
                     <div className="mt-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
                         {error}
                     </div>
                 )}
 
-                {!loading && !error && auctions.length === 0 && (
+                {!error && auctions.length === 0 && (
                     <div className="mt-12 rounded-2xl border border-white/10 bg-white/5 p-8 text-center text-white/60">
                         No auctions yet. Create a product and launch an auction.
                     </div>

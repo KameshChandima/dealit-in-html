@@ -1,109 +1,119 @@
 "use client";
 
-import AuctionRulesQuickView from "./AuctionRulesQuickView";
-//import AuctioneerMessages from "./AuctioneerMessages";
-//import BidActivityFeed from "./BidActivityFeed";
+import dynamic from "next/dynamic";
 import HeroSection from "./HeroSection";
-import HowBiddingWorks from "./HowBiddingWorks";
 import LiveLots, { type Item } from "./LiveLots";
-import LoginPopup from "./LoginPopup";
-import QuickRegisterPopup from "./QuickRegisterPopup";
-import SignupPopup from "./SignupPopup";
-import StatsRow from "./StatsRow";
-import Testimonials from "./Testimonials";
 //import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { getAllItems } from "@/components/admin/cim/api";
+
+const HowBiddingWorks = dynamic(() => import("./HowBiddingWorks"), {
+    loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const Testimonials = dynamic(() => import("./Testimonials"), {
+    loading: () => <div className="h-44 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const AuctionRulesQuickView = dynamic(() => import("./AuctionRulesQuickView"), {
+    loading: () => <div className="h-36 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const StatsRow = dynamic(() => import("./StatsRow"), {
+    loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
+
+const LoginPopup = dynamic(() => import("./LoginPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[420px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const SignupPopup = dynamic(() => import("./SignupPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[560px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
+const QuickRegisterPopup = dynamic(() => import("./QuickRegisterPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[440px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
-
-const BASE_ITEMS: Omit<Item, "endAt">[] = [
-  {
-    id: "AUC-201",
-    title: "TAG Heuer Carrera",
-    subtitle: "Tourbillon Extreme Sport",
-    price: "LKR 2,850,000",
-    tag: "Hot",
-    brand: "TAG Heuer",
-    category: "Watches",
+const FALLBACK_ITEM: Omit<Item, "endAt"> = {
+    id: "ITM-FALLBACK",
+    title: "Featured Lot",
+    subtitle: "Premium Edition",
+    price: "LKR 0",
+    tag: "Featured",
+    brand: "Dealit",
+    category: "Auctions",
     image:
-      "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
+        "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900&q=80",
     fullDetails: [
-      { label: "Reference Number", value: "350-MATWL" },
-      { label: "Complication", value: "Tourbillon" },
-      { label: "Gender", value: "Men's" },
-      { label: "Dial Color(S)", value: "Semi-skeletonized, Silver" },
-      { label: "Movement Type", value: "Manual Wind" },
-      { label: "Case Material(S)", value: "White Gold" },
-      { label: "Case Size (Mm)", value: "47 x 49" },
-      { label: "Case Back", value: "Sapphire display-back, Secured by screws" },
-      { label: "Band Material", value: "Crocodile Skin" },
-      { label: "Clasp Type", value: "Double-fold clasp" },
-      { label: "Clasp Material(S)", value: "White Gold" },
-      { label: "Signature", value: "Dial, Case, Movement" },
-      { label: "Box", value: "Yes" },
-      { label: "Papers", value: "Yes" },
-      { label: "SKU", value: "DK76G" },
+        { label: "Status", value: "Preparing listings" },
+        { label: "Category", value: "Auctions" },
     ],
     conditionsOfBusiness:
-      "Please note that Condition 19 of the Buy Now Marketplace Conditions of Business for buyers doesn't apply to this item. Read more here.",
-  },
-  {
-    id: "AUC-202",
-    title: "Panerai Submersible",
-    subtitle: "S Brabus Limited Edition",
-    price: "LKR 3,250,000",
-    tag: "Limited",
-    brand: "Panerai",
-    category: "Watches",
-    image:
-      "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
-  },
-  {
-    id: "AUC-203",
-    title: "3144.1HV",
-    subtitle: "Microshot Edition",
-    price: "LKR 1,950,000",
-    tag: "Featured",
-    brand: "Angelus",
-    category: "Watches",
-    image:
-      "https://cdn.shopify.com/s/files/1/0125/7792/files/3144.1HV-Microshot_large.png?v=1695303221",
-  },
-  {
-    id: "AUC-204",
-    title: "Ball Roadmaster",
-    subtitle: "GMT Limited Edition",
-    price: "LKR 1,150,000",
-    tag: "New",
-    brand: "Ball",
-    category: "Watches",
-    image:
-      "https://www.jurawatches.co.uk/cdn/shop/products/IWCWatchAquatimerEditionExpeditionCharlesDarwinIW3795031.png?height=900&v=1606747527",
-  },
-  {
-    id: "AUC-205",
-    title: "Skeltec",
-    subtitle: "Rose Gold",
-    price: "LKR 1,450,000",
-    tag: "Bid Now",
-    brand: "Other",
-    category: "Watches",
-    image:
-      "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
-  },
-  {
-    id: "AUC-206",
-    title: "Space Timer",
-    subtitle: "Jupiter Edition",
-    price: "LKR 980,000",
-    tag: "Bid Now",
-    brand: "Other",
-    category: "Watches",
-    image:
-      "https://cdn.shopify.com/s/files/1/0125/7792/files/3144.1HV-Microshot_large.png?v=1695303221",
-  },
-];
+        "Listings are being refreshed. Please check back in a moment.",
+};
+
+function formatLkr(value: number) {
+    return `LKR ${Math.max(0, Math.round(value)).toLocaleString("en-US")}`;
+}
+
+function toTitleCase(value: string) {
+    return value
+        .split("_")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" ");
+}
+
+function buildLandingItems(): Omit<Item, "endAt">[] {
+    const source = getAllItems()
+        .filter((item) => item.status !== "archived")
+        .sort((a, b) => b.currentHighestBid - a.currentHighestBid)
+        .slice(0, 18);
+
+    if (!source.length) return [];
+
+    return source.map((item) => {
+        const primaryImage =
+            item.images.find((image) => image.isPrimary)?.url ??
+            item.images[0]?.url ??
+            "";
+
+        const topTag = item.tags[0]?.name ? toTitleCase(item.tags[0].name) : "";
+        const tag =
+            topTag ||
+            (item.isFeatured ? "Featured" : item.status === "active" ? "Live" : "Inactive");
+
+        const subtitle = [item.model, toTitleCase(item.condition)]
+            .filter(Boolean)
+            .join(" • ");
+
+        return {
+            id: item.id,
+            title: item.title,
+            subtitle: subtitle || item.auctionTitle,
+            price: formatLkr(item.currentHighestBid || item.startingPrice),
+            tag,
+            brand: item.brand || "Other",
+            category: item.categoryName,
+            image: primaryImage,
+            fullDetails: [
+                { label: "SKU", value: item.sku || "-" },
+                { label: "Condition", value: toTitleCase(item.condition) },
+                { label: "Type", value: toTitleCase(item.itemType) },
+                { label: "Seller", value: item.sellerName },
+                { label: "Auction", value: item.auctionTitle },
+                { label: "Views", value: `${item.viewsCount}` },
+                { label: "Bids", value: `${item.bidCount}` },
+                ...item.specifications.slice(0, 8).map((spec) => ({
+                    label: spec.key,
+                    value: spec.value,
+                })),
+            ],
+            conditionsOfBusiness:
+                "Bids are final. Duplicate bids are disqualified. Item details are provided by verified sellers.",
+        };
+    });
+}
 
 // stable future endAt per id (prevents blank/ended in UI)
 function seededEndAt(id: string, baseNow: number) {
@@ -232,14 +242,14 @@ export default function LandingMain() {
     }, [authModal]);
 
     // Create items once with a stable base timestamp for endAt
-    const items: Item[] = useMemo(
-        () =>
-            BASE_ITEMS.map((x) => ({
-                ...x,
-                endAt: seededEndAt(x.id, baseNow),
-            })),
-        [baseNow]
-    );
+    const items: Item[] = useMemo(() => {
+        const baseItems = buildLandingItems();
+        const normalizedBase = baseItems.length ? baseItems : [FALLBACK_ITEM];
+        return normalizedBase.map((x) => ({
+            ...x,
+            endAt: seededEndAt(x.id, baseNow),
+        }));
+    }, [baseNow]);
 
     const hotDealItem = useMemo(
         () => items.find((item) => item.tag.toLowerCase() === "hot") ?? items[0],

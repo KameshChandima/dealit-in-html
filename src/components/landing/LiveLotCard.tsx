@@ -18,11 +18,7 @@ type Props = {
 function parseLkr(value: string) {
   const num = Number(String(value).replace(/[^\d]/g, ""));
   return Number.isFinite(num) ? num : 0;
-}
-
-function formatLkr(n: number) {
-  return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
-}
+} 
 
 function splitPrice(price: string) {
   const cleaned = String(price ?? "").trim();

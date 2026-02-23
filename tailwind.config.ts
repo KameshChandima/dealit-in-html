@@ -1,13 +1,17 @@
 import type { Config } from "tailwindcss";
+import defaultTheme from "tailwindcss/defaultTheme";
 
 const config: Config = {
     darkMode: "class",
     content: [
-        "./src/app/**/*.{js,ts,jsx,tsx}",
-        "./src/components/**/*.{js,ts,jsx,tsx}",
+        "./src/**/*.{js,ts,jsx,tsx,mdx}",
     ],
     theme: {
         extend: {
+            fontFamily: {
+                sans: ["Sora", ...defaultTheme.fontFamily.sans],
+                mono: ["DM Mono", ...defaultTheme.fontFamily.mono],
+            },
             colors: {
                 base: "rgb(var(--color-base) / <alpha-value>)",
                 surface: "rgb(var(--color-surface) / <alpha-value>)",

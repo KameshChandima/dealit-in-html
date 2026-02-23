@@ -40,13 +40,15 @@ const navItems: NavItem[] = [
   { title: "Dashboard & Analytics", href: "/admin", icon: <LayoutDashboard className="h-4 w-4" /> },
   { title: "User Management", href: "/admin/users", icon: <UserCog className="h-4 w-4" /> },
   { title: "Auction Management", href: "/admin/auctions", icon: <Gavel className="h-4 w-4" /> },
-  { title: "Bidding & Transactions", icon: <HandCoins className="h-4 w-4" /> },
-  { title: "Category & Items", icon: <FolderCog className="h-4 w-4" /> },
-  { title: "Commission & Pricing", icon: <WalletCards className="h-4 w-4" /> },
-  { title: "Content Management", icon: <FileText className="h-4 w-4" /> },
-  { title: "Reports & Monitoring", icon: <BarChart3 className="h-4 w-4" /> },
+  { title: "Bidding & Transactions", href: "/admin/bids", icon: <HandCoins className="h-4 w-4" /> },
+  { title: "Categories", href: "/admin/categories", icon: <FolderCog className="h-4 w-4" /> },
+  { title: "Items", href: "/admin/items", icon: <FolderCog className="h-4 w-4" /> },
+  { title: "Featured Items", href: "/admin/featured-items", icon: <FolderCog className="h-4 w-4" /> },
+  { title: "Commission & Pricing", href: "/admin/settings/commission", icon: <WalletCards className="h-4 w-4" /> },
+  { title: "Content Management", href: "/admin/content", icon: <FileText className="h-4 w-4" /> },
+  { title: "Reports & Monitoring", href: "/admin/reports", icon: <BarChart3 className="h-4 w-4" /> },
   { title: "Settings & Config", icon: <Settings className="h-4 w-4" /> },
-  { title: "Moderation & Compliance", icon: <Shield className="h-4 w-4" /> },
+  { title: "Moderation & Compliance", href: "/admin/moderation", icon: <Shield className="h-4 w-4" /> },
 ];
 
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
@@ -65,6 +67,15 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
 
   const activeSection = useMemo(() => {
     if (pathname.startsWith("/admin/users")) return "User Management";
+    if (pathname.startsWith("/admin/auctions")) return "Auction Management";
+    if (pathname.startsWith("/admin/bids") || pathname.startsWith("/admin/transactions") || pathname.startsWith("/admin/disputes")) return "Bidding & Transactions";
+    if (pathname.startsWith("/admin/categories")) return "Categories";
+    if (pathname.startsWith("/admin/items")) return "Items";
+    if (pathname.startsWith("/admin/featured-items")) return "Featured Items";
+    if (pathname.startsWith("/admin/settings")) return "Commission & Pricing";
+    if (pathname.startsWith("/admin/content")) return "Content Management";
+    if (pathname.startsWith("/admin/reports") || pathname.startsWith("/admin/monitoring")) return "Reports & Monitoring";
+    if (pathname.startsWith("/admin/moderation") || pathname.startsWith("/admin/compliance")) return "Moderation & Compliance";
     if (pathname === "/admin") return "Dashboard & Analytics";
     return "Admin Panel";
   }, [pathname]);
