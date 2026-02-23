@@ -3,6 +3,7 @@
 import { setLoggedIn } from "@/lib/api";
 import { Eye, EyeOff, Lock, Phone, X, } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 const REMEMBER_KEY = "remembered-mobile";
 const DEMO_ACCOUNTS = [
@@ -85,8 +86,15 @@ export default function LoginPopup({
     }, 900);
   };
 
+  const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
+
   return (
-    <div className="auth-popup">
+    <div
+      ref={popupRef}
+      className="auth-popup"
+      onClick={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+    >
       {/* Animated gradient border */}
       <div
         className="auth-gradient-border"
@@ -945,6 +953,51 @@ export default function LoginPopup({
 
         .dark .demo-password {
           color: rgba(226, 232, 240, 0.65);
+        }
+
+        @media (min-width: 1024px) and (max-width: 1279px) {
+          .auth-header {
+            padding: 20px 20px 16px;
+            gap: 12px;
+          }
+
+          .auth-header h2 {
+            font-size: 22px;
+          }
+
+          .auth-form {
+            padding: 20px;
+            gap: 16px;
+          }
+
+          .input {
+            padding: 12px 14px;
+          }
+
+          .row {
+            flex-wrap: wrap;
+            row-gap: 8px;
+          }
+
+          .submit-button {
+            height: 48px;
+            font-size: 14px;
+          }
+
+          .demo-item {
+            padding: 9px 10px;
+            gap: 10px;
+          }
+        }
+
+        @media (min-width: 1920px) {
+          .auth-header {
+            padding: 28px 28px 22px;
+          }
+
+          .auth-form {
+            padding: 28px;
+          }
         }
 
         .spinner {
