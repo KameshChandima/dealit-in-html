@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Copy, Eye, FolderInput, Trash2 } from "lucide-react";
 import type { Item, ItemQueryParams } from "./types";
@@ -60,7 +61,15 @@ export function ItemTable({ items, selectedIds, sortBy, sortDirection, onSort, o
                 <td className="px-3 py-3 text-xs text-slate-300">{item.id}</td>
                 <td className="px-3 py-3 text-sm text-white">
                   <div className="flex items-center gap-2">
-                    <img src={item.images[0]?.url || "https://placehold.co/80x60"} alt={item.title} className="h-10 w-12 rounded object-cover" />
+                    <Image
+                      src={item.images[0]?.url || "https://placehold.co/80x60"}
+                      alt={item.title}
+                      width={48}
+                      height={40}
+                      className="h-10 w-12 rounded object-cover"
+                      priority={false}
+                      loading="lazy"
+                    />
                     <span className="max-w-[240px] truncate" title={item.title}>{item.title}</span>
                   </div>
                 </td>

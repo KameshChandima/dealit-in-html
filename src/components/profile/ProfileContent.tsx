@@ -872,11 +872,13 @@ function CropModal({
           onPointerUp={onDragEnd}
           onPointerLeave={onDragEnd}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             ref={imgRef}
             src={rawImage}
             alt="Crop preview"
+            width={640}
+            height={480}
+            unoptimized
             onLoad={(e) => {
               const img = e.currentTarget;
               onImageLoad(img.naturalWidth, img.naturalHeight);

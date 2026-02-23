@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { deletePage, duplicatePage, fetchPageById, updatePage } from "@/components/admin/content/api";
@@ -63,7 +64,18 @@ export default function PageDetail({ params }: Props) {
             <p className="mb-2 text-sm font-semibold text-white">Content</p>
             <div className="rounded-lg border border-white/10 bg-white p-3 text-slate-900" dangerouslySetInnerHTML={{ __html: page.content }} />
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {page.images.map((image) => <img key={image} src={image} alt={page.title} className="h-28 w-full rounded-lg object-cover" />)}
+              {page.images.map((image) => (
+                <Image
+                  key={image}
+                  src={image}
+                  alt={page.title}
+                  width={480}
+                  height={112}
+                  className="h-28 w-full rounded-lg object-cover"
+                  priority={false}
+                  loading="lazy"
+                />
+              ))}
             </div>
           </section>
 

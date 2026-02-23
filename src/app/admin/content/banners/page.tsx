@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
@@ -66,7 +67,21 @@ export default function BannersPage() {
           onToggleAll={(checked) => setSelectedIds(checked ? rows.map((x) => x.id) : [])}
           columns={[
             { key: "title", title: "Banner Title", render: (row) => <p className="text-slate-200">{row.title}</p> },
-            { key: "image", title: "Image", render: (row) => <img src={row.imageUrl} alt={row.altText} className="h-12 w-20 rounded object-cover" /> },
+            {
+              key: "image",
+              title: "Image",
+              render: (row) => (
+                <Image
+                  src={row.imageUrl}
+                  alt={row.altText}
+                  width={80}
+                  height={48}
+                  className="h-12 w-20 rounded object-cover"
+                  priority={false}
+                  loading="lazy"
+                />
+              ),
+            },
             { key: "location", title: "Display Location", render: (row) => <span className="text-slate-300">{row.displayLocation}</span> },
             { key: "status", title: "Status", render: (row) => <ContentStatusBadge status={row.status} /> },
             { key: "start", title: "Start Date", render: (row) => <span className="text-slate-300">{formatDateTime(row.startDate)}</span> },

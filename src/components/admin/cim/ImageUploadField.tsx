@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent } from "react";
+import Image from "next/image";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 type Props = {
@@ -10,6 +11,9 @@ type Props = {
   onAdditionalChange: (value: string[]) => void;
   error?: string;
 };
+
+const BLUR_DATA_URL =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
 function readFiles(files: FileList | null) {
   if (!files || files.length === 0) return Promise.resolve<string[]>([]);
@@ -49,7 +53,19 @@ export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChan
         <p className="text-sm text-slate-300">Primary Image *</p>
         <div className="mt-2 flex items-center gap-3">
           <div className="h-20 w-28 overflow-hidden rounded-lg border border-white/20 bg-black/20">
-            {primaryImage ? <img src={primaryImage} alt="Primary" className="h-full w-full object-cover" /> : <div className="grid h-full w-full place-items-center text-xs text-slate-500">No image</div>}
+            {primaryImage ? (
+              <Image
+                src={primaryImage}
+                alt="Primary"
+                width={112}
+                height={80}
+                className="h-full w-full object-cover"
+                priority={false}
+                loading="lazy"
+                placeholder="blur"
+                blurDataURL={BLUR_DATA_URL}
+              />
+            ) : <div className="grid h-full w-full place-items-center text-xs text-slate-500">No image</div>}
           </div>
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm text-slate-200 hover:bg-white/10">
             <Plus className="h-4 w-4" /> Upload
@@ -68,7 +84,15 @@ export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChan
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {additionalImages.map((img, idx) => (
             <div key={`${img}-${idx}`} className="flex items-center gap-2 rounded-lg border border-white/10 p-2">
-              <img src={img} alt={`Additional ${idx + 1}`} className="h-14 w-20 rounded-md object-cover" />
+              <Image
+                src={img}
+                alt={`Additional ${idx + 1}`}
+                width={80}
+                height={56}
+                className="h-14 w-20 rounded-md object-cover"
+                priority={false}
+                loading="lazy"
+              />
               <div className="flex gap-1">
                 <button type="button" onClick={() => move(idx, -1)} className="rounded border border-white/20 p-1 text-slate-300 hover:bg-white/10"><ArrowUp className="h-3.5 w-3.5" /></button>
                 <button type="button" onClick={() => move(idx, 1)} className="rounded border border-white/20 p-1 text-slate-300 hover:bg-white/10"><ArrowDown className="h-3.5 w-3.5" /></button>

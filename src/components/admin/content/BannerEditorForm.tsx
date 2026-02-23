@@ -1,10 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Input, Select, TextArea } from "@/components/admin/settings/SettingsForm";
 import type { Banner } from "./types";
 import { FileUpload } from "./FileUpload";
 import { calculateCtr } from "./utils";
+
+const BLUR_DATA_URL =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
 export function BannerEditorForm({
   initial,
@@ -37,7 +41,19 @@ export function BannerEditorForm({
       </label>
 
       <FileUpload label="Banner Image Upload" accept="image/*" multiple={false} onUploaded={(files) => { if (!files[0]) return; setValue((prev) => ({ ...prev, imageUrl: URL.createObjectURL(files[0]) })); }} />
-      {value.imageUrl && <img src={value.imageUrl} alt={value.altText || value.title} className="h-44 w-full rounded-lg object-cover" />}
+      {value.imageUrl && (
+        <Image
+          src={value.imageUrl}
+          alt={value.altText || value.title}
+          width={1200}
+          height={176}
+          className="h-44 w-full rounded-lg object-cover"
+          priority={false}
+          loading="lazy"
+          placeholder="blur"
+          blurDataURL={BLUR_DATA_URL}
+        />
+      )}
 
       <div className="grid gap-3 md:grid-cols-2">
         <label className="text-sm text-slate-200">Banner Type

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -7,6 +8,9 @@ type ImageGalleryProps = {
   images: string[];
   alt: string;
 };
+
+const BLUR_DATA_URL =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
 export function ImageGallery({ images, alt }: ImageGalleryProps) {
   const [index, setIndex] = useState(0);
@@ -17,7 +21,16 @@ export function ImageGallery({ images, alt }: ImageGalleryProps) {
   return (
     <div className="space-y-3">
       <div className="relative overflow-hidden rounded-xl border border-white/10 bg-black/20">
-        <img src={current} alt={alt} className="h-72 w-full object-cover sm:h-96" />
+        <Image
+          src={current}
+          alt={alt}
+          width={1280}
+          height={768}
+          className="h-72 w-full object-cover sm:h-96"
+          priority
+          placeholder="blur"
+          blurDataURL={BLUR_DATA_URL}
+        />
         {safeImages.length > 1 ? (
           <>
             <button
@@ -46,7 +59,15 @@ export function ImageGallery({ images, alt }: ImageGalleryProps) {
             onClick={() => setIndex(imgIndex)}
             className={`overflow-hidden rounded-lg border ${imgIndex === index ? "border-cyan-400" : "border-white/20"}`}
           >
-            <img src={img} alt={`${alt} ${imgIndex + 1}`} className="h-16 w-24 object-cover" />
+            <Image
+              src={img}
+              alt={`${alt} ${imgIndex + 1}`}
+              width={96}
+              height={64}
+              className="h-16 w-24 object-cover"
+              priority={false}
+              loading="lazy"
+            />
           </button>
         ))}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import useSWR from "swr";
 import { bulkDeleteMedia, deleteMedia, fetchMedia, mediaStats, updateMedia, uploadMedia } from "@/components/admin/content/api";
@@ -13,6 +14,9 @@ import { formatFileSize } from "@/components/admin/content/utils";
 import { Modal } from "@/components/admin/settings/Modal";
 import { Input, Select, TextArea } from "@/components/admin/settings/SettingsForm";
 import type { MediaFile } from "@/components/admin/content/types";
+
+const BLUR_DATA_URL =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
 export default function MediaLibraryPage() {
   const { toasts, addToast, dismiss } = useContentToasts();
@@ -78,7 +82,19 @@ export default function MediaLibraryPage() {
       <Modal open={Boolean(editModal)} title="Media Details" onClose={() => setEditModal(null)}>
         {editModal && (
           <div className="space-y-3">
-            {editModal.type === "Image" ? <img src={editModal.url} alt={editModal.name} className="h-40 w-full rounded-lg object-cover" /> : <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">{editModal.type} preview</div>}
+            {editModal.type === "Image" ? (
+              <Image
+                src={editModal.url}
+                alt={editModal.name}
+                width={960}
+                height={320}
+                className="h-40 w-full rounded-lg object-cover"
+                priority={false}
+                loading="lazy"
+                placeholder="blur"
+                blurDataURL={BLUR_DATA_URL}
+              />
+            ) : <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">{editModal.type} preview</div>}
             <Input value={editModal.name} onChange={(event) => setEditModal((prev) => prev ? { ...prev, name: event.target.value } : prev)} />
             <TextArea rows={3} value={editModal.description ?? ""} onChange={(event) => setEditModal((prev) => prev ? { ...prev, description: event.target.value } : prev)} />
             <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-xs text-slate-300">

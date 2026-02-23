@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -125,7 +126,20 @@ export default function ItemDetailPage() {
         ) : null}
 
         {tab === "images" ? (
-          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">{item.images.map((img) => <img key={img.id} src={img.url} alt={img.alt || item.title} className="h-36 w-full rounded-lg object-cover" />)}</div>
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {item.images.map((img) => (
+              <Image
+                key={img.id}
+                src={img.url}
+                alt={img.alt || item.title}
+                width={360}
+                height={144}
+                className="h-36 w-full rounded-lg object-cover"
+                priority={false}
+                loading="lazy"
+              />
+            ))}
+          </div>
         ) : null}
 
         {tab === "specs" ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import type { MediaFile } from "./types";
 import { formatDate, formatFileSize } from "./utils";
@@ -47,7 +48,17 @@ export function MediaLibrary({ files, selectedIds, onToggleSelect, onDelete, onE
         {files.map((file) => (
           <article key={file.id} className="group rounded-xl border border-white/10 bg-[#0f1729] p-2">
             <div className="relative overflow-hidden rounded-lg bg-white/5">
-              {file.type === "Image" ? <img src={file.url} alt={file.name} className="h-28 w-full object-cover" /> : <div className="grid h-28 place-items-center text-xs text-slate-300">{file.type}</div>}
+              {file.type === "Image" ? (
+                <Image
+                  src={file.url}
+                  alt={file.name}
+                  width={480}
+                  height={112}
+                  className="h-28 w-full object-cover"
+                  priority={false}
+                  loading="lazy"
+                />
+              ) : <div className="grid h-28 place-items-center text-xs text-slate-300">{file.type}</div>}
               <div className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/60 group-hover:flex">
                 <button type="button" className="rounded-md border border-white/20 px-2 py-1 text-xs text-white hover:bg-white/10" onClick={() => onEdit(file)}>View</button>
                 <button type="button" className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15" onClick={() => onDelete(file.id)}>Delete</button>

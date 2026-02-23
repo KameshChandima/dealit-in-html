@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent } from "react";
+import Image from "next/image";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 type ImageUploadFieldProps = {
@@ -10,6 +11,9 @@ type ImageUploadFieldProps = {
   onChangeAdditional: (images: string[]) => void;
   error?: string;
 };
+
+const BLUR_DATA_URL =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=";
 
 function readFilesAsDataUrls(files: FileList | null) {
   if (!files || files.length === 0) return Promise.resolve<string[]>([]);
@@ -66,7 +70,17 @@ export function ImageUploadField({
         <div className="mt-2 flex items-center gap-3">
           <div className="h-20 w-28 overflow-hidden rounded-lg border border-white/20 bg-black/20">
             {primaryImage ? (
-              <img src={primaryImage} alt="Primary" className="h-full w-full object-cover" />
+              <Image
+                src={primaryImage}
+                alt="Primary"
+                width={112}
+                height={80}
+                className="h-full w-full object-cover"
+                priority={false}
+                loading="lazy"
+                placeholder="blur"
+                blurDataURL={BLUR_DATA_URL}
+              />
             ) : (
               <div className="grid h-full w-full place-items-center text-xs text-slate-500">No image</div>
             )}
@@ -88,7 +102,15 @@ export function ImageUploadField({
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {additionalImages.map((image, index) => (
             <div key={`${image}-${index}`} className="flex items-center gap-2 rounded-lg border border-white/10 p-2">
-              <img src={image} alt={`Additional ${index + 1}`} className="h-14 w-20 rounded-md object-cover" />
+              <Image
+                src={image}
+                alt={`Additional ${index + 1}`}
+                width={80}
+                height={56}
+                className="h-14 w-20 rounded-md object-cover"
+                priority={false}
+                loading="lazy"
+              />
               <div className="flex gap-1">
                 <button
                   type="button"

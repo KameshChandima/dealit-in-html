@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -139,8 +140,28 @@ export default function CategoryDetailPage() {
             <article className="rounded-lg border border-white/10 p-3 text-sm text-slate-300">
               <p className="font-semibold text-white">Category Media</p>
               <div className="mt-2 flex gap-3">
-                {category.image ? <img src={category.image.url} alt={category.name} className="h-24 w-24 rounded object-cover" /> : <div className="grid h-24 w-24 place-items-center rounded bg-white/5 text-xs text-slate-500">No image</div>}
-                {category.icon ? <img src={category.icon.url} alt={`${category.name} icon`} className="h-24 w-24 rounded object-cover" /> : <div className="grid h-24 w-24 place-items-center rounded bg-white/5 text-xs text-slate-500">No icon</div>}
+                {category.image ? (
+                  <Image
+                    src={category.image.url}
+                    alt={category.name}
+                    width={96}
+                    height={96}
+                    className="h-24 w-24 rounded object-cover"
+                    priority={false}
+                    loading="lazy"
+                  />
+                ) : <div className="grid h-24 w-24 place-items-center rounded bg-white/5 text-xs text-slate-500">No image</div>}
+                {category.icon ? (
+                  <Image
+                    src={category.icon.url}
+                    alt={`${category.name} icon`}
+                    width={96}
+                    height={96}
+                    className="h-24 w-24 rounded object-cover"
+                    priority={false}
+                    loading="lazy"
+                  />
+                ) : <div className="grid h-24 w-24 place-items-center rounded bg-white/5 text-xs text-slate-500">No icon</div>}
               </div>
               <p className="mt-3 font-semibold text-white">Most Popular Items</p>
               <ul className="mt-1 list-disc pl-5 text-slate-300">{category.mostPopularItems.map((item) => <li key={item}>{item}</li>)}</ul>

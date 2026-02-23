@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { GripVertical, StarOff } from "lucide-react";
 import type { FeaturedItem } from "./types";
 import { TierBadge } from "./StatusBadges";
@@ -34,7 +35,7 @@ export function FeaturedItemsTable({ items, onDragStart, onDropOn, onDemote }: P
             {items.map((item) => (
               <tr key={item.id} draggable onDragStart={() => onDragStart(item.id)} onDragOver={(e) => e.preventDefault()} onDrop={() => onDropOn(item.id)} className="border-t border-white/5 hover:bg-white/[0.03]">
                 <td className="px-3 py-3 text-sm text-slate-300"><div className="flex items-center gap-2"><GripVertical className="h-4 w-4 text-slate-500" />{item.priority}</div></td>
-                <td className="px-3 py-3 text-sm text-white"><div className="flex items-center gap-2"><img src={item.image} alt={item.title} className="h-10 w-12 rounded object-cover" /><div><p>{item.title}</p><p className="text-xs text-slate-400">{item.itemId}</p></div></div></td>
+                <td className="px-3 py-3 text-sm text-white"><div className="flex items-center gap-2"><Image src={item.image} alt={item.title} width={48} height={40} className="h-10 w-12 rounded object-cover" priority={false} loading="lazy" /><div><p>{item.title}</p><p className="text-xs text-slate-400">{item.itemId}</p></div></div></td>
                 <td className="px-3 py-3 text-sm text-slate-300">{item.categoryName}</td>
                 <td className="px-3 py-3 text-sm text-slate-300">{formatDate(item.featuredSince)}</td>
                 <td className="px-3 py-3 text-sm text-slate-300">{item.promotionType.replace("_", " ")}</td>
