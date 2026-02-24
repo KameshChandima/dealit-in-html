@@ -1220,6 +1220,43 @@ export default function AppNavbar() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOpenWalletPopup = () => {
+      if (pathname !== "/landing") {
+        router.push("/landing");
+        window.setTimeout(() => setLandingPopup("wallet"), 180);
+        return;
+      }
+      setLandingPopup("wallet");
+    };
+    window.addEventListener("open-wallet-popup", handleOpenWalletPopup);
+    return () =>
+      window.removeEventListener("open-wallet-popup", handleOpenWalletPopup);
+  }, [pathname, router]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOpenLandingCoupons = () => {
+      setLandingPopup(null);
+      if (pathname !== "/landing") {
+        router.push("/landing#coupon-packages");
+        return;
+      }
+      window.setTimeout(() => {
+        document
+          .getElementById("coupon-packages")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 180);
+    };
+    window.addEventListener("wallet-open-landing-coupons", handleOpenLandingCoupons);
+    return () =>
+      window.removeEventListener(
+        "wallet-open-landing-coupons",
+        handleOpenLandingCoupons,
+      );
+  }, [pathname, router]);
+
+  useEffect(() => {
     // Close the mobile menu asynchronously on route change to avoid
     // calling setState directly in the effect body.
     const id = setTimeout(() => setMobileOpen(false), 0);
@@ -2087,7 +2124,7 @@ export default function AppNavbar() {
           subtitle={landingPopupConfig.subtitle}
           panelClassName={
             landingPopup === "wallet"
-              ? "max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px]"
+              ? "max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px] max-h-[88vh] overflow-y-auto"
               : undefined
           }
         >

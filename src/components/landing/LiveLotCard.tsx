@@ -221,14 +221,7 @@ export default function LiveLotCard({
       <div className={`relative flex h-full flex-col ${mobileCompact ? "p-3" : "p-4"}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <div className={`flex items-center gap-2 ${mobileCompact ? "hidden sm:flex" : ""}`}>
-              {stats.isTrending && (
-                <span className={`${mobileCompact ? "hidden sm:inline-flex" : "inline-flex"} items-center gap-1 rounded bg-[#78B9B5]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#78B9B5] dark:text-cyan-400`}>
-                  <TrendingUp className="h-3 w-3" />
-                  Trending
-                </span>
-              )}
-            </div>
+            <div className="flex items-center gap-2" aria-hidden="true" />
             <h3 className={`mt-2 font-bold text-slate-900 group-hover:text-[#0F828C] transition-colors dark:text-white dark:group-hover:text-emerald-100 ${mobileCompact ? "hidden" : "line-clamp-1 text-base"}`}>
               {item.title}
             </h3>
@@ -249,6 +242,12 @@ export default function LiveLotCard({
         </div>
 
         <div className={`mt-3 flex flex-wrap gap-1.5 ${mobileCompact ? "hidden sm:flex" : ""}`}>
+          {stats.isTrending && (
+            <span className="inline-flex items-center gap-1 rounded-lg bg-[#78B9B5]/20 px-2 py-1 text-[10px] font-semibold text-[#0F828C] dark:text-cyan-400">
+              <TrendingUp className="h-3 w-3" />
+              Trending
+            </span>
+          )}
           <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60">
             {item.brand}
           </span>
