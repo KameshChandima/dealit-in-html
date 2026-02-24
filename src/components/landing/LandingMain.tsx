@@ -20,6 +20,9 @@ const AuctionRulesQuickView = dynamic(() => import("./AuctionRulesQuickView"), {
 const StatsRow = dynamic(() => import("./StatsRow"), {
     loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
 });
+const CouponBuySection = dynamic(() => import("./CouponBuySection"), {
+    loading: () => <div className="h-48 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
+});
 
 const LoginPopup = dynamic(() => import("./LoginPopup"), {
     ssr: false,
@@ -312,6 +315,10 @@ export default function LandingMain() {
 
                     <Section className="pt-0">
                         <AuctionRulesQuickView />
+                    </Section>
+
+                    <Section className="pt-0" id="coupon-packages">
+                        <CouponBuySection />
                     </Section>
 
                     <Section className="pt-0">

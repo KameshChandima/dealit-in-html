@@ -47,14 +47,15 @@ const navItems: NavItem[] = [
   { title: "Commission & Pricing", href: "/admin/settings/commission", icon: <WalletCards className="h-4 w-4" /> },
   { title: "Content Management", href: "/admin/content", icon: <FileText className="h-4 w-4" /> },
   { title: "Reports & Monitoring", href: "/admin/reports", icon: <BarChart3 className="h-4 w-4" /> },
-  { title: "Settings & Config", icon: <Settings className="h-4 w-4" /> },
+  { title: "Settings & Config", href: "/admin/settings/pricing", icon: <Settings className="h-4 w-4" /> },
   { title: "Moderation & Compliance", href: "/admin/moderation", icon: <Shield className="h-4 w-4" /> },
 ];
 
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [loggedIn, setLoggedIn] = useState<boolean>(() => isAdminLoggedIn());
+  const [hydrated, setHydrated] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -62,8 +63,15 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
   const [error, setError] = useState("");
 
   useEffect(() => {
-    return subscribeAdminAuth(() => setLoggedIn(isAdminLoggedIn()));
+    setLoggedIn(isAdminLoggedIn());
+    setHydrated(true);
+    const unsubscribe = subscribeAdminAuth(() => setLoggedIn(isAdminLoggedIn()));
+    return unsubscribe;
   }, []);
+
+  if (!hydrated) {
+    return <div className="min-h-screen bg-[#060b16] text-slate-100" />;
+  }
 
   const activeSection = useMemo(() => {
     if (pathname.startsWith("/admin/users")) return "User Management";
@@ -72,7 +80,8 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
     if (pathname.startsWith("/admin/categories")) return "Categories";
     if (pathname.startsWith("/admin/items")) return "Items";
     if (pathname.startsWith("/admin/featured-items")) return "Featured Items";
-    if (pathname.startsWith("/admin/settings")) return "Commission & Pricing";
+    if (pathname.startsWith("/admin/settings/commission")) return "Commission & Pricing";
+    if (pathname.startsWith("/admin/settings")) return "Settings & Config";
     if (pathname.startsWith("/admin/content")) return "Content Management";
     if (pathname.startsWith("/admin/reports") || pathname.startsWith("/admin/monitoring")) return "Reports & Monitoring";
     if (pathname.startsWith("/admin/moderation") || pathname.startsWith("/admin/compliance")) return "Moderation & Compliance";
