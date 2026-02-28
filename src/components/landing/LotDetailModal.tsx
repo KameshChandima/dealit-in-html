@@ -95,6 +95,7 @@ export type LotItem = {
     id: string;
     title: string;
     subtitle: string;
+    description?: string;
     price: string;
     tag: string;
     brand: string;

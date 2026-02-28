@@ -293,6 +293,20 @@ export default function HeroSection({
     return Number.isFinite(t) ? t : undefined;
   }, [current.endAt]);
 
+  const heroImage = useMemo(() => {
+    try {
+      const url = new URL(current.image);
+      if (url.hostname.includes("unsplash.com")) {
+        url.searchParams.set("fm", "png");
+        url.searchParams.set("q", "80");
+        return url.toString();
+      }
+    } catch {
+      // ignore invalid URLs; fall back to original
+    }
+    return current.image;
+  }, [current.image]);
+
   useEffect(() => {
     if (detailsOpen || isInteracting) return;
     const id = window.setInterval(() => onNextAction(), 6000);
@@ -521,119 +535,123 @@ export default function HeroSection({
               {/* ========== ROW 1: Text + LARGE Image ========== */}
               <div className="grid gap-8 lg:grid-cols-[1.05fr,1fr] lg:items-stretch">
                 {/* LEFT: Text Content */}
-                <div className="order-2 flex flex-col lg:order-1">
-                  {/* Live badge */}
-                  <div
-                    className={`mb-4 transition-all duration-700 ${
-                      isTransitioning
-                        ? "translate-y-4 opacity-0"
-                        : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
-                      <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-                      Premium Hot Deal
-                    </span>
-                  </div>
-
-                  {/* Title */}
-                  <div
-                    key={current.id}
-                    className={`transition-all duration-700 delay-100 ${
-                      isTransitioning
-                        ? "translate-y-4 opacity-0"
-                        : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
-                      {current.title}
-                      <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
-                        {current.subtitle}
+                <div className="order-2 flex h-full flex-col lg:order-1">
+                  <div>
+                    {/* Live badge */}
+                    <div
+                      className={`mb-4 transition-all duration-700 ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+                        <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                        Premium Hot Deal
                       </span>
-                    </h1>
-                  </div>
-
-                  {/* Description */}
-                  <p
-                    className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
-                      isTransitioning
-                        ? "translate-y-4 opacity-0"
-                        : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    Premium authenticated collectible in excellent condition.
-                    Place your bid and secure this verified lot.
-                  </p>
-
-                  <div className="mt-6 max-w-xl">
-                    <QuickBidInput
-                      inputAmount={inputAmount}
-                      onInputChange={setInputAmount}
-                      onSubmit={handleSubmitBid}
-                      inlineError={inlineError}
-                    />
-                  </div>
-
-                  {/* Stats */}
-                  <div
-                    className={`mt-8 grid grid-cols-3 gap-3 transition-all duration-700 delay-300 ${
-                      isTransitioning
-                        ? "translate-y-4 opacity-0"
-                        : "translate-y-0 opacity-100"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
-                        <TrendingUp className="h-5 w-5 text-emerald-300" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
-                          Winning Chance
-                        </p>
-                        <p className="text-lg font-bold text-white">
-                          {winningChance}%
-                        </p>
-                      </div>
                     </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
-                        <Users className="h-5 w-5 text-cyan-300" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
-                          Bidders
-                        </p>
-                        <p className="text-lg font-bold text-white">
-                          {bidders}
-                        </p>
-                      </div>
+                    {/* Title */}
+                    <div
+                      key={current.id}
+                      className={`transition-all duration-700 delay-100 ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
+                        {current.title}
+                        <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
+                          {current.subtitle}
+                        </span>
+                      </h1>
                     </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
-                        <Eye className="h-5 w-5 text-violet-300" />
+                    {/* Description */}
+                    <p
+                      className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      {current.description ??
+                        "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto w-full max-w-[560px]">
+                    <div className="mt-6">
+                      <QuickBidInput
+                        inputAmount={inputAmount}
+                        onInputChange={setInputAmount}
+                        onSubmit={handleSubmitBid}
+                        inlineError={inlineError}
+                      />
+                    </div>
+
+                    {/* Stats */}
+                    <div
+                      className={`mt-6 grid w-full grid-cols-3 gap-3 transition-all duration-700 delay-300 ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
+                          <TrendingUp className="h-5 w-5 text-emerald-300" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                            Winning Chance
+                          </p>
+                          <p className="text-lg font-bold text-white">
+                            {winningChance}%
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
-                          Watching
-                        </p>
-                        <p className="text-lg font-bold text-white">
-                          {watchers}
-                        </p>
+
+                      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
+                          <Users className="h-5 w-5 text-cyan-300" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                            Bidders
+                          </p>
+                          <p className="text-lg font-bold text-white">
+                            {bidders}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
+                          <Eye className="h-5 w-5 text-violet-300" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                            Watching
+                          </p>
+                          <p className="text-lg font-bold text-white">
+                            {watchers}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
-                <div className="order-1 lg:order-2">
+                <div className="order-1 h-full lg:order-2">
                   <div className="relative">
                     {/* Image glow */}
                     <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
 
-                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-                      {/* Image area */}
+                    <div className="flex h-full flex-col gap-4">
+                      {/* Image area (no frame) */}
                       <button
                         type="button"
                         onClick={() => setDetailsOpen(true)}
@@ -667,11 +685,11 @@ export default function HeroSection({
                           >
                             <Image
                               key={current.id}
-                              src={current.image}
+                              src={heroImage}
                               alt={current.title}
                               fill
                               priority
-                              className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
+                              className="object-contain p-4 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-6"
                               onLoad={() => setImageLoaded(true)}
                               onError={() => {
                                 setImageError(true);
@@ -683,7 +701,7 @@ export default function HeroSection({
                         )}
                       </button>
 
-                      <div className="border-t border-white/10 bg-[#0b111a]/80 px-5 py-4">
+                      <div className="mt-auto rounded-2xl border border-white/10 bg-[#0b111a]/80 px-5 py-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
