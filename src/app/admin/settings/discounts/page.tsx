@@ -115,11 +115,11 @@ export default function DiscountsPage() {
           <DiscountTable
             rows={response?.rows ?? []}
             selectedIds={selectedIds}
-            onToggleSelect={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])}
-            onToggleAll={(checked) => setSelectedIds(checked ? (response?.rows ?? []).map((row) => row.id) : [])}
-            onClone={async (id) => { await cloneDiscount(id); addToast("success", "Discount cloned"); await load(); }}
-            onPauseResume={togglePause}
-            onDelete={(id) => setConfirmDelete(id)}
+            onToggleSelectAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])}
+            onToggleAllAction={(checked) => setSelectedIds(checked ? (response?.rows ?? []).map((row) => row.id) : [])}
+            onCloneAction={async (id) => { await cloneDiscount(id); addToast("success", "Discount cloned"); await load(); }}
+            onPauseResumeAction={togglePause}
+            onDeleteAction={(id) => setConfirmDelete(id)}
           />
         )}
 
@@ -137,8 +137,8 @@ export default function DiscountsPage() {
         title="Delete Discount"
         description="Delete this discount code? This cannot be undone."
         confirmLabel="Delete"
-        onClose={() => setConfirmDelete(null)}
-        onConfirm={async () => {
+        onCloseAction={() => setConfirmDelete(null)}
+        onConfirmAction={async () => {
           if (!confirmDelete) return;
           await deleteDiscount(confirmDelete);
           addToast("success", "Discount deleted");
@@ -147,7 +147,7 @@ export default function DiscountsPage() {
         }}
       />
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

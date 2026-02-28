@@ -10,7 +10,7 @@ export type ToastMessage = {
 
 type ToastStackProps = {
   toasts: ToastMessage[];
-  onDismiss: (id: string) => void;
+  onDismissAction: (id: string) => void;
 };
 
 const styles = {
@@ -25,7 +25,7 @@ function icon(type: ToastMessage["type"]) {
   return <Info className="h-4 w-4" />;
 }
 
-export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
+export function ToastStack({ toasts, onDismissAction }: ToastStackProps) {
   return (
     <div className="pointer-events-none fixed right-4 top-4 z-[60] flex w-full max-w-sm flex-col gap-2">
       {toasts.map((toast) => (
@@ -37,7 +37,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
           <p className="flex-1">{toast.message}</p>
           <button
             type="button"
-            onClick={() => onDismiss(toast.id)}
+            onClick={() => onDismissAction(toast.id)}
             className="text-xs opacity-80 transition hover:opacity-100"
           >
             Close

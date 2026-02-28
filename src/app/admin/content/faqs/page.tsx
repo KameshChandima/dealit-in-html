@@ -86,10 +86,10 @@ export default function FaqsPage() {
       </div>
 
       <section className="mt-5">
-        <FaqReorderList rows={rows} onSave={async (ids) => { await reorderFaqs(ids); addToast("success", "FAQ order saved"); await mutate(); }} />
+        <FaqReorderList rows={rows} onSaveAction={async (ids) => { await reorderFaqs(ids); addToast("success", "FAQ order saved"); await mutate(); }} />
       </section>
 
-      <Modal open={categoryModal} title="Add FAQ Category" onClose={() => setCategoryModal(false)}>
+      <Modal open={categoryModal} title="Add FAQ Category" onCloseAction={() => setCategoryModal(false)}>
         <div className="space-y-3">
           <Input value={newCategory} onChange={(event) => setNewCategory(event.target.value)} placeholder="Category name" />
           <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300" onClick={() => { if (!newCategory.trim()) return; setCustomCategories((prev) => Array.from(new Set([...prev, newCategory.trim()]))); setNewCategory(""); setCategoryModal(false); addToast("success", "Category added"); }}>Save Category</button>

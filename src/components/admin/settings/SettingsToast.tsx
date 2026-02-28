@@ -1,3 +1,5 @@
+"use client";
+
 import { CheckCircle2, Info, XCircle } from "lucide-react";
 
 export type ToastMessage = {
@@ -8,7 +10,7 @@ export type ToastMessage = {
 
 type Props = {
   toasts: ToastMessage[];
-  onDismiss: (id: string) => void;
+  onDismissAction: (id: string) => void;
 };
 
 const styles = {
@@ -23,7 +25,7 @@ function icon(type: ToastMessage["type"]) {
   return <Info className="h-4 w-4" />;
 }
 
-export function SettingsToast({ toasts, onDismiss }: Props) {
+export function SettingsToast({ toasts, onDismissAction }: Props) {
   return (
     <div className="pointer-events-none fixed right-4 top-4 z-[65] flex w-full max-w-sm flex-col gap-2">
       {toasts.map((toast) => (
@@ -33,7 +35,7 @@ export function SettingsToast({ toasts, onDismiss }: Props) {
         >
           <span className="mt-0.5">{icon(toast.type)}</span>
           <p className="flex-1">{toast.message}</p>
-          <button type="button" className="text-xs opacity-80 hover:opacity-100" onClick={() => onDismiss(toast.id)}>
+          <button type="button" className="text-xs opacity-80 hover:opacity-100" onClick={() => onDismissAction(toast.id)}>
             Close
           </button>
         </div>

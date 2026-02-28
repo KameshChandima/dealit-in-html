@@ -10,8 +10,8 @@ type ActionModalProps = {
   confirmLabel: string;
   confirmClassName?: string;
   loading?: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
+  onCloseAction: () => void;
+  onConfirmAction: () => void;
 };
 
 export function ActionModal({
@@ -22,8 +22,8 @@ export function ActionModal({
   confirmLabel,
   confirmClassName = "bg-rose-500 hover:bg-rose-400",
   loading,
-  onClose,
-  onConfirm,
+  onCloseAction,
+  onConfirmAction,
 }: ActionModalProps) {
   if (!open) return null;
 
@@ -35,7 +35,7 @@ export function ActionModal({
             <h3 className="text-base font-semibold text-white">{title}</h3>
             <p className="mt-1 text-sm text-slate-400">{description}</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded p-1 hover:bg-white/10">
+          <button type="button" onClick={onCloseAction} className="rounded p-1 hover:bg-white/10">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -43,12 +43,12 @@ export function ActionModal({
         {children ? <div className="mt-4">{children}</div> : null}
 
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10">
+          <button type="button" onClick={onCloseAction} className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10">
             Cancel
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={onConfirmAction}
             disabled={loading}
             className={`rounded-lg px-3 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60 ${confirmClassName}`}
           >

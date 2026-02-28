@@ -133,8 +133,8 @@ export default function UserDetailPage() {
           confirmLabel="Suspend"
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={onDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={onDialogAction}
         />
       );
     }
@@ -147,8 +147,8 @@ export default function UserDetailPage() {
           description={`Ban ${user.firstName} ${user.lastName}?`}
           confirmLabel="Ban User"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={onDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={onDialogAction}
         />
       );
     }
@@ -162,8 +162,8 @@ export default function UserDetailPage() {
           confirmLabel="Reset Password"
           confirmClassName="bg-cyan-400 hover:bg-cyan-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={onDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={onDialogAction}
         />
       );
     }
@@ -175,8 +175,8 @@ export default function UserDetailPage() {
         description={`Delete ${user.firstName} ${user.lastName}? This cannot be undone.`}
         confirmLabel="Delete User"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={onDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={onDialogAction}
       />
     );
   }
@@ -200,7 +200,7 @@ export default function UserDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div className="flex flex-wrap items-center justify-between gap-3">

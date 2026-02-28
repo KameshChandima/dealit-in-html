@@ -98,15 +98,15 @@ export default function EditAuctionPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <AuctionActionDialog
         open={deleteOpen}
         title="Delete Auction"
         description="This action cannot be undone."
         confirmLabel="Delete"
         loading={deleteLoading}
-        onClose={() => setDeleteOpen(false)}
-        onConfirm={confirmDelete}
+        onCloseAction={() => setDeleteOpen(false)}
+        onConfirmAction={confirmDelete}
       />
       <AuctionForm
         title={`Edit Auction: ${auction.title}`}
@@ -115,10 +115,10 @@ export default function EditAuctionPage() {
         sellers={getAuctionSellers()}
         sellerLocked
         submitLabel="Save Changes"
-        onSubmit={handleSubmit}
-        onCancel={() => router.push(`/admin/auctions/${auction.id}`)}
-        onPreview={() => addToast("info", "Preview is available in the detail page after save")}
-        onDelete={handleDelete}
+        onSubmitAction={handleSubmit}
+        onCancelAction={() => router.push(`/admin/auctions/${auction.id}`)}
+        onPreviewAction={() => addToast("info", "Preview is available in the detail page after save")}
+        onDeleteAction={handleDelete}
       />
     </div>
   );

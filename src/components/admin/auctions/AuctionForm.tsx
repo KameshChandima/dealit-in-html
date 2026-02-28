@@ -13,10 +13,10 @@ type AuctionFormProps = {
   sellers: AuctionSeller[];
   sellerLocked?: boolean;
   submitLabel: string;
-  onSubmit: (values: AuctionFormValues, mode: "save" | "publish" | "draft") => Promise<void>;
-  onPreview: (values: AuctionFormValues) => void;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onSubmitAction: (values: AuctionFormValues, mode: "save" | "publish" | "draft") => Promise<void>;
+  onPreviewAction: (values: AuctionFormValues) => void;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
 };
 
 export function AuctionForm({
@@ -26,10 +26,10 @@ export function AuctionForm({
   sellers,
   sellerLocked = false,
   submitLabel,
-  onSubmit,
-  onPreview,
-  onCancel,
-  onDelete,
+  onSubmitAction,
+  onPreviewAction,
+  onCancelAction,
+  onDeleteAction,
 }: AuctionFormProps) {
   const [values, setValues] = useState<AuctionFormValues>(initialValues);
   const [errors, setErrors] = useState<Partial<Record<keyof AuctionFormValues, string>>>({});
@@ -72,17 +72,17 @@ export function AuctionForm({
 
     setSubmitting(true);
     try {
-      await onSubmit(nextValues, mode);
+      await onSubmitAction(nextValues, mode);
     } finally {
       setSubmitting(false);
     }
   }
 
   async function handleDelete() {
-    if (!onDelete) return;
+    if (!onDeleteAction) return;
     setDeleting(true);
     try {
-      await onDelete();
+      await onDeleteAction();
     } finally {
       setDeleting(false);
     }
@@ -103,7 +103,7 @@ export function AuctionForm({
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => onPreview(values)}
+            onClick={() => onPreviewAction(values)}
             className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-200 hover:bg-cyan-500/20"
           >
             <Eye className="h-4 w-4" /> Preview
@@ -240,8 +240,8 @@ export function AuctionForm({
       <ImageUploadField
         primaryImage={values.primaryImage}
         additionalImages={values.additionalImages}
-        onChangePrimary={(url) => setField("primaryImage", url)}
-        onChangeAdditional={(images) => setField("additionalImages", images)}
+        onChangePrimaryAction={(url) => setField("primaryImage", url)}
+        onChangeAdditionalAction={(images) => setField("additionalImages", images)}
         error={errors.primaryImage || errors.additionalImages}
       />
 
@@ -253,8 +253,8 @@ export function AuctionForm({
       </section>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-200 hover:bg-white/10">Cancel</button>
-        {onDelete ? (
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-200 hover:bg-white/10">Cancel</button>
+        {onDeleteAction ? (
           <button type="button" onClick={handleDelete} className="inline-flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/20" disabled={deleting}>
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Delete
           </button>

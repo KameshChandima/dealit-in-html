@@ -8,12 +8,12 @@ import { formatDate, formatFileSize } from "./utils";
 type Props = {
   files: MediaFile[];
   selectedIds: string[];
-  onToggleSelect: (id: string) => void;
-  onDelete: (id: string) => void;
-  onEdit: (file: MediaFile) => void;
+  onToggleSelectAction: (id: string) => void;
+  onDeleteAction: (id: string) => void;
+  onEditAction: (file: MediaFile) => void;
 };
 
-export function MediaLibrary({ files, selectedIds, onToggleSelect, onDelete, onEdit }: Props) {
+export function MediaLibrary({ files, selectedIds, onToggleSelectAction, onDeleteAction, onEditAction }: Props) {
   const [view, setView] = useState<"grid" | "list">("grid");
 
   const allSelected = useMemo(() => files.length > 0 && files.every((file) => selectedIds.includes(file.id)), [files, selectedIds]);
@@ -23,14 +23,14 @@ export function MediaLibrary({ files, selectedIds, onToggleSelect, onDelete, onE
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <button type="button" className="rounded-md border border-white/15 px-2 py-1 text-xs hover:bg-white/10" onClick={() => setView("grid")}>Grid view</button>
-          <label className="text-xs text-slate-300"><input type="checkbox" checked={allSelected} onChange={() => files.forEach((file) => onToggleSelect(file.id))} /> Select all</label>
+          <label className="text-xs text-slate-300"><input type="checkbox" checked={allSelected} onChange={() => files.forEach((file) => onToggleSelectAction(file.id))} /> Select all</label>
         </div>
         <div className="overflow-x-auto rounded-xl border border-white/10">
           <table className="min-w-full text-sm">
             <thead className="bg-white/10 text-xs uppercase text-slate-300"><tr><th className="px-3 py-2 text-left">Select</th><th className="px-3 py-2 text-left">Name</th><th className="px-3 py-2 text-left">Type</th><th className="px-3 py-2 text-left">Size</th><th className="px-3 py-2 text-left">Uploaded</th><th className="px-3 py-2 text-left">Actions</th></tr></thead>
             <tbody>
               {files.map((file, index) => (
-                <tr key={file.id} className={index % 2 ? "bg-white/5" : ""}><td className="px-3 py-2"><input type="checkbox" checked={selectedIds.includes(file.id)} onChange={() => onToggleSelect(file.id)} /></td><td className="px-3 py-2 text-slate-200">{file.name}</td><td className="px-3 py-2 text-slate-300">{file.type}</td><td className="px-3 py-2 text-slate-300">{formatFileSize(file.size)}</td><td className="px-3 py-2 text-slate-300">{formatDate(file.uploadDate)}</td><td className="px-3 py-2"><div className="flex gap-2"><button className="rounded-md border border-white/20 px-2 py-1 text-xs hover:bg-white/10" onClick={() => onEdit(file)}>Edit</button><button className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15" onClick={() => onDelete(file.id)}>Delete</button></div></td></tr>
+                <tr key={file.id} className={index % 2 ? "bg-white/5" : ""}><td className="px-3 py-2"><input type="checkbox" checked={selectedIds.includes(file.id)} onChange={() => onToggleSelectAction(file.id)} /></td><td className="px-3 py-2 text-slate-200">{file.name}</td><td className="px-3 py-2 text-slate-300">{file.type}</td><td className="px-3 py-2 text-slate-300">{formatFileSize(file.size)}</td><td className="px-3 py-2 text-slate-300">{formatDate(file.uploadDate)}</td><td className="px-3 py-2"><div className="flex gap-2"><button className="rounded-md border border-white/20 px-2 py-1 text-xs hover:bg-white/10" onClick={() => onEditAction(file)}>Edit</button><button className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15" onClick={() => onDeleteAction(file.id)}>Delete</button></div></td></tr>
               ))}
             </tbody>
           </table>
@@ -60,11 +60,11 @@ export function MediaLibrary({ files, selectedIds, onToggleSelect, onDelete, onE
                 />
               ) : <div className="grid h-28 place-items-center text-xs text-slate-300">{file.type}</div>}
               <div className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/60 group-hover:flex">
-                <button type="button" className="rounded-md border border-white/20 px-2 py-1 text-xs text-white hover:bg-white/10" onClick={() => onEdit(file)}>View</button>
-                <button type="button" className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15" onClick={() => onDelete(file.id)}>Delete</button>
+                <button type="button" className="rounded-md border border-white/20 px-2 py-1 text-xs text-white hover:bg-white/10" onClick={() => onEditAction(file)}>View</button>
+                <button type="button" className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15" onClick={() => onDeleteAction(file.id)}>Delete</button>
               </div>
             </div>
-            <label className="mt-2 flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={selectedIds.includes(file.id)} onChange={() => onToggleSelect(file.id)} /> {file.name}</label>
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={selectedIds.includes(file.id)} onChange={() => onToggleSelectAction(file.id)} /> {file.name}</label>
             <p className="text-[11px] text-slate-400">{formatFileSize(file.size)} • {formatDate(file.uploadDate)}</p>
           </article>
         ))}

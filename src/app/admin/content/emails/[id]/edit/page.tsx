@@ -61,7 +61,7 @@ export default function EditEmailTemplatePage({ params }: Props) {
             <label className="text-sm text-slate-200">Pre-header Text<Input value={template.preheader ?? ""} onChange={(event) => setTemplate((prev) => prev ? { ...prev, preheader: event.target.value } : prev)} /></label>
           </div>
 
-          <RichTextEditor value={template.body} onChange={(body) => setTemplate((prev) => prev ? { ...prev, body } : prev)} minRows={12} />
+          <RichTextEditor value={template.body} onChangeAction={(body) => setTemplate((prev) => prev ? { ...prev, body } : prev)} minRows={12} />
 
           <label className="text-sm text-slate-200">Conditional Blocks / Notes<TextArea rows={3} placeholder="Optional logic notes for template rendering" /></label>
 
@@ -74,7 +74,7 @@ export default function EditEmailTemplatePage({ params }: Props) {
         </section>
 
         <div className="space-y-4">
-          <EmailVariableHelper variables={variables} onInsert={(value) => setTemplate((prev) => prev ? { ...prev, body: `${prev.body}${value}` } : prev)} />
+          <EmailVariableHelper variables={variables} onInsertAction={(value) => setTemplate((prev) => prev ? { ...prev, body: `${prev.body}${value}` } : prev)} />
           <section className="rounded-xl border border-white/10 bg-[#0f1729] p-3">
             <div className="mb-2 flex gap-2"><button className={`rounded-md px-2 py-1 text-xs ${previewDevice === "desktop" ? "bg-cyan-500/20 text-cyan-100" : "text-slate-300"}`} onClick={() => setPreviewDevice("desktop")}>Desktop</button><button className={`rounded-md px-2 py-1 text-xs ${previewDevice === "mobile" ? "bg-cyan-500/20 text-cyan-100" : "text-slate-300"}`} onClick={() => setPreviewDevice("mobile")}>Mobile</button></div>
             <PreviewPanel title={template.subject} html={template.body} />
@@ -82,7 +82,7 @@ export default function EditEmailTemplatePage({ params }: Props) {
         </div>
       </div>
 
-      <Modal open={testModal} title="Send Test Email" onClose={() => setTestModal(false)}>
+      <Modal open={testModal} title="Send Test Email" onCloseAction={() => setTestModal(false)}>
         <div className="space-y-3">
           <Input type="email" value={testEmail} onChange={(event) => setTestEmail(event.target.value)} />
           <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300" onClick={async () => { const result = await sendTestEmail(template.id, testEmail); addToast("success", result.message); setTestModal(false); }}>Send</button>

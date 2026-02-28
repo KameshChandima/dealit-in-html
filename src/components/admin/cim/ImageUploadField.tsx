@@ -7,8 +7,8 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 type Props = {
   primaryImage: string;
   additionalImages: string[];
-  onPrimaryChange: (value: string) => void;
-  onAdditionalChange: (value: string[]) => void;
+  onPrimaryChangeAction: (value: string) => void;
+  onAdditionalChangeAction: (value: string[]) => void;
   error?: string;
 };
 
@@ -24,16 +24,16 @@ function readFiles(files: FileList | null) {
   })));
 }
 
-export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChange, onAdditionalChange, error }: Props) {
+export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChangeAction, onAdditionalChangeAction, error }: Props) {
   async function onPrimaryFile(event: ChangeEvent<HTMLInputElement>) {
     const [url] = await readFiles(event.target.files);
-    if (url) onPrimaryChange(url);
+    if (url) onPrimaryChangeAction(url);
     event.target.value = "";
   }
 
   async function onAdditionalFile(event: ChangeEvent<HTMLInputElement>) {
     const urls = await readFiles(event.target.files);
-    onAdditionalChange([...additionalImages, ...urls].slice(0, 10));
+    onAdditionalChangeAction([...additionalImages, ...urls].slice(0, 10));
     event.target.value = "";
   }
 
@@ -44,7 +44,7 @@ export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChan
     const tmp = next[index];
     next[index] = next[target];
     next[target] = tmp;
-    onAdditionalChange(next);
+    onAdditionalChangeAction(next);
   }
 
   return (
@@ -96,7 +96,7 @@ export function ImageUploadField({ primaryImage, additionalImages, onPrimaryChan
               <div className="flex gap-1">
                 <button type="button" onClick={() => move(idx, -1)} className="rounded border border-white/20 p-1 text-slate-300 hover:bg-white/10"><ArrowUp className="h-3.5 w-3.5" /></button>
                 <button type="button" onClick={() => move(idx, 1)} className="rounded border border-white/20 p-1 text-slate-300 hover:bg-white/10"><ArrowDown className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => onAdditionalChange(additionalImages.filter((_, i) => i !== idx))} className="rounded border border-rose-500/30 p-1 text-rose-200 hover:bg-rose-500/10"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => onAdditionalChangeAction(additionalImages.filter((_, i) => i !== idx))} className="rounded border border-rose-500/30 p-1 text-rose-200 hover:bg-rose-500/10"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             </div>
           ))}

@@ -51,7 +51,7 @@ export default function LegalHoldsPage() {
 
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4"><p className="mb-2 text-sm font-semibold text-white">Legal Holds History</p><div className="space-y-2 text-sm">{data.rows.filter((x) => x.status !== "Active").map((h) => <div key={h.id} className="rounded-lg border border-white/10 bg-white/5 p-2 text-slate-300">{h.id} • {h.dataSubject} • {h.status}</div>)}</div></section>
 
-      <Modal open={createOpen} title="Create Legal Hold" onClose={() => setCreateOpen(false)}>
+      <Modal open={createOpen} title="Create Legal Hold" onCloseAction={() => setCreateOpen(false)}>
         <div className="space-y-3">
           <label className="text-sm text-slate-200">Data Subject<Input value={form.dataSubject} onChange={(e) => setForm((p) => ({ ...p, dataSubject: e.target.value }))} /></label>
           <label className="text-sm text-slate-200">Hold Reason<Input value={form.reason} onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))} /></label>
@@ -74,7 +74,7 @@ export default function LegalHoldsPage() {
         </div>
       </Modal>
 
-      <Modal open={Boolean(releaseOpen)} title="Release Legal Hold" onClose={() => setReleaseOpen(null)}>
+      <Modal open={Boolean(releaseOpen)} title="Release Legal Hold" onCloseAction={() => setReleaseOpen(null)}>
         <div className="space-y-3">
           <p className="text-sm text-slate-300">Hold: {selected?.id}</p>
           <label className="text-sm text-slate-200">Release reason<Select value={releaseReason} onChange={(e) => setReleaseReason(e.target.value)}><option>Case closed</option><option>Court order updated</option><option>Error in hold</option><option>Other legal reason</option></Select></label>

@@ -51,7 +51,7 @@ export default function UserViolationsPage() {
         <article className="rounded-xl border border-white/10 bg-[#0f1729] p-4"><p className="mb-2 text-sm font-semibold text-white">Violations by Type</p><div className="h-56"><ResponsiveContainer width="100%" height="100%"><PieChart><Tooltip /><Pie data={typeChart} dataKey="value" nameKey="label" innerRadius={40} outerRadius={95}>{typeChart.map((_, i) => <Cell key={i} fill={["#f59e0b", "#fb923c", "#ef4444"][i % 3]} />)}</Pie></PieChart></ResponsiveContainer></div><p className="text-xs text-slate-400">Appeals rate: 34% • Overturn rate: 21%</p></article>
       </section>
 
-      <Modal open={openCreate} title="Create New Violation" onClose={() => setOpenCreate(false)}>
+      <Modal open={openCreate} title="Create New Violation" onCloseAction={() => setOpenCreate(false)}>
         <div className="space-y-3">
           <label className="text-sm text-slate-200">User<Input value={newViolation.user} onChange={(e) => setNewViolation((p) => ({ ...p, user: e.target.value }))} placeholder="user@dealit.io" /></label>
           <label className="text-sm text-slate-200">Violation Type<Select value={newViolation.type} onChange={(e) => setNewViolation((p) => ({ ...p, type: e.target.value }))}><option>Warning</option><option>Suspension</option><option>Ban</option></Select></label>

@@ -90,7 +90,7 @@ export default function TransactionReportsPage() {
         { label: "Email", onClick: async () => addToast("info", await emailReport("Transaction", ["finance@dealit.io"])) },
       ]} />}> 
         <div className="grid gap-3 md:grid-cols-6">
-          <DateRangeSelector value={filters.range} onChange={(range) => setFilters((prev) => ({ ...prev, range }))} />
+          <DateRangeSelector value={filters.range} onChangeAction={(range) => setFilters((prev) => ({ ...prev, range }))} />
           <label className="text-xs text-slate-300">Payment Method<Select value={filters.paymentMethod} onChange={(event) => setFilters((prev) => ({ ...prev, paymentMethod: event.target.value }))}><option>All</option><option>Credit Card</option><option>Debit Card</option><option>PayPal</option><option>Bank Transfer</option></Select></label>
           <label className="text-xs text-slate-300">Status<Select value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}><option>All</option><option>Completed</option><option>Pending</option><option>Failed</option><option>Refunded</option></Select></label>
           <label className="text-xs text-slate-300">Category<Select value={filters.category} onChange={(event) => setFilters((prev) => ({ ...prev, category: event.target.value }))}><option>All</option><option>Watches</option><option>Electronics</option><option>Collectibles</option></Select></label>

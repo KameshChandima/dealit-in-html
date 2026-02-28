@@ -48,7 +48,7 @@ export default function SystemHealthPage() {
 
       <section className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {data.components.map((row) => (
-          <SystemHealthCard key={row.id} row={row} onRefresh={() => { void mutate(); addToast("info", `${row.component} health check refreshed`); }} />
+          <SystemHealthCard key={row.id} row={row} onRefreshAction={() => { void mutate(); addToast("info", `${row.component} health check refreshed`); }} />
         ))}
       </section>
 
@@ -130,7 +130,7 @@ export default function SystemHealthPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(editingRule)} title="Edit Threshold Rule" onClose={() => setEditingRule(null)}>
+      <Modal open={Boolean(editingRule)} title="Edit Threshold Rule" onCloseAction={() => setEditingRule(null)}>
         {editingRule ? (
           <div className="space-y-3">
             <label className="text-sm text-slate-200">Condition<Input value={editingRule.condition} onChange={(event) => setEditingRule((prev) => prev ? { ...prev, condition: event.target.value } : prev)} /></label>

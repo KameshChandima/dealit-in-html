@@ -138,10 +138,10 @@ export default function AuctionDetailPage() {
           confirmLabel="Extend"
           confirmClassName="bg-cyan-400 hover:bg-cyan-300"
           extendDate={extendDate}
-          onExtendDateChange={setExtendDate}
+          onExtendDateChangeAction={setExtendDate}
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -155,10 +155,10 @@ export default function AuctionDetailPage() {
           confirmLabel={auction.isFeatured ? "Remove" : "Feature"}
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           featureDays={featureDays}
-          onFeatureDaysChange={setFeatureDays}
+          onFeatureDaysChangeAction={setFeatureDays}
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -189,8 +189,8 @@ export default function AuctionDetailPage() {
         confirmLabel={labelMap[dialogType]}
         confirmClassName={dialogType === "approve" ? "bg-emerald-400 hover:bg-emerald-300" : "bg-rose-500 hover:bg-rose-400"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       />
     );
   }
@@ -212,7 +212,7 @@ export default function AuctionDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div className="flex flex-wrap items-center justify-between gap-3">

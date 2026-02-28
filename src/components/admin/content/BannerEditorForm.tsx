@@ -12,14 +12,14 @@ const BLUR_DATA_URL =
 
 export function BannerEditorForm({
   initial,
-  onSubmit,
-  onCancel,
-  onDelete,
+  onSubmitAction,
+  onCancelAction,
+  onDeleteAction,
 }: {
   initial: Banner;
-  onSubmit: (value: Banner) => Promise<void>;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onSubmitAction: (value: Banner) => Promise<void>;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
 }) {
   const [value, setValue] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -40,7 +40,7 @@ export function BannerEditorForm({
         <TextArea value={value.description ?? ""} onChange={(event) => setValue((prev) => ({ ...prev, description: event.target.value }))} rows={3} />
       </label>
 
-      <FileUpload label="Banner Image Upload" accept="image/*" multiple={false} onUploaded={(files) => { if (!files[0]) return; setValue((prev) => ({ ...prev, imageUrl: URL.createObjectURL(files[0]) })); }} />
+      <FileUpload label="Banner Image Upload" accept="image/*" multiple={false} onUploadedAction={(files) => { if (!files[0]) return; setValue((prev) => ({ ...prev, imageUrl: URL.createObjectURL(files[0]) })); }} />
       {value.imageUrl && (
         <Image
           src={value.imageUrl}
@@ -110,11 +110,11 @@ export function BannerEditorForm({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={async () => { setSaving(true); try { await onSubmit(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
+        <button type="button" onClick={async () => { setSaving(true); try { await onSubmitAction(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Draft" }))} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Save as Draft</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Scheduled" }))} className="rounded-lg border border-amber-500/40 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/15">Schedule</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
-        {onDelete && <button type="button" onClick={() => void onDelete()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
+        {onDeleteAction && <button type="button" onClick={() => void onDeleteAction()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
       </div>
     </div>
   );

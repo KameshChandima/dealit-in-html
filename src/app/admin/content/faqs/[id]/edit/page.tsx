@@ -39,13 +39,13 @@ export default function EditFaqPage({ params }: Props) {
         <FaqEditorForm
           initial={faq}
           categories={categories.length ? categories : ["General"]}
-          onCancel={() => router.push("/admin/content/faqs")}
-          onDelete={async () => {
+          onCancelAction={() => router.push("/admin/content/faqs")}
+          onDeleteAction={async () => {
             await deleteFaq(faq.id);
             addToast("success", "FAQ deleted");
             router.push("/admin/content/faqs");
           }}
-          onSubmit={async (value) => {
+          onSubmitAction={async (value) => {
             await upsertFaq(value);
             addToast("success", "FAQ updated");
             router.push("/admin/content/faqs");

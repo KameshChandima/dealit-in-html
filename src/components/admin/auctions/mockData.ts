@@ -74,30 +74,30 @@ function makeActivity(index: number): AuctionActivity[] {
 }
 
 const titles = [
-  "Rolex Submariner 2024",
+  "Rolex Submariner Date 2024",
   "Omega Speedmaster Moonwatch",
-  "TAG Heuer Carrera Limited",
-  "Panerai Luminor Marina",
-  "MacBook Pro M3 Max",
-  "Vintage Leica M6 Camera",
-  "Signed Cricket Bat Collection",
-  "Diamond Tennis Bracelet",
-  "Tesla Model 3 Performance",
-  "Abstract Oil Painting Set",
-  "PlayStation 5 Pro Bundle",
-  "Louis Vuitton Trunk Classic",
+  "MacBook Pro 16-inch M3 Max",
+  "Sony Alpha a7 IV Mirrorless",
+  "iPhone 15 Pro Max Titanium",
+  "Cartier Love Bracelet Gold",
+  "Air Jordan 1 Retro High OG",
+  "Sony WH-1000XM5 Headphones",
+  "Leica M6 Classic Camera",
+  "Samsung Galaxy S24 Ultra",
 ];
 
 const conditions: AuctionCondition[] = ["new", "like_new", "used", "refurbished"];
 const statuses: AuctionStatus[] = ["active", "pending", "completed", "canceled", "draft"];
 
 const images = [
-  "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=1000&q=80",
-  "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=1000&q=80",
-  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1000&q=80",
-  "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=1000&q=80",
-  "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1000&q=80",
-  "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=1000&q=80",
+  "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000&q=80&fm=png",
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000&q=80&fm=png",
 ];
 
 export const mockAuctions: Auction[] = Array.from({ length: 24 }, (_, index) => {

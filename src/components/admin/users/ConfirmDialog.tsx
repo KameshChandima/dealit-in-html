@@ -8,8 +8,8 @@ type ConfirmDialogProps = {
   description: string;
   confirmLabel?: string;
   confirmClassName?: string;
-  onClose: () => void;
-  onConfirm: () => void;
+  onCloseAction: () => void;
+  onConfirmAction: () => void;
   loading?: boolean;
 };
 
@@ -19,8 +19,8 @@ export function ConfirmDialog({
   description,
   confirmLabel = "Confirm",
   confirmClassName = "bg-rose-500 hover:bg-rose-400",
-  onClose,
-  onConfirm,
+  onCloseAction,
+  onConfirmAction,
   loading = false,
 }: ConfirmDialogProps) {
   if (!open) return null;
@@ -40,7 +40,7 @@ export function ConfirmDialog({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCloseAction}
             className="rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
           >
             <X className="h-4 w-4" />
@@ -49,7 +49,7 @@ export function ConfirmDialog({
         <div className="mt-6 flex justify-end gap-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCloseAction}
             disabled={loading}
             className="rounded-lg border border-white/15 px-3 py-2 text-sm text-slate-200 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -57,7 +57,7 @@ export function ConfirmDialog({
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={onConfirmAction}
             disabled={loading}
             className={`rounded-lg px-3 py-2 text-sm font-semibold text-slate-950 transition ${confirmClassName} disabled:cursor-not-allowed disabled:opacity-50`}
           >

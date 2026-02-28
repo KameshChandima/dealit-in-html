@@ -28,15 +28,15 @@ export default function CreateCategoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <CategoryForm
         title="Create New Category"
         categories={getAllCategories()}
         initialValues={getCategoryFormDefaults()}
         submitLabel="Create"
-        onSubmit={onSubmit}
-        onCancel={() => router.push("/admin/categories")}
-        onPreview={() => addToast("info", "Fill form to preview")}
+        onSubmitAction={onSubmit}
+        onCancelAction={() => router.push("/admin/categories")}
+        onPreviewAction={() => addToast("info", "Fill form to preview")}
       />
     </div>
   );

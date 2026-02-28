@@ -5,10 +5,10 @@ import type { FAQ } from "./types";
 
 type Props = {
   rows: FAQ[];
-  onSave: (ids: string[]) => Promise<void>;
+  onSaveAction: (ids: string[]) => Promise<void>;
 };
 
-export function FaqReorderList({ rows, onSave }: Props) {
+export function FaqReorderList({ rows, onSaveAction }: Props) {
   const [items, setItems] = useState(rows.map((row) => row.id));
   const [dragId, setDragId] = useState<string | null>(null);
 
@@ -16,7 +16,7 @@ export function FaqReorderList({ rows, onSave }: Props) {
     <div className="rounded-xl border border-white/10 bg-[#0f1729] p-3">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-sm font-medium text-white">Drag-and-Drop Reordering</p>
-        <button type="button" className="rounded-md border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200 hover:bg-cyan-500/15" onClick={() => onSave(items)}>
+        <button type="button" className="rounded-md border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200 hover:bg-cyan-500/15" onClick={() => onSaveAction(items)}>
           Save order
         </button>
       </div>

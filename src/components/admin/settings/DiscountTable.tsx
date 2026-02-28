@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import type { DiscountCode } from "./types";
 import { StatusBadge } from "./StatusBadge";
@@ -6,14 +8,14 @@ import { formatDate, formatPercent } from "./utils";
 type Props = {
   rows: DiscountCode[];
   selectedIds: string[];
-  onToggleSelect: (id: string) => void;
-  onToggleAll: (checked: boolean) => void;
-  onClone: (id: string) => void;
-  onPauseResume: (discount: DiscountCode) => void;
-  onDelete: (id: string) => void;
+  onToggleSelectAction: (id: string) => void;
+  onToggleAllAction: (checked: boolean) => void;
+  onCloneAction: (id: string) => void;
+  onPauseResumeAction: (discount: DiscountCode) => void;
+  onDeleteAction: (id: string) => void;
 };
 
-export function DiscountTable({ rows, selectedIds, onToggleSelect, onToggleAll, onClone, onPauseResume, onDelete }: Props) {
+export function DiscountTable({ rows, selectedIds, onToggleSelectAction, onToggleAllAction, onCloneAction, onPauseResumeAction, onDeleteAction }: Props) {
   const allChecked = rows.length > 0 && rows.every((row) => selectedIds.includes(row.id));
 
   return (
@@ -22,7 +24,7 @@ export function DiscountTable({ rows, selectedIds, onToggleSelect, onToggleAll, 
         <thead className="bg-white/10 text-xs uppercase tracking-wide text-slate-300">
           <tr>
             <th className="px-3 py-2 text-left">
-              <input type="checkbox" checked={allChecked} onChange={(event) => onToggleAll(event.target.checked)} />
+              <input type="checkbox" checked={allChecked} onChange={(event) => onToggleAllAction(event.target.checked)} />
             </th>
             <th className="px-3 py-2 text-left">Code</th>
             <th className="px-3 py-2 text-left">Type</th>
@@ -38,7 +40,7 @@ export function DiscountTable({ rows, selectedIds, onToggleSelect, onToggleAll, 
           {rows.map((row, index) => (
             <tr key={row.id} className={index % 2 ? "bg-white/5" : ""}>
               <td className="px-3 py-2">
-                <input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => onToggleSelect(row.id)} />
+                <input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => onToggleSelectAction(row.id)} />
               </td>
               <td className="px-3 py-2 font-medium text-white">{row.code}</td>
               <td className="px-3 py-2 capitalize text-slate-200">{row.type.replace("_", " ")}</td>
@@ -51,9 +53,9 @@ export function DiscountTable({ rows, selectedIds, onToggleSelect, onToggleAll, 
                 <div className="flex flex-wrap gap-2">
                   <Link href={`/admin/settings/discounts/${row.id}`} className="rounded-md border border-white/20 px-2 py-1 text-xs hover:bg-white/10">View</Link>
                   <Link href={`/admin/settings/discounts/${row.id}/edit`} className="rounded-md border border-white/20 px-2 py-1 text-xs hover:bg-white/10">Edit</Link>
-                  <button type="button" onClick={() => onClone(row.id)} className="rounded-md border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200 hover:bg-cyan-500/15">Clone</button>
-                  <button type="button" onClick={() => onPauseResume(row)} className="rounded-md border border-amber-500/40 px-2 py-1 text-xs text-amber-200 hover:bg-amber-500/15">{row.status === "active" ? "Pause" : "Resume"}</button>
-                  <button type="button" onClick={() => onDelete(row.id)} className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15">Delete</button>
+                  <button type="button" onClick={() => onCloneAction(row.id)} className="rounded-md border border-cyan-500/40 px-2 py-1 text-xs text-cyan-200 hover:bg-cyan-500/15">Clone</button>
+                  <button type="button" onClick={() => onPauseResumeAction(row)} className="rounded-md border border-amber-500/40 px-2 py-1 text-xs text-amber-200 hover:bg-amber-500/15">{row.status === "active" ? "Pause" : "Resume"}</button>
+                  <button type="button" onClick={() => onDeleteAction(row.id)} className="rounded-md border border-rose-500/40 px-2 py-1 text-xs text-rose-200 hover:bg-rose-500/15">Delete</button>
                 </div>
               </td>
             </tr>

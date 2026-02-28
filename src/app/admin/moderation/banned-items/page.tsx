@@ -44,7 +44,7 @@ export default function BannedItemsPage() {
         <p className="mt-3 text-xs text-slate-400">Total banned items: {data.total}</p>
       </section>
 
-      <Modal open={openAdd} title="Add New Banned Item" onClose={() => setOpenAdd(false)}>
+      <Modal open={openAdd} title="Add New Banned Item" onCloseAction={() => setOpenAdd(false)}>
         <div className="space-y-3">
           <label className="text-sm text-slate-200">Item name/keyword<Input value={form.itemName} onChange={(e) => setForm((p) => ({ ...p, itemName: e.target.value }))} /></label>
           <label className="text-sm text-slate-200">Category<Select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}><option>Electronics</option><option>Fashion</option><option>Luxury</option><option>Chemicals</option></Select></label>

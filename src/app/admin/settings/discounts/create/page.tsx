@@ -24,8 +24,8 @@ export default function CreateDiscountPage() {
         <DiscountEditorForm
           initial={buildDefaultDiscount()}
           submitting={submitting}
-          onCancel={() => router.push("/admin/settings/discounts")}
-          onSubmit={async (payload) => {
+          onCancelAction={() => router.push("/admin/settings/discounts")}
+          onSubmitAction={async (payload) => {
             setSubmitting(true);
             try {
               const created = await createDiscount(payload);
@@ -39,7 +39,7 @@ export default function CreateDiscountPage() {
           }}
         />
       </SettingsForm>
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

@@ -93,7 +93,7 @@ export default function UserActivityReportsPage() {
         ]} />}
       >
         <div className="grid gap-3 md:grid-cols-5">
-          <DateRangeSelector value={filters.range} onChange={(range) => setFilters((prev) => ({ ...prev, range }))} />
+          <DateRangeSelector value={filters.range} onChangeAction={(range) => setFilters((prev) => ({ ...prev, range }))} />
           <label className="text-xs text-slate-300">User Type<Select value={filters.userType} onChange={(event) => setFilters((prev) => ({ ...prev, userType: event.target.value }))}><option>All</option><option>Buyers</option><option>Sellers</option></Select></label>
           <label className="text-xs text-slate-300">Country/Region<Select value={filters.region} onChange={(event) => setFilters((prev) => ({ ...prev, region: event.target.value }))}><option>All</option><option>US</option><option>CA</option><option>UK</option><option>EU</option></Select></label>
           <label className="text-xs text-slate-300">Status<Select value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}><option>All</option><option>Active</option><option>Inactive</option><option>Suspended</option><option>Banned</option></Select></label>

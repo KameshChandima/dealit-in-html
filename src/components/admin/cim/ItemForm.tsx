@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import React, { FormEvent, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { Category, ItemFormValues } from "./types";
 import { ImageUploadField } from "./ImageUploadField";
@@ -13,14 +13,14 @@ type Props = {
   sellers: string[];
   initialValues: ItemFormValues;
   submitLabel: string;
-  onSubmit: (values: ItemFormValues, mode: "save" | "publish") => Promise<void>;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
-  onDuplicate?: () => Promise<void>;
-  onPreview?: (values: ItemFormValues) => void;
+  onSubmitAction: (values: ItemFormValues, mode: "save" | "publish") => Promise<void>;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
+  onDuplicateAction?: () => Promise<void>;
+  onPreviewAction?: (values: ItemFormValues) => void;
 };
 
-export function ItemForm({ title, categories, sellers, initialValues, submitLabel, onSubmit, onCancel, onDelete, onDuplicate, onPreview }: Props) {
+export function ItemForm({ title, categories, sellers, initialValues, submitLabel, onSubmitAction, onCancelAction, onDeleteAction, onDuplicateAction, onPreviewAction }: Props) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Partial<Record<keyof ItemFormValues, string>>>({});
   const [loading, setLoading] = useState(false);
@@ -39,7 +39,7 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
     if (Object.keys(nextErrors).length) return;
     setLoading(true);
     try {
-      await onSubmit(values, mode);
+      await onSubmitAction(values, mode);
     } finally {
       setLoading(false);
     }
@@ -51,20 +51,20 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
   }
 
   async function handleDelete() {
-    if (!onDelete) return;
+    if (!onDeleteAction) return;
     setDeleting(true);
     try {
-      await onDelete();
+      await onDeleteAction();
     } finally {
       setDeleting(false);
     }
   }
 
   async function handleDuplicate() {
-    if (!onDuplicate) return;
+    if (!onDuplicateAction) return;
     setDuplicating(true);
     try {
-      await onDuplicate();
+      await onDuplicateAction();
     } finally {
       setDuplicating(false);
     }
@@ -78,7 +78,7 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
           <p className="mt-1 text-sm text-slate-400">Manage item media, specs, inventory, shipping, and tags.</p>
         </div>
         <div className="flex gap-2">
-          {onPreview ? <button type="button" onClick={() => onPreview(values)} className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-200">Preview</button> : null}
+          {onPreviewAction ? <button type="button" onClick={() => onPreviewAction(values)} className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-200">Preview</button> : null}
           <button type="button" onClick={() => { setValues(initialValues); setErrors({}); }} className="rounded-lg border border-white/20 px-3 py-2 text-sm text-slate-200">Reset Form</button>
         </div>
       </div>
@@ -96,8 +96,8 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
       <ImageUploadField
         primaryImage={values.primaryImage}
         additionalImages={values.additionalImages}
-        onPrimaryChange={(v) => setField("primaryImage", v)}
-        onAdditionalChange={(v) => setField("additionalImages", v)}
+        onPrimaryChangeAction={(v) => setField("primaryImage", v)}
+        onAdditionalChangeAction={(v) => setField("additionalImages", v)}
         error={errors.primaryImage || errors.additionalImages}
       />
 
@@ -110,7 +110,7 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
         <Field label="Weight Unit"><select value={values.weightUnit} onChange={(e) => setField("weightUnit", e.target.value as "kg" | "g")} className={inputClass()}><option className="bg-[#0c1426]" value="kg">kg</option><option className="bg-[#0c1426]" value="g">g</option></select></Field>
       </section>
 
-      <SpecificationFields value={values.specs} onChange={(next) => setField("specs", next)} />
+      <SpecificationFields value={values.specs} onChangeAction={(next) => setField("specs", next)} />
 
       <section className="grid gap-4 sm:grid-cols-3">
         <Field label="Quantity Available" error={errors.quantityAvailable}><input type="number" value={values.quantityAvailable} onChange={(e) => setField("quantityAvailable", Number(e.target.value))} className={inputClass(errors.quantityAvailable)} /></Field>
@@ -134,9 +134,9 @@ export function ItemForm({ title, categories, sellers, initialValues, submitLabe
       </section>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200">Cancel</button>
-        {onDuplicate ? <button type="button" onClick={handleDuplicate} disabled={duplicating} className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-200">{duplicating ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Duplicate"}</button> : null}
-        {onDelete ? <button type="button" onClick={handleDelete} disabled={deleting} className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-200">{deleting ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Delete"}</button> : null}
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200">Cancel</button>
+        {onDuplicateAction ? <button type="button" onClick={handleDuplicate} disabled={duplicating} className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2 text-sm text-violet-200">{duplicating ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Duplicate"}</button> : null}
+        {onDeleteAction ? <button type="button" onClick={handleDelete} disabled={deleting} className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-200">{deleting ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Delete"}</button> : null}
         <button type="submit" disabled={loading || !dirty} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950">{loading ? "Saving..." : submitLabel}</button>
         <button type="button" onClick={() => void submit("publish")} disabled={loading} className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950">Save & Publish</button>
       </div>

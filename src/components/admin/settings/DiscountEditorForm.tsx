@@ -8,12 +8,12 @@ import { generateDiscountCode, validateDiscountCode } from "./utils";
 
 type Props = {
   initial: DiscountCode;
-  onSubmit: (payload: DiscountCode) => Promise<void>;
-  onCancel: () => void;
+  onSubmitAction: (payload: DiscountCode) => Promise<void>;
+  onCancelAction: () => void;
   submitting: boolean;
 };
 
-export function DiscountEditorForm({ initial, onSubmit, onCancel, submitting }: Props) {
+export function DiscountEditorForm({ initial, onSubmitAction, onCancelAction, submitting }: Props) {
   const [values, setValues] = useState<DiscountCode>(initial);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -35,7 +35,7 @@ export function DiscountEditorForm({ initial, onSubmit, onCancel, submitting }: 
     const issues = validateDiscountCode(values);
     setErrors(issues);
     if (issues.length) return;
-    await onSubmit(values);
+    await onSubmitAction(values);
   }
 
   return (
@@ -242,7 +242,7 @@ export function DiscountEditorForm({ initial, onSubmit, onCancel, submitting }: 
         <button type="submit" disabled={submitting} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-60">
           {submitting ? "Saving..." : "Save"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">
           Cancel
         </button>
       </div>

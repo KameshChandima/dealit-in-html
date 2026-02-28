@@ -202,7 +202,7 @@ export default function PaymentMethodsPage() {
         </SettingsForm>
       </div>
 
-      <Modal open={methodModal.open} title="Payment Method Configuration" onClose={() => setMethodModal({ open: false, method: emptyMethod })}>
+      <Modal open={methodModal.open} title="Payment Method Configuration" onCloseAction={() => setMethodModal({ open: false, method: emptyMethod })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Payment Method Name"><Input value={methodModal.method.name} onChange={(event) => setMethodModal((prev) => ({ ...prev, method: { ...prev.method, name: event.target.value } }))} /></FieldLabel>
@@ -220,7 +220,7 @@ export default function PaymentMethodsPage() {
         </div>
       </Modal>
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

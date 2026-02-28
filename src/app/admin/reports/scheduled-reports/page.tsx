@@ -200,7 +200,7 @@ export default function ScheduledReportsPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(selectedId)} title="Edit Scheduled Report" onClose={() => setSelectedId(null)}>
+      <Modal open={Boolean(selectedId)} title="Edit Scheduled Report" onCloseAction={() => setSelectedId(null)}>
         {selectedReport ? (
           <div className="space-y-3">
             <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-sm text-slate-300">

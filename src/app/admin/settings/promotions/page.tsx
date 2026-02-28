@@ -73,12 +73,12 @@ export default function PromotionsPage() {
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((row) => (
-            <PromotionCard key={row.id} item={row} onEdit={(item) => setModal({ open: true, item })} onDelete={(id) => setDeleteId(id)} onPreview={(item) => setPreview(item)} />
+            <PromotionCard key={row.id} item={row} onEditAction={(item) => setModal({ open: true, item })} onDeleteAction={(id) => setDeleteId(id)} onPreviewAction={(item) => setPreview(item)} />
           ))}
         </div>
       </SettingsForm>
 
-      <Modal open={modal.open} title={`${modal.item.id ? "Edit" : "Add"} Package`} onClose={() => setModal({ open: false, item: buildDefaultPromotion() })}>
+      <Modal open={modal.open} title={`${modal.item.id ? "Edit" : "Add"} Package`} onCloseAction={() => setModal({ open: false, item: buildDefaultPromotion() })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Package name"><Input value={modal.item.name} onChange={(event) => setModal((prev) => ({ ...prev, item: { ...prev.item, name: event.target.value } }))} /></FieldLabel>
@@ -94,7 +94,7 @@ export default function PromotionsPage() {
         </div>
       </Modal>
 
-      <Modal open={Boolean(preview)} title="Package Preview" onClose={() => setPreview(null)}>
+      <Modal open={Boolean(preview)} title="Package Preview" onCloseAction={() => setPreview(null)}>
         {preview && (
           <div className="space-y-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-sm">
             <p className="text-lg font-semibold text-white">{preview.name}</p>
@@ -113,8 +113,8 @@ export default function PromotionsPage() {
         title="Delete Package"
         description="Delete this promotion package?"
         confirmLabel="Delete"
-        onClose={() => setDeleteId(null)}
-        onConfirm={async () => {
+        onCloseAction={() => setDeleteId(null)}
+        onConfirmAction={async () => {
           if (!deleteId) return;
           await deletePromotion(deleteId);
           setRows((prev) => prev.filter((row) => row.id !== deleteId));
@@ -123,7 +123,7 @@ export default function PromotionsPage() {
         }}
       />
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

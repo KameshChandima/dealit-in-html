@@ -22,8 +22,8 @@ export default function CreateAnnouncementPage() {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <AnnouncementEditorForm
           initial={buildDefaultAnnouncement()}
-          onCancel={() => router.push("/admin/content/announcements")}
-          onSubmit={async (value) => {
+          onCancelAction={() => router.push("/admin/content/announcements")}
+          onSubmitAction={async (value) => {
             await upsertAnnouncement(value);
             addToast("success", "Announcement created");
             router.push("/admin/content/announcements");

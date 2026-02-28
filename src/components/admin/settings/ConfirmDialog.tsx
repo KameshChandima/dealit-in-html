@@ -1,3 +1,5 @@
+"use client";
+
 import { AlertTriangle, X } from "lucide-react";
 
 type Props = {
@@ -5,8 +7,8 @@ type Props = {
   title: string;
   description: string;
   confirmLabel?: string;
-  onConfirm: () => void;
-  onClose: () => void;
+  onConfirmAction: () => void;
+  onCloseAction: () => void;
   loading?: boolean;
 };
 
@@ -15,8 +17,8 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = "Confirm",
-  onConfirm,
-  onClose,
+  onConfirmAction,
+  onCloseAction,
   loading = false,
 }: Props) {
   if (!open) return null;
@@ -34,17 +36,17 @@ export function ConfirmDialog({
               <p className="mt-1 text-sm text-slate-400">{description}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white">
+          <button type="button" onClick={onCloseAction} className="rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-white">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10" disabled={loading}>
+          <button type="button" onClick={onCloseAction} className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10" disabled={loading}>
             Cancel
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={onConfirmAction}
             className="rounded-lg bg-rose-500 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-rose-400 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={loading}
           >

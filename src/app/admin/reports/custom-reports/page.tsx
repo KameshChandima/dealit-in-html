@@ -89,7 +89,7 @@ export default function CustomReportsPage() {
       />
       <ReportsSubnav />
 
-      <ReportBuilder onGenerate={handleGenerate} onSaveTemplate={handleSaveTemplate} />
+      <ReportBuilder onGenerateAction={handleGenerate} onSaveTemplateAction={handleSaveTemplate} />
 
       <section className="mt-5 rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <p className="mb-3 text-sm font-semibold text-white">Saved Templates</p>

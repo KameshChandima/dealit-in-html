@@ -149,7 +149,7 @@ export default function FraudDetectionPage() {
         <div className="mt-3 overflow-x-auto rounded-xl border border-white/10"><table className="min-w-full text-sm"><thead className="bg-white/10 text-xs uppercase tracking-wide text-slate-300"><tr><th className="px-3 py-2 text-left">Fraud Type</th><th className="px-3 py-2 text-left">Count</th><th className="px-3 py-2 text-left">Amount Loss</th><th className="px-3 py-2 text-left">Detection Rate</th><th className="px-3 py-2 text-left">Resolution Rate</th></tr></thead><tbody>{dashboard.fraudTypeAnalytics.map((row, idx) => <tr key={row.label} className={idx % 2 ? "bg-white/5" : ""}><td className="px-3 py-2 text-slate-200">{row.label}</td><td className="px-3 py-2 text-slate-300">{row.value}</td><td className="px-3 py-2 text-slate-300">{formatCurrency(row.value * 480)}</td><td className="px-3 py-2 text-slate-300">{(86 - idx * 4).toFixed(1)}%</td><td className="px-3 py-2 text-slate-300">{(74 - idx * 3).toFixed(1)}%</td></tr>)}</tbody></table></div>
       </section>
 
-      <Modal open={Boolean(addBlacklistModal)} title="Add to Blacklist" onClose={() => setAddBlacklistModal(null)}>
+      <Modal open={Boolean(addBlacklistModal)} title="Add to Blacklist" onCloseAction={() => setAddBlacklistModal(null)}>
         <div className="space-y-3">
           <Input value={blacklistValue} onChange={(event) => setBlacklistValue(event.target.value)} placeholder="IP / domain / payment identifier" />
           <Input value={blacklistReason} onChange={(event) => setBlacklistReason(event.target.value)} placeholder="Reason" />

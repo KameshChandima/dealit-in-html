@@ -156,15 +156,15 @@ export default function DiscountDetailPage({ params }: Props) {
         title="Delete Discount"
         description="Delete this discount permanently?"
         confirmLabel="Delete"
-        onClose={() => setConfirmDelete(false)}
-        onConfirm={async () => {
+        onCloseAction={() => setConfirmDelete(false)}
+        onConfirmAction={async () => {
           await deleteDiscount(discount.id);
           setConfirmDelete(false);
           addToast("success", "Discount deleted");
         }}
       />
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

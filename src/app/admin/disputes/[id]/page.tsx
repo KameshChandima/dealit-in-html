@@ -104,7 +104,7 @@ export default function DisputeDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ActionModal
         open={dialog.type !== "none"}
         title="Confirm Action"
@@ -112,8 +112,8 @@ export default function DisputeDetailPage() {
         confirmLabel="Confirm"
         confirmClassName="bg-cyan-400 hover:bg-cyan-300"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {dialog.type === "updateStatus" ? (
           <select value={targetStatus} onChange={(e) => setTargetStatus(e.target.value as Dispute["status"])} className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white">
@@ -177,7 +177,7 @@ export default function DisputeDetailPage() {
         ) : null}
 
         {tab === "communications" ? (
-          <NotesSection messages={dispute.messages} onAdd={async (message, internalOnly) => {
+          <NotesSection messages={dispute.messages} onAddAction={async (message, internalOnly) => {
             const next = await addDisputeNote(dispute.id, message, internalOnly);
             setDispute(next);
             addToast("success", "Note added");

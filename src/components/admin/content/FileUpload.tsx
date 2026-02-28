@@ -13,12 +13,12 @@ export function FileUpload({
   label,
   accept,
   multiple = true,
-  onUploaded,
+  onUploadedAction,
 }: {
   label: string;
   accept?: string;
   multiple?: boolean;
-  onUploaded: (files: File[]) => void;
+  onUploadedAction: (files: File[]) => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [items, setItems] = useState<UploadItem[]>([]);
@@ -28,7 +28,7 @@ export function FileUpload({
     const files = Array.from(fileList);
     const next = files.map((file) => ({ id: `${file.name}-${Date.now()}`, name: file.name, url: URL.createObjectURL(file), progress: 0 }));
     setItems((prev) => [...next, ...prev]);
-    onUploaded(files);
+    onUploadedAction(files);
     next.forEach((item, index) => {
       let progress = 0;
       const timer = window.setInterval(() => {

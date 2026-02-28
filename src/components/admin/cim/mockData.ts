@@ -62,12 +62,15 @@ const tagBank: Tag[] = [
 ];
 
 const imagePool = [
-  "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900&q=80",
-  "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=900&q=80",
-  "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80",
-  "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=900&q=80",
-  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80",
-  "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=900&q=80",
+  "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900&q=80&fm=png", // Rolex Watch
+  "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=900&q=80&fm=png", // Camera
+  "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=900&q=80&fm=png", // Running Shoes
+  "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=900&q=80&fm=png", // Modern Watch
+  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80&fm=png", // Nike Shoes
+  "https://images.unsplash.com/photo-1518546305927-5a555bb7020d?w=900&q=80&fm=png", // Ring/Jewelry
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80&fm=png", // Headphones
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=80&fm=png", // Headphones (reused to avoid 404)
+  "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=900&q=80&fm=png", // MacBook
 ];
 
 const sellers = [
@@ -162,25 +165,27 @@ const childCategories: Category[] = rootCategories.flatMap((parent, pIndex) =>
 export const mockCategories: Category[] = [...rootCategories, ...childCategories];
 
 function buildSpecs(category: string, idx: number): Specification[] {
+  const brands = ["Rolex", "Apple", "Sony", "Nike", "Cartier", "Samsung"];
+  const brand = brands[idx % brands.length];
   return [
-    { id: `SP-${idx}-1`, key: "Brand", value: ["Rolex", "Omega", "Apple", "Sony", "Tesla", "Nike"][idx % 6] },
-    { id: `SP-${idx}-2`, key: "Model", value: `M-${100 + idx}` },
-    { id: `SP-${idx}-3`, key: "Color", value: ["Black", "Silver", "Blue", "White", "Green"][idx % 5] },
+    { id: `SP-${idx}-1`, key: "Brand", value: brand },
+    { id: `SP-${idx}-2`, key: "Authenticity", value: "Verified" },
+    { id: `SP-${idx}-3`, key: "Color", value: ["Black", "Space Gray", "Silver", "Gold", "Navy"][idx % 5] },
     { id: `SP-${idx}-4`, key: "Category", value: category },
   ];
 }
 
 const itemTitles = [
-  "Rolex Submariner",
-  "Omega Seamaster",
-  "MacBook Pro M3",
-  "Leica Camera",
-  "Tesla Model 3",
-  "Diamond Bracelet",
-  "Gaming Console Pro",
-  "Vintage Artwork",
-  "Designer Handbag",
-  "Signed Cricket Bat",
+  "Rolex Submariner Date",
+  "Omega Speedmaster Moonwatch",
+  "MacBook Pro M3 Max 16-inch",
+  "Sony Alpha a7 IV Camera",
+  "iPhone 15 Pro Titanium",
+  "Cartier Love Bracelet",
+  "Air Jordan 1 Retro High",
+  "Sony WH-1000XM5 Headphones",
+  "Leica M6 Classic Camera",
+  "Samsung Galaxy S24 Ultra",
 ];
 
 export const mockItems: Item[] = Array.from({ length: 80 }, (_, index) => {
@@ -219,8 +224,8 @@ export const mockItems: Item[] = Array.from({ length: 80 }, (_, index) => {
       isPrimary: imgIdx === 0,
     })),
     specifications: buildSpecs(category.name, index),
-    brand: ["Rolex", "Apple", "Sony", "TAG Heuer", "Panerai"][index % 5],
-    model: `Model-${index + 10}`,
+    brand: ["Rolex", "Apple", "Sony", "Nike", "Cartier", "Samsung"][index % 6],
+    model: ["2024 Edition", "Latest Model", "Series 9", "Ultra High"][index % 4],
     color: ["Black", "Blue", "Silver", "Gold", "Green"][index % 5],
     size: ["S", "M", "L", "XL"][index % 4],
     weight: 0.5 + (index % 7) * 0.2,

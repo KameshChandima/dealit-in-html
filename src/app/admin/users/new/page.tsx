@@ -30,14 +30,14 @@ export default function NewUserPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <UserForm
         title="Create New User"
         submitLabel="Create User"
         initialValues={buildDefaultUserFormValues()}
-        onSubmit={handleSubmit}
-        onCancel={() => router.push("/admin/users")}
-        onResetPassword={handleResetPassword}
+        onSubmitAction={handleSubmit}
+        onCancelAction={() => router.push("/admin/users")}
+        onResetPasswordAction={handleResetPassword}
       />
     </div>
   );

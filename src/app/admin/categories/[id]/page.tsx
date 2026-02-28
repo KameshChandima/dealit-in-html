@@ -98,8 +98,8 @@ export default function CategoryDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
-      <ActionModal open={deleteOpen} title="Delete Category" description="This action cannot be undone." confirmLabel="Delete" loading={deleteLoading} onClose={() => setDeleteOpen(false)} onConfirm={onDelete} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
+      <ActionModal open={deleteOpen} title="Delete Category" description="This action cannot be undone." confirmLabel="Delete" loading={deleteLoading} onCloseAction={() => setDeleteOpen(false)} onConfirmAction={onDelete} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/categories" className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to categories</Link>

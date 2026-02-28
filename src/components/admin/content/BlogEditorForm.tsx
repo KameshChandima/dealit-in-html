@@ -8,14 +8,14 @@ import { slugify } from "./utils";
 
 export function BlogEditorForm({
   initial,
-  onSubmit,
-  onCancel,
-  onDelete,
+  onSubmitAction,
+  onCancelAction,
+  onDeleteAction,
 }: {
   initial: BlogPost;
-  onSubmit: (value: BlogPost) => Promise<void>;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onSubmitAction: (value: BlogPost) => Promise<void>;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
 }) {
   const [value, setValue] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -41,7 +41,7 @@ export function BlogEditorForm({
         <TextArea rows={3} value={value.excerpt} onChange={(event) => setValue((prev) => ({ ...prev, excerpt: event.target.value }))} />
       </label>
 
-      <RichTextEditor value={value.body} onChange={(body) => setValue((prev) => ({ ...prev, body }))} minRows={10} />
+      <RichTextEditor value={value.body} onChangeAction={(body) => setValue((prev) => ({ ...prev, body }))} minRows={10} />
 
       <div className="grid gap-3 md:grid-cols-2">
         <label className="text-sm text-slate-200">Tags (comma separated)
@@ -53,9 +53,9 @@ export function BlogEditorForm({
       </div>
 
       <div className="flex gap-2">
-        <button type="button" onClick={async () => { setSaving(true); try { await onSubmit(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
-        {onDelete && <button type="button" onClick={() => void onDelete()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
+        <button type="button" onClick={async () => { setSaving(true); try { await onSubmitAction(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
+        {onDeleteAction && <button type="button" onClick={() => void onDeleteAction()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
       </div>
     </div>
   );

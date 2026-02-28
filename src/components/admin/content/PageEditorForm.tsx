@@ -11,12 +11,12 @@ import { slugify } from "./utils";
 type Props = {
   initial: Page;
   parentOptions: Array<{ id: string; title: string }>;
-  onSubmit: (value: Page) => Promise<void>;
-  onDelete?: () => Promise<void>;
-  onCancel: () => void;
+  onSubmitAction: (value: Page) => Promise<void>;
+  onDeleteAction?: () => Promise<void>;
+  onCancelAction: () => void;
 };
 
-export function PageEditorForm({ initial, parentOptions, onSubmit, onDelete, onCancel }: Props) {
+export function PageEditorForm({ initial, parentOptions, onSubmitAction, onDeleteAction, onCancelAction }: Props) {
   const [value, setValue] = useState<Page>(initial);
   const [saving, setSaving] = useState(false);
   const [autosaveAt, setAutosaveAt] = useState<string>("");
@@ -39,7 +39,7 @@ export function PageEditorForm({ initial, parentOptions, onSubmit, onDelete, onC
   async function submit() {
     setSaving(true);
     try {
-      await onSubmit(value);
+      await onSubmitAction(value);
     } finally {
       setSaving(false);
     }
@@ -65,7 +65,7 @@ export function PageEditorForm({ initial, parentOptions, onSubmit, onDelete, onC
         </label>
       </div>
 
-      <RichTextEditor value={value.content} onChange={(content) => setValue((prev) => ({ ...prev, content }))} />
+      <RichTextEditor value={value.content} onChangeAction={(content) => setValue((prev) => ({ ...prev, content }))} />
       <p className="text-xs text-slate-400">Auto-save indicator: {autosaveAt ? `saved at ${autosaveAt}` : "waiting..."}</p>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -120,8 +120,8 @@ export function PageEditorForm({ initial, parentOptions, onSubmit, onDelete, onC
         <button type="button" onClick={submit} disabled={saving} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-60">{saving ? "Saving..." : "Save"}</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Draft" }))} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Save as Draft</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Scheduled" }))} className="rounded-lg border border-amber-500/40 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/15">Schedule</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
-        {onDelete && <button type="button" onClick={() => void onDelete()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
+        {onDeleteAction && <button type="button" onClick={() => void onDeleteAction()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
       </div>
     </div>
   );

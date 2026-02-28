@@ -214,8 +214,8 @@ export default function AdminUsersPage() {
           confirmLabel="Suspend"
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -228,8 +228,8 @@ export default function AdminUsersPage() {
           confirmLabel="Ban User"
           confirmClassName="bg-rose-500 hover:bg-rose-400"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -242,8 +242,8 @@ export default function AdminUsersPage() {
           confirmLabel="Delete User"
           confirmClassName="bg-rose-500 hover:bg-rose-400"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -256,8 +256,8 @@ export default function AdminUsersPage() {
           confirmLabel="Reset Password"
           confirmClassName="bg-cyan-400 hover:bg-cyan-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -271,8 +271,8 @@ export default function AdminUsersPage() {
           confirmLabel="Suspend Selected"
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -284,8 +284,8 @@ export default function AdminUsersPage() {
           description={`Ban ${selectedIds.length} selected users?`}
           confirmLabel="Ban Selected"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         />
       );
     }
@@ -297,8 +297,8 @@ export default function AdminUsersPage() {
         description={`Delete ${selectedIds.length} selected users? This cannot be undone.`}
         confirmLabel="Delete Selected"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       />
     );
   }
@@ -308,7 +308,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -452,15 +452,15 @@ export default function AdminUsersPage() {
           <UserTable
             users={users}
             selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onToggleSelectAll={toggleSelectAll}
+            onToggleSelectAction={toggleSelect}
+            onToggleSelectAllAction={toggleSelectAll}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={sortByColumn}
-            onSuspend={(user) => setDialog({ type: "suspend", user })}
-            onBan={(user) => setDialog({ type: "ban", user })}
-            onResetPassword={(user) => setDialog({ type: "reset", user })}
-            onDelete={(user) => setDialog({ type: "delete", user })}
+            onSortAction={sortByColumn}
+            onSuspendAction={(user) => setDialog({ type: "suspend", user })}
+            onBanAction={(user) => setDialog({ type: "ban", user })}
+            onResetPasswordAction={(user) => setDialog({ type: "reset", user })}
+            onDeleteAction={(user) => setDialog({ type: "delete", user })}
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">

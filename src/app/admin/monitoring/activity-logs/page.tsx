@@ -87,7 +87,7 @@ export default function ActivityLogsPage() {
             <Input value={filters.component} onChange={(event) => setFilters((prev) => ({ ...prev, component: event.target.value, page: 1 }))} placeholder="192.168" />
           </label>
         </div>
-        <div className="mt-3"><DateRangeSelector value={range} onChange={(next) => { setRange(next); setFilters((prev) => ({ ...prev, page: 1 })); }} /></div>
+        <div className="mt-3"><DateRangeSelector value={range} onChangeAction={(next) => { setRange(next); setFilters((prev) => ({ ...prev, page: 1 })); }} /></div>
       </section>
 
       <section className="mb-4 rounded-xl border border-white/10 bg-[#0f1729] p-4">
@@ -125,7 +125,7 @@ export default function ActivityLogsPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(selected)} title="Log Details" onClose={() => setSelected(null)}>
+      <Modal open={Boolean(selected)} title="Log Details" onCloseAction={() => setSelected(null)}>
         {selected ? (
           <div className="space-y-2 text-sm text-slate-300">
             <p><span className="text-slate-400">Timestamp:</span> {formatDateTime(selected.timestamp)}</p>

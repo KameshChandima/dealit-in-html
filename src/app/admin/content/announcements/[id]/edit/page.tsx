@@ -36,13 +36,13 @@ export default function EditAnnouncementPage({ params }: Props) {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <AnnouncementEditorForm
           initial={announcement}
-          onCancel={() => router.push("/admin/content/announcements")}
-          onDelete={async () => {
+          onCancelAction={() => router.push("/admin/content/announcements")}
+          onDeleteAction={async () => {
             await deleteAnnouncement(announcement.id);
             addToast("success", "Announcement deleted");
             router.push("/admin/content/announcements");
           }}
-          onSubmit={async (value) => {
+          onSubmitAction={async (value) => {
             await upsertAnnouncement(value);
             addToast("success", "Announcement updated");
             router.push("/admin/content/announcements");

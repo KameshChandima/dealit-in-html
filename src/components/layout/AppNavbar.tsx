@@ -970,12 +970,12 @@ function ProfileEditModal({
   isOpen,
   onClose,
   profile,
-  onSave,
+  onSaveAction,
 }: {
   isOpen: boolean;
   onClose: () => void;
   profile: UserProfile;
-  onSave: (next: UserProfile) => void;
+  onSaveAction: (next: UserProfile) => void;
 }) {
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
@@ -999,7 +999,7 @@ function ProfileEditModal({
       onCtaClick={() => {
         const nextName = name.trim() || profile.name;
         const nextEmail = email.trim() || profile.email;
-        onSave({
+        onSaveAction({
           ...profile,
           name: nextName,
           email: nextEmail,
@@ -2114,7 +2114,7 @@ export default function AppNavbar() {
         isOpen={profileModalOpen}
         onClose={() => setProfileModalOpen(false)}
         profile={profile}
-        onSave={setProfile}
+        onSaveAction={setProfile}
       />
       {landingPopupConfig && (
         <SimpleModal

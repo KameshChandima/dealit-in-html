@@ -42,8 +42,8 @@ export default function EditDiscountPage({ params }: Props) {
         <DiscountEditorForm
           initial={discount}
           submitting={submitting}
-          onCancel={() => router.push(`/admin/settings/discounts/${discount.id}`)}
-          onSubmit={async (payload) => {
+          onCancelAction={() => router.push(`/admin/settings/discounts/${discount.id}`)}
+          onSubmitAction={async (payload) => {
             setSubmitting(true);
             try {
               const updated = await updateDiscount(discount.id, payload);
@@ -57,7 +57,7 @@ export default function EditDiscountPage({ params }: Props) {
           }}
         />
       </SettingsForm>
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

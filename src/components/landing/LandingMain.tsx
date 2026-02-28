@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import HeroSection from "./HeroSection";
 import LiveLots, { type Item } from "./LiveLots";
 //import WinningMomentsCarousel from "./WinningMomentsCarousel";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { getAllItems } from "@/components/admin/cim/api";
 
@@ -153,10 +153,24 @@ function Section({
 
 export default function LandingMain() {
     const [active, setActive] = useState(0);
-    const [baseNow] = useState(() => Date.now());
+    const [items, setItems] = useState<Item[]>(() => [
+        { ...FALLBACK_ITEM, endAt: undefined },
+    ]);
     const [authModal, setAuthModal] = useState<
         "login" | "signup" | "quick" | null
     >(null);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const baseNow = Date.now();
+        const baseItems = buildLandingItems();
+        const normalizedBase = baseItems.length ? baseItems : [FALLBACK_ITEM];
+        const withEndAt = normalizedBase.map((x) => ({
+            ...x,
+            endAt: seededEndAt(x.id, baseNow),
+        }));
+        setItems(withEndAt);
+    }, []);
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -244,21 +258,10 @@ export default function LandingMain() {
         };
     }, [authModal]);
 
-    // Create items once with a stable base timestamp for endAt
-    const items: Item[] = useMemo(() => {
-        const baseItems = buildLandingItems();
-        const normalizedBase = baseItems.length ? baseItems : [FALLBACK_ITEM];
-        return normalizedBase.map((x) => ({
-            ...x,
-            endAt: seededEndAt(x.id, baseNow),
-        }));
-    }, [baseNow]);
-
-    const hotDealItem = useMemo(
+    const current = useMemo(
         () => items.find((item) => item.tag.toLowerCase() === "hot") ?? items[0],
         [items]
     );
-    const current = hotDealItem;
 
     const modalWidth =
         authModal === "signup"
@@ -345,7 +348,7 @@ export default function LandingMain() {
                         >
                             <div
                                 className={[
-                                    "auth-modal-scroll relative w-full overflow-visible rounded-2xl",
+                                    "relative w-full overflow-visible rounded-2xl",
                                     "max-h-[88dvh] lg:max-h-[90dvh]",
                                     "sm:rounded-3xl sm:h-auto",
                                     modalWidth,
@@ -380,17 +383,6 @@ export default function LandingMain() {
                     </div>,
                     document.body
                 )}
-            <style jsx global>{`
-                .auth-modal-scroll {
-                    -ms-overflow-style: none;
-                    scrollbar-width: none;
-                }
-                .auth-modal-scroll::-webkit-scrollbar {
-                    width: 0;
-                    height: 0;
-                    display: none;
-                }
-            `}</style>
         </>
     );
 }

@@ -9,14 +9,14 @@ const locations = ["Homepage", "Header Banner", "Footer Banner", "User Dashboard
 
 export function AnnouncementEditorForm({
   initial,
-  onSubmit,
-  onCancel,
-  onDelete,
+  onSubmitAction,
+  onCancelAction,
+  onDeleteAction,
 }: {
   initial: Announcement;
-  onSubmit: (value: Announcement) => Promise<void>;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
+  onSubmitAction: (value: Announcement) => Promise<void>;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
 }) {
   const [value, setValue] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -37,7 +37,7 @@ export function AnnouncementEditorForm({
         </label>
       </div>
 
-      <RichTextEditor value={value.content} onChange={(content) => setValue((prev) => ({ ...prev, content }))} minRows={8} />
+      <RichTextEditor value={value.content} onChangeAction={(content) => setValue((prev) => ({ ...prev, content }))} minRows={8} />
 
       <div className="rounded-lg border border-white/10 bg-white/5 p-3">
         <p className="mb-2 text-sm text-slate-200">Display Location</p>
@@ -96,11 +96,11 @@ export function AnnouncementEditorForm({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={async () => { setSaving(true); try { await onSubmit(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
+        <button type="button" onClick={async () => { setSaving(true); try { await onSubmitAction(value); } finally { setSaving(false); } }} className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300">{saving ? "Saving..." : "Save"}</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Draft" }))} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Save as Draft</button>
         <button type="button" onClick={() => setValue((prev) => ({ ...prev, status: "Scheduled" }))} className="rounded-lg border border-amber-500/40 px-4 py-2 text-sm text-amber-200 hover:bg-amber-500/15">Schedule</button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
-        {onDelete && <button type="button" onClick={() => void onDelete()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10">Cancel</button>
+        {onDeleteAction && <button type="button" onClick={() => void onDeleteAction()} className="rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-200 hover:bg-rose-500/15">Delete</button>}
       </div>
 
       <TextArea readOnly rows={2} value={`${value.icon} Preview: ${value.title || "Announcement"}`} className="border-transparent bg-transparent text-sm" />

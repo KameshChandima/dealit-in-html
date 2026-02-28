@@ -77,7 +77,7 @@ export default function ReportedContentPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(assignModal)} title="Assign Moderator" onClose={() => setAssignModal(null)}>
+      <Modal open={Boolean(assignModal)} title="Assign Moderator" onCloseAction={() => setAssignModal(null)}>
         <div className="space-y-3">
           <label className="text-sm text-slate-200">Moderator<Select value={assignee} onChange={(e) => setAssignee(e.target.value)}><option>Alex Johnson</option><option>Mia Patel</option><option>Noah Kim</option><option>Priya Singh</option></Select></label>
           <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300" onClick={async () => { if (!assignModal) return; await updateReportedContent(assignModal, { assignedModerator: assignee, status: "UnderReview" }); await mutate(); setAssignModal(null); addToast("success", "Moderator assigned"); }}>Assign</button>

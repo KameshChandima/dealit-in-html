@@ -78,7 +78,7 @@ export default function AppealDetailPage() {
         <article className="rounded-xl border border-white/10 bg-[#0f1729] p-4"><p className="mb-2 text-sm font-semibold text-white">Similar Appeals</p><div className="space-y-2 text-xs">{similarAppeals.map((s) => <div key={s.id} className="rounded-lg border border-white/10 bg-white/5 p-2 text-slate-300">{s.id} • {s.reason}</div>)}</div></article>
       </section>
 
-      <Modal open={requestInfoModal} title="Request More Information" onClose={() => setRequestInfoModal(false)}>
+      <Modal open={requestInfoModal} title="Request More Information" onCloseAction={() => setRequestInfoModal(false)}>
         <div className="space-y-3">
           <label className="text-sm text-slate-200">Message<TextArea rows={4} placeholder="Please provide additional evidence for your appeal..." /></label>
           <button className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300" onClick={() => setRequestInfoModal(false)}>Send Request</button>

@@ -71,18 +71,18 @@ export default function EditItemPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ItemForm
         title={`Edit Item: ${item.title}`}
         categories={categories}
         sellers={sellers}
         initialValues={itemToFormValues(item)}
         submitLabel="Save Changes"
-        onSubmit={onSubmit}
-        onCancel={() => router.push(`/admin/items/${item.id}`)}
-        onDelete={onDelete}
-        onDuplicate={onDuplicate}
-        onPreview={() => addToast("info", "Preview in detail page")}
+        onSubmitAction={onSubmit}
+        onCancelAction={() => router.push(`/admin/items/${item.id}`)}
+        onDeleteAction={onDelete}
+        onDuplicateAction={onDuplicate}
+        onPreviewAction={() => addToast("info", "Preview in detail page")}
       />
     </div>
   );

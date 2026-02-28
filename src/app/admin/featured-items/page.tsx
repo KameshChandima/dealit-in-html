@@ -162,7 +162,7 @@ export default function FeaturedItemsPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ActionModal
         open={dialog.type !== "none"}
         title={dialog.type === "promote" ? "Add to Featured" : "Remove Featured"}
@@ -170,8 +170,8 @@ export default function FeaturedItemsPage() {
         confirmLabel={dialog.type === "promote" ? "Promote" : "Remove"}
         confirmClassName={dialog.type === "promote" ? "bg-cyan-400 hover:bg-cyan-300" : "bg-rose-500 hover:bg-rose-400"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {dialog.type === "promote" ? (
           <div className="space-y-2">
@@ -221,9 +221,9 @@ export default function FeaturedItemsPage() {
           <div className="rounded-xl border border-white/10 bg-[#0c1426] p-2 text-xs text-slate-400">Drag and drop rows to reorder featured priority.</div>
           <FeaturedItemsTable
             items={featuredItems}
-            onDragStart={(id) => { dragId.current = id; }}
-            onDropOn={onDropOn}
-            onDemote={(item) => setDialog({ type: "demote", item })}
+            onDragStartAction={(id) => { dragId.current = id; }}
+            onDropOnAction={onDropOn}
+            onDemoteAction={(item) => setDialog({ type: "demote", item })}
           />
           <div className="rounded-xl border border-white/10 bg-[#0c1426] p-3 text-sm text-slate-300">
             <p>Select featured rows for bulk actions:</p>

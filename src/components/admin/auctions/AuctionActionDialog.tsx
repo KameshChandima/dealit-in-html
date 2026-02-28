@@ -10,11 +10,11 @@ type AuctionActionDialogProps = {
   confirmClassName?: string;
   loading?: boolean;
   extendDate?: string;
-  onExtendDateChange?: (value: string) => void;
+  onExtendDateChangeAction?: (value: string) => void;
   featureDays?: number;
-  onFeatureDaysChange?: (value: number) => void;
-  onClose: () => void;
-  onConfirm: () => void;
+  onFeatureDaysChangeAction?: (value: number) => void;
+  onCloseAction: () => void;
+  onConfirmAction: () => void;
 };
 
 export function AuctionActionDialog({
@@ -25,11 +25,11 @@ export function AuctionActionDialog({
   confirmClassName = "bg-rose-500 hover:bg-rose-400",
   loading,
   extendDate,
-  onExtendDateChange,
+  onExtendDateChangeAction,
   featureDays,
-  onFeatureDaysChange,
-  onClose,
-  onConfirm,
+  onFeatureDaysChangeAction,
+  onCloseAction,
+  onConfirmAction,
 }: AuctionActionDialogProps) {
   if (!open) return null;
 
@@ -41,24 +41,24 @@ export function AuctionActionDialog({
             <h3 className="text-base font-semibold text-white">{title}</h3>
             <p className="mt-1 text-sm text-slate-400">{description}</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-400 hover:bg-white/10">
+          <button type="button" onClick={onCloseAction} className="rounded-md p-1 text-slate-400 hover:bg-white/10">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {onExtendDateChange ? (
+        {onExtendDateChangeAction ? (
           <label className="mt-4 block text-sm text-slate-300">
             New End Date
             <input
               type="datetime-local"
               value={extendDate ?? ""}
-              onChange={(event) => onExtendDateChange(event.target.value)}
+              onChange={(event) => onExtendDateChangeAction(event.target.value)}
               className="mt-1 w-full rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white outline-none"
             />
           </label>
         ) : null}
 
-        {onFeatureDaysChange ? (
+        {onFeatureDaysChangeAction ? (
           <label className="mt-4 block text-sm text-slate-300">
             Promote for (days)
             <input
@@ -66,7 +66,7 @@ export function AuctionActionDialog({
               value={featureDays ?? 7}
               min={1}
               max={90}
-              onChange={(event) => onFeatureDaysChange(Number(event.target.value))}
+              onChange={(event) => onFeatureDaysChangeAction(Number(event.target.value))}
               className="mt-1 w-full rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-sm text-white outline-none"
             />
           </label>
@@ -75,14 +75,14 @@ export function AuctionActionDialog({
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCloseAction}
             className="rounded-lg border border-white/15 px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
           >
             Cancel
           </button>
           <button
             type="button"
-            onClick={onConfirm}
+            onClick={onConfirmAction}
             disabled={loading}
             className={`rounded-lg px-3 py-2 text-sm font-semibold text-slate-950 disabled:opacity-60 ${confirmClassName}`}
           >

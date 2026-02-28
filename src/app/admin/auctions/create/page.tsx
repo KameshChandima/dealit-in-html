@@ -24,16 +24,16 @@ export default function CreateAuctionPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <AuctionForm
         title="Create New Auction"
         initialValues={getAuctionFormDefaults()}
         categories={getAuctionCategories()}
         sellers={getAuctionSellers()}
         submitLabel="Create Auction"
-        onSubmit={handleSubmit}
-        onCancel={() => router.push("/admin/auctions")}
-        onPreview={() => addToast("info", "Fill required fields and create to preview in detail page")}
+        onSubmitAction={handleSubmit}
+        onCancelAction={() => router.push("/admin/auctions")}
+        onPreviewAction={() => addToast("info", "Fill required fields and create to preview in detail page")}
       />
     </div>
   );

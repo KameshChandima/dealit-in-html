@@ -171,7 +171,7 @@ export default function RefundPolicyPage() {
         </SettingsForm>
       </div>
 
-      <Modal open={categoryModal.open} title={`${categoryModal.item.id ? "Edit" : "Add"} Category Policy`} onClose={() => setCategoryModal({ open: false, item: emptyCategoryPolicy })}>
+      <Modal open={categoryModal.open} title={`${categoryModal.item.id ? "Edit" : "Add"} Category Policy`} onCloseAction={() => setCategoryModal({ open: false, item: emptyCategoryPolicy })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Category"><Input value={categoryModal.item.category} onChange={(event) => setCategoryModal((prev) => ({ ...prev, item: { ...prev.item, category: event.target.value } }))} /></FieldLabel>
@@ -183,7 +183,7 @@ export default function RefundPolicyPage() {
         </div>
       </Modal>
 
-      <Modal open={sellerModal.open} title={`${sellerModal.item.id ? "Edit" : "Add"} Seller Policy`} onClose={() => setSellerModal({ open: false, item: emptySellerPolicy })}>
+      <Modal open={sellerModal.open} title={`${sellerModal.item.id ? "Edit" : "Add"} Seller Policy`} onCloseAction={() => setSellerModal({ open: false, item: emptySellerPolicy })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Seller"><Input value={sellerModal.item.seller} onChange={(event) => setSellerModal((prev) => ({ ...prev, item: { ...prev.item, seller: event.target.value } }))} /></FieldLabel>
@@ -195,7 +195,7 @@ export default function RefundPolicyPage() {
         </div>
       </Modal>
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

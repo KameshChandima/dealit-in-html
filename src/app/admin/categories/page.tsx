@@ -148,15 +148,15 @@ export default function CategoriesPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ActionModal
         open={dialog.type === "delete"}
         title="Delete Categories"
         description="This will remove categories and detach children to root."
         confirmLabel="Delete"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={() => dialog.type === "delete" ? confirmDelete(dialog.ids) : Promise.resolve()}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={() => dialog.type === "delete" ? confirmDelete(dialog.ids) : Promise.resolve()}
       />
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -212,11 +212,11 @@ export default function CategoriesPage() {
           <CategoryTree
             categories={categories}
             selectedIds={selectedIds}
-            onSelect={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
-            onSelectAll={(checked) => setSelectedIds(checked ? categories.map((c) => c.id) : [])}
-            onDragStart={(id, parentId) => { dragState.current = { id, parentId }; }}
-            onDropOn={onDropOn}
-            renderActions={(category) => (
+            onSelectAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            onSelectAllAction={(checked) => setSelectedIds(checked ? categories.map((c) => c.id) : [])}
+            onDragStartAction={(id, parentId) => { dragState.current = { id, parentId }; }}
+            onDropOnAction={onDropOn}
+            renderActionsAction={(category) => (
               <div className="flex items-center gap-1">
                 <Link href={`/admin/categories/${category.id}`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="View"><Eye className="h-4 w-4" /></Link>
                 <Link href={`/admin/categories/${category.id}/edit`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="Edit">Edit</Link>

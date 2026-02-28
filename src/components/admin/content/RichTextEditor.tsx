@@ -4,12 +4,12 @@ import { useMemo } from "react";
 
 type Props = {
   value: string;
-  onChange: (value: string) => void;
+  onChangeAction: (value: string) => void;
   placeholder?: string;
   minRows?: number;
 };
 
-export function RichTextEditor({ value, onChange, placeholder = "Write content...", minRows = 12 }: Props) {
+export function RichTextEditor({ value, onChangeAction, placeholder = "Write content...", minRows = 12 }: Props) {
   const toolbar = useMemo(() => ["Bold", "Italic", "Underline", "H1", "H2", "List", "Link", "Image"], []);
 
   return (
@@ -23,7 +23,7 @@ export function RichTextEditor({ value, onChange, placeholder = "Write content..
       </div>
       <textarea
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChangeAction(event.target.value)}
         placeholder={placeholder}
         rows={minRows}
         className="w-full rounded-b-xl bg-transparent px-3 py-3 text-sm text-slate-100 outline-none"

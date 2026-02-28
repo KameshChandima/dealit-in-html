@@ -9,14 +9,14 @@ export default function Combobox({
     label,
     value,
     options,
-    onChange,
+    onChangeAction,
     placeholder = "Select...",
     className = "",
 }: {
     label?: string;
     value: string;
     options: ComboOption[];
-    onChange: (value: string) => void;
+    onChangeAction: (value: string) => void;
     placeholder?: string;
     className?: string;
 }) {
@@ -111,7 +111,7 @@ export default function Combobox({
                                         key={o.value}
                                         type="button"
                                         onClick={() => {
-                                            onChange(o.value);
+                                            onChangeAction(o.value);
                                             close();
                                         }}
                                         className={[
