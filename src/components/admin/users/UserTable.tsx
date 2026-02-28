@@ -19,15 +19,15 @@ import { formatDate, getUserTypeLabel, initialsOf, statusStyles } from "./utils"
 type UserTableProps = {
   users: User[];
   selectedIds: string[];
-  onToggleSelect: (id: string) => void;
-  onToggleSelectAll: (checked: boolean) => void;
+  onToggleSelectAction: (id: string) => void;
+  onToggleSelectAllAction: (checked: boolean) => void;
   sortBy: PaginationParams["sortBy"];
   sortDirection: PaginationParams["sortDirection"];
-  onSort: (sortBy: PaginationParams["sortBy"]) => void;
-  onSuspend: (user: User) => void;
-  onBan: (user: User) => void;
-  onResetPassword: (user: User) => void;
-  onDelete: (user: User) => void;
+  onSortAction: (sortBy: PaginationParams["sortBy"]) => void;
+  onSuspendAction: (user: User) => void;
+  onBanAction: (user: User) => void;
+  onResetPasswordAction: (user: User) => void;
+  onDeleteAction: (user: User) => void;
 };
 
 function SortButton({
@@ -58,15 +58,15 @@ function SortButton({
 export function UserTable({
   users,
   selectedIds,
-  onToggleSelect,
-  onToggleSelectAll,
+  onToggleSelectAction,
+  onToggleSelectAllAction,
   sortBy,
   sortDirection,
-  onSort,
-  onSuspend,
-  onBan,
-  onResetPassword,
-  onDelete,
+  onSortAction,
+  onSuspendAction,
+  onBanAction,
+  onResetPasswordAction,
+  onDeleteAction,
 }: UserTableProps) {
   const allSelected = users.length > 0 && users.every((user) => selectedIds.includes(user.id));
 
@@ -80,16 +80,16 @@ export function UserTable({
                 <input
                   type="checkbox"
                   checked={allSelected}
-                  onChange={(event) => onToggleSelectAll(event.target.checked)}
+                  onChange={(event) => onToggleSelectAllAction(event.target.checked)}
                   className="h-4 w-4 rounded border-white/20 bg-transparent"
                 />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">ID</th>
               <th className="px-3 py-3">
-                <SortButton label="Name" id="name" active={sortBy === "name"} direction={sortDirection} onSort={onSort} />
+                <SortButton label="Name" id="name" active={sortBy === "name"} direction={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3">
-                <SortButton label="Email" id="email" active={sortBy === "email"} direction={sortDirection} onSort={onSort} />
+                <SortButton label="Email" id="email" active={sortBy === "email"} direction={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Phone</th>
               <th className="px-3 py-3">
@@ -98,7 +98,7 @@ export function UserTable({
                   id="status"
                   active={sortBy === "status"}
                   direction={sortDirection}
-                  onSort={onSort}
+                  onSort={onSortAction}
                 />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">User Type</th>
@@ -110,7 +110,7 @@ export function UserTable({
                   id="joinDate"
                   active={sortBy === "joinDate"}
                   direction={sortDirection}
-                  onSort={onSort}
+                  onSort={onSortAction}
                 />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Actions</th>
@@ -126,7 +126,7 @@ export function UserTable({
                     <input
                       type="checkbox"
                       checked={selectedIds.includes(user.id)}
-                      onChange={() => onToggleSelect(user.id)}
+                      onChange={() => onToggleSelectAction(user.id)}
                       className="h-4 w-4 rounded border-white/20 bg-transparent"
                     />
                   </td>
@@ -174,7 +174,7 @@ export function UserTable({
                       </Link>
                       <button
                         type="button"
-                        onClick={() => onSuspend(user)}
+                        onClick={() => onSuspendAction(user)}
                         className="rounded-md p-1.5 text-amber-300 transition hover:bg-amber-400/10"
                         title="Suspend"
                       >
@@ -182,7 +182,7 @@ export function UserTable({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onBan(user)}
+                        onClick={() => onBanAction(user)}
                         className="rounded-md p-1.5 text-rose-300 transition hover:bg-rose-400/10"
                         title="Ban"
                       >
@@ -190,7 +190,7 @@ export function UserTable({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onResetPassword(user)}
+                        onClick={() => onResetPasswordAction(user)}
                         className="rounded-md p-1.5 text-cyan-300 transition hover:bg-cyan-400/10"
                         title="Reset password"
                       >
@@ -198,7 +198,7 @@ export function UserTable({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDelete(user)}
+                        onClick={() => onDeleteAction(user)}
                         className="rounded-md p-1.5 text-rose-300 transition hover:bg-rose-400/10"
                         title="Delete"
                       >

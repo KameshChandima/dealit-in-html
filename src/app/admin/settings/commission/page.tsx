@@ -422,7 +422,7 @@ export default function CommissionSettingsPage() {
         </div>
       </div>
 
-      <Modal open={tierModal.open} title={`${tierModal.tier.id ? "Edit" : "Add"} Tier`} onClose={() => setTierModal({ open: false, tier: initialTier })}>
+      <Modal open={tierModal.open} title={`${tierModal.tier.id ? "Edit" : "Add"} Tier`} onCloseAction={() => setTierModal({ open: false, tier: initialTier })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Min Amount"><Input type="number" value={tierModal.tier.minAmount} onChange={(event) => setTierModal((prev) => ({ ...prev, tier: { ...prev.tier, minAmount: Number(event.target.value) } }))} /></FieldLabel>
@@ -433,7 +433,7 @@ export default function CommissionSettingsPage() {
         </div>
       </Modal>
 
-      <Modal open={categoryModal.open} title={`${categoryModal.row.id ? "Edit" : "Add"} Category Override`} onClose={() => setCategoryModal({ open: false, row: initialCategory })}>
+      <Modal open={categoryModal.open} title={`${categoryModal.row.id ? "Edit" : "Add"} Category Override`} onCloseAction={() => setCategoryModal({ open: false, row: initialCategory })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Category"><Input value={categoryModal.row.category} onChange={(event) => setCategoryModal((prev) => ({ ...prev, row: { ...prev.row, category: event.target.value } }))} /></FieldLabel>
@@ -444,7 +444,7 @@ export default function CommissionSettingsPage() {
         </div>
       </Modal>
 
-      <Modal open={sellerModal.open} title={`${sellerModal.row.id ? "Edit" : "Add"} Seller Special Rate`} onClose={() => setSellerModal({ open: false, row: initialSeller })}>
+      <Modal open={sellerModal.open} title={`${sellerModal.row.id ? "Edit" : "Add"} Seller Special Rate`} onCloseAction={() => setSellerModal({ open: false, row: initialSeller })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Seller"><Input value={sellerModal.row.sellerName} onChange={(event) => setSellerModal((prev) => ({ ...prev, row: { ...prev.row, sellerName: event.target.value } }))} /></FieldLabel>
@@ -461,14 +461,14 @@ export default function CommissionSettingsPage() {
         title="Delete Tier"
         description="Delete this commission tier? This action cannot be undone."
         confirmLabel="Delete"
-        onClose={() => setDeleteTierId(null)}
-        onConfirm={() => {
+        onCloseAction={() => setDeleteTierId(null)}
+        onConfirmAction={() => {
           setSettings((prev) => prev ? { ...prev, tieredRates: prev.tieredRates.filter((tier) => tier.id !== deleteTierId).map((tier, index) => ({ ...tier, tierLevel: index + 1 })) } : prev);
           setDeleteTierId(null);
         }}
       />
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

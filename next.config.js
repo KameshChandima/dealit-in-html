@@ -3,6 +3,10 @@
 const nextConfig = {
   compress: true,
   poweredByHeader: false,
+
+  //moved OUT of experimental (Next 16+)
+  outputFileTracingRoot: __dirname,
+
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
@@ -15,9 +19,12 @@ const nextConfig = {
       { protocol: "http", hostname: "127.0.0.1" },
     ],
   },
+
   experimental: {
     optimizeCss: true,
+    //removed outputFileTracingRoot from here
   },
+
   async headers() {
     return [
       {
@@ -66,6 +73,7 @@ const nextConfig = {
       },
     ];
   },
+
   webpack: (config, { dev, isServer }) => {
     if (!dev && !isServer) {
       config.optimization = config.optimization || {};

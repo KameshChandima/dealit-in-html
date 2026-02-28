@@ -77,8 +77,8 @@ export default function ItemDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
-      <ActionModal open={deleteOpen} title="Delete Item" description="This action cannot be undone." confirmLabel="Delete" onClose={() => setDeleteOpen(false)} onConfirm={removeItem} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
+      <ActionModal open={deleteOpen} title="Delete Item" description="This action cannot be undone." confirmLabel="Delete" onCloseAction={() => setDeleteOpen(false)} onConfirmAction={removeItem} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/items" className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to items</Link>

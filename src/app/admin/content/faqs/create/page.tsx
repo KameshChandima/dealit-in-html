@@ -31,8 +31,8 @@ export default function CreateFaqPage() {
         <FaqEditorForm
           initial={buildDefaultFaq()}
           categories={categories.length ? categories : ["General"]}
-          onCancel={() => router.push("/admin/content/faqs")}
-          onSubmit={async (value) => {
+          onCancelAction={() => router.push("/admin/content/faqs")}
+          onSubmitAction={async (value) => {
             await upsertFaq(value);
             addToast("success", "FAQ created");
             router.push("/admin/content/faqs");

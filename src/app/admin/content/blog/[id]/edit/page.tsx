@@ -36,9 +36,9 @@ export default function EditBlogPage({ params }: Props) {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <BlogEditorForm
           initial={blog}
-          onCancel={() => router.push("/admin/content/blog")}
-          onDelete={async () => { await deleteBlog(blog.id); addToast("success", "Blog post deleted"); router.push("/admin/content/blog"); }}
-          onSubmit={async (value) => { await upsertBlog(value); addToast("success", "Blog post updated"); router.push("/admin/content/blog"); }}
+          onCancelAction={() => router.push("/admin/content/blog")}
+          onDeleteAction={async () => { await deleteBlog(blog.id); addToast("success", "Blog post deleted"); router.push("/admin/content/blog"); }}
+          onSubmitAction={async (value) => { await upsertBlog(value); addToast("success", "Blog post updated"); router.push("/admin/content/blog"); }}
         />
       </section>
       <ContentToast toasts={toasts} onDismiss={dismiss} />

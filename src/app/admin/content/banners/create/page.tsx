@@ -22,8 +22,8 @@ export default function CreateBannerPage() {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <BannerEditorForm
           initial={buildDefaultBanner()}
-          onCancel={() => router.push("/admin/content/banners")}
-          onSubmit={async (value) => {
+          onCancelAction={() => router.push("/admin/content/banners")}
+          onSubmitAction={async (value) => {
             await upsertBanner(value);
             addToast("success", "Banner created");
             router.push("/admin/content/banners");

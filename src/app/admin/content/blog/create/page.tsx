@@ -22,8 +22,8 @@ export default function CreateBlogPage() {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <BlogEditorForm
           initial={buildDefaultBlog()}
-          onCancel={() => router.push("/admin/content/blog")}
-          onSubmit={async (value) => { await upsertBlog(value); addToast("success", "Blog post created"); router.push("/admin/content/blog"); }}
+          onCancelAction={() => router.push("/admin/content/blog")}
+          onSubmitAction={async (value) => { await upsertBlog(value); addToast("success", "Blog post created"); router.push("/admin/content/blog"); }}
         />
       </section>
       <ContentToast toasts={toasts} onDismiss={dismiss} />

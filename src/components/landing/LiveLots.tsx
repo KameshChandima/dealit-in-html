@@ -17,17 +17,17 @@ export type Item = LotItem;
 
 const STATUS_POOL = ["Live", "Ending Soon", "New", "Hot"] as const;
 const CONDITIONS = ["New", "Excellent", "Good", "Fair"] as const;
-const CATEGORY_POOL = ["Watches", "Jewelry", "Electronics", "Art", "Collectibles"];
+const CATEGORY_POOL = ["Watches", "Jewelry", "Electronics", "Fashion", "Cameras"];
 const BRAND_POOL = [
     "Rolex",
     "Omega",
-    "Patek Philippe",
+    "Apple",
+    "Sony",
     "Cartier",
-    "Audemars Piguet",
-    "Tag Heuer",
-    "IWC",
-    "Panerai",
-    "Breguet",
+    "Nike",
+    "Samsung",
+    "Leica",
+    "Canon",
 ];
 
 function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
@@ -45,10 +45,12 @@ function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
         const priceValue = 150_000 + (i * 175_000);
         const status = STATUS_POOL[i % STATUS_POOL.length];
         const condition = CONDITIONS[i % CONDITIONS.length];
+        const itemModels = ["2024 Edition", "Special Series", "Limited Release", "Pro Version"];
+        const model = itemModels[i % itemModels.length];
         return {
             id,
-            title: `${brand} ${category} Edition`,
-            subtitle: `Series ${String.fromCharCode(65 + (i % 6))}-${(i % 20) + 1}`,
+            title: `${brand} ${category} ${model}`,
+            subtitle: `Authenticity Verified • ${condition}`,
             price: `LKR ${priceValue.toLocaleString("en-US")}`,
             brand,
             category,
@@ -198,7 +200,7 @@ export default function LiveLots({
                                 key={item.id}
                                 item={item}
                                 active={active}
-                                onClick={() => openModal(idx)}
+                                onClickAction={() => openModal(idx)}
                                 className="snap-start lg:min-w-0"
                             />
                         );

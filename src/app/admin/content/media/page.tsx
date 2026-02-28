@@ -56,7 +56,7 @@ export default function MediaLibraryPage() {
       <section className="mb-4">
         <FileUpload
           label="Upload Media"
-          onUploaded={async (files) => {
+          onUploadedAction={async (files) => {
             await uploadMedia(files.map((file) => ({ name: file.name, type: file.type, size: file.size, url: URL.createObjectURL(file) })));
             addToast("success", `${files.length} file(s) uploaded`);
             await mutate();
@@ -73,13 +73,13 @@ export default function MediaLibraryPage() {
         <MediaLibrary
           files={rows}
           selectedIds={selectedIds}
-          onToggleSelect={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])}
-          onDelete={async (id) => { await deleteMedia(id); addToast("success", "Media deleted"); await mutate(); }}
-          onEdit={(file) => setEditModal(file)}
+          onToggleSelectAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])}
+          onDeleteAction={async (id) => { await deleteMedia(id); addToast("success", "Media deleted"); await mutate(); }}
+          onEditAction={(file) => setEditModal(file)}
         />
       )}
 
-      <Modal open={Boolean(editModal)} title="Media Details" onClose={() => setEditModal(null)}>
+      <Modal open={Boolean(editModal)} title="Media Details" onCloseAction={() => setEditModal(null)}>
         {editModal && (
           <div className="space-y-3">
             {editModal.type === "Image" ? (

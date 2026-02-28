@@ -32,8 +32,8 @@ export default function CreatePage() {
         <PageEditorForm
           initial={buildDefaultPage()}
           parentOptions={parentOptions}
-          onCancel={() => router.push("/admin/content/pages")}
-          onSubmit={async (value: Page) => {
+          onCancelAction={() => router.push("/admin/content/pages")}
+          onSubmitAction={async (value: Page) => {
             const data = await fetchPages({}, { page: 1, limit: 500, sortBy: "title", sortDirection: "asc" });
             const created = await createPage({ ...value, slug: ensureUniqueSlug(value.slug || "page", data.rows) });
             addToast("success", "Page created");

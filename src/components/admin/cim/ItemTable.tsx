@@ -12,13 +12,13 @@ type Props = {
   selectedIds: string[];
   sortBy: ItemQueryParams["sortBy"];
   sortDirection: ItemQueryParams["sortDirection"];
-  onSort: (column: ItemQueryParams["sortBy"]) => void;
-  onSelectAll: (checked: boolean) => void;
-  onSelectOne: (id: string) => void;
-  onDuplicate: (item: Item) => void;
-  onArchive: (item: Item) => void;
-  onDelete: (item: Item) => void;
-  onMoveCategory: (item: Item) => void;
+  onSortAction: (column: ItemQueryParams["sortBy"]) => void;
+  onSelectAllAction: (checked: boolean) => void;
+  onSelectOneAction: (id: string) => void;
+  onDuplicateAction: (item: Item) => void;
+  onArchiveAction: (item: Item) => void;
+  onDeleteAction: (item: Item) => void;
+  onMoveCategoryAction: (item: Item) => void;
 };
 
 function SortButton({ id, label, sortBy, sortDirection, onSort }: { id: ItemQueryParams["sortBy"]; label: string; sortBy: ItemQueryParams["sortBy"]; sortDirection: ItemQueryParams["sortDirection"]; onSort: (v: ItemQueryParams["sortBy"]) => void }) {
@@ -31,7 +31,7 @@ function SortButton({ id, label, sortBy, sortDirection, onSort }: { id: ItemQuer
   );
 }
 
-export function ItemTable({ items, selectedIds, sortBy, sortDirection, onSort, onSelectAll, onSelectOne, onDuplicate, onArchive, onDelete, onMoveCategory }: Props) {
+export function ItemTable({ items, selectedIds, sortBy, sortDirection, onSortAction, onSelectAllAction, onSelectOneAction, onDuplicateAction, onArchiveAction, onDeleteAction, onMoveCategoryAction }: Props) {
   const allSelected = items.length > 0 && items.every((item) => selectedIds.includes(item.id));
 
   return (
@@ -40,24 +40,24 @@ export function ItemTable({ items, selectedIds, sortBy, sortDirection, onSort, o
         <table className="w-full min-w-[1300px] text-left">
           <thead className="bg-white/[0.03]">
             <tr>
-              <th className="px-3 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => onSelectAll(e.target.checked)} className="h-4 w-4" /></th>
+              <th className="px-3 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => onSelectAllAction(e.target.checked)} className="h-4 w-4" /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Item ID</th>
-              <th className="px-3 py-3"><SortButton id="title" label="Title" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="title" label="Title" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Auction</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Seller</th>
-              <th className="px-3 py-3"><SortButton id="category" label="Category" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="category" label="Category" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Status</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Condition</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Type</th>
-              <th className="px-3 py-3"><SortButton id="itemCount" label="Qty" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
-              <th className="px-3 py-3"><SortButton id="createdAt" label="Created" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="itemCount" label="Qty" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
+              <th className="px-3 py-3"><SortButton id="createdAt" label="Created" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Actions</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
               <tr key={item.id} className="border-t border-white/5 hover:bg-white/[0.03]">
-                <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={() => onSelectOne(item.id)} className="h-4 w-4" /></td>
+                <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(item.id)} onChange={() => onSelectOneAction(item.id)} className="h-4 w-4" /></td>
                 <td className="px-3 py-3 text-xs text-slate-300">{item.id}</td>
                 <td className="px-3 py-3 text-sm text-white">
                   <div className="flex items-center gap-2">
@@ -85,10 +85,10 @@ export function ItemTable({ items, selectedIds, sortBy, sortDirection, onSort, o
                   <div className="flex items-center gap-1">
                     <Link href={`/admin/items/${item.id}`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="View"><Eye className="h-4 w-4" /></Link>
                     <Link href={`/admin/items/${item.id}/edit`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="Edit">Edit</Link>
-                    <button onClick={() => onDuplicate(item)} className="rounded p-1.5 text-violet-200 hover:bg-violet-500/10" title="Duplicate"><Copy className="h-4 w-4" /></button>
-                    <button onClick={() => onArchive(item)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Archive">Arc</button>
-                    <button onClick={() => onMoveCategory(item)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Move"><FolderInput className="h-4 w-4" /></button>
-                    <button onClick={() => onDelete(item)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Delete"><Trash2 className="h-4 w-4" /></button>
+                    <button onClick={() => onDuplicateAction(item)} className="rounded p-1.5 text-violet-200 hover:bg-violet-500/10" title="Duplicate"><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => onArchiveAction(item)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Archive">Arc</button>
+                    <button onClick={() => onMoveCategoryAction(item)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Move"><FolderInput className="h-4 w-4" /></button>
+                    <button onClick={() => onDeleteAction(item)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Delete"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </td>
               </tr>

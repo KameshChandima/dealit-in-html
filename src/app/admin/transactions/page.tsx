@@ -161,8 +161,8 @@ export default function TransactionsListPage() {
         confirmLabel={dialog.type === "refund" ? "Process Refund" : "Confirm"}
         confirmClassName={dialog.type === "refund" ? "bg-rose-500 hover:bg-rose-400" : "bg-cyan-400 hover:bg-cyan-300"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {dialog.type === "refund" ? (
           <div className="space-y-2">
@@ -179,7 +179,7 @@ export default function TransactionsListPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -246,20 +246,20 @@ export default function TransactionsListPage() {
           <TransactionTable
             transactions={transactions}
             selectedIds={selectedIds}
-            onSelectAll={(checked) => setSelectedIds(checked ? transactions.map((t) => t.id) : [])}
-            onSelectOne={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            onSelectAllAction={(checked) => setSelectedIds(checked ? transactions.map((t) => t.id) : [])}
+            onSelectOneAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={onSort}
-            onDownload={(tx) => downloadInvoicePdf(tx)}
-            onRefund={(tx) => {
+            onSortAction={onSort}
+            onDownloadAction={(tx) => downloadInvoicePdf(tx)}
+            onRefundAction={(tx) => {
               setRefundAmount(String(tx.amount));
               setDialog({ type: "refund", tx });
             }}
-            onSendReceipt={(tx) => setDialog({ type: "sendReceipt", tx })}
-            onResendPayment={(tx) => setDialog({ type: "resendPayment", tx })}
-            onMarkPaid={(tx) => setDialog({ type: "markPaid", tx })}
-            onDispute={(tx) => setDialog({ type: "dispute", tx })}
+            onSendReceiptAction={(tx) => setDialog({ type: "sendReceipt", tx })}
+            onResendPaymentAction={(tx) => setDialog({ type: "resendPayment", tx })}
+            onMarkPaidAction={(tx) => setDialog({ type: "markPaid", tx })}
+            onDisputeAction={(tx) => setDialog({ type: "dispute", tx })}
           />
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-400">Page <span className="text-white">{response?.page ?? 1}</span> of <span className="text-white">{response?.totalPages ?? 1}</span></p>

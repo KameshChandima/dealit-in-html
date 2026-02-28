@@ -10,17 +10,17 @@ import { formatCurrencyLkr, formatDateTime } from "./utils";
 type Props = {
   transactions: Transaction[];
   selectedIds: string[];
-  onSelectAll: (checked: boolean) => void;
-  onSelectOne: (id: string) => void;
+  onSelectAllAction: (checked: boolean) => void;
+  onSelectOneAction: (id: string) => void;
   sortBy: TransactionQueryParams["sortBy"];
   sortDirection: TransactionQueryParams["sortDirection"];
-  onSort: (value: TransactionQueryParams["sortBy"]) => void;
-  onDownload: (tx: Transaction) => void;
-  onRefund: (tx: Transaction) => void;
-  onSendReceipt: (tx: Transaction) => void;
-  onResendPayment: (tx: Transaction) => void;
-  onMarkPaid: (tx: Transaction) => void;
-  onDispute: (tx: Transaction) => void;
+  onSortAction: (value: TransactionQueryParams["sortBy"]) => void;
+  onDownloadAction: (tx: Transaction) => void;
+  onRefundAction: (tx: Transaction) => void;
+  onSendReceiptAction: (tx: Transaction) => void;
+  onResendPaymentAction: (tx: Transaction) => void;
+  onMarkPaidAction: (tx: Transaction) => void;
+  onDisputeAction: (tx: Transaction) => void;
 };
 
 function SortButton({ id, label, sortBy, sortDirection, onSort }: { id: TransactionQueryParams["sortBy"]; label: string; sortBy: TransactionQueryParams["sortBy"]; sortDirection: TransactionQueryParams["sortDirection"]; onSort: (v: TransactionQueryParams["sortBy"]) => void }) {
@@ -33,7 +33,7 @@ function SortButton({ id, label, sortBy, sortDirection, onSort }: { id: Transact
   );
 }
 
-export function TransactionTable({ transactions, selectedIds, onSelectAll, onSelectOne, sortBy, sortDirection, onSort, onDownload, onRefund, onSendReceipt, onResendPayment, onMarkPaid, onDispute }: Props) {
+export function TransactionTable({ transactions, selectedIds, onSelectAllAction, onSelectOneAction, sortBy, sortDirection, onSortAction, onDownloadAction, onRefundAction, onSendReceiptAction, onResendPaymentAction, onMarkPaidAction, onDisputeAction }: Props) {
   const allSelected = transactions.length > 0 && transactions.every((t) => selectedIds.includes(t.id));
 
   return (
@@ -42,22 +42,22 @@ export function TransactionTable({ transactions, selectedIds, onSelectAll, onSel
         <table className="w-full min-w-[1300px] text-left">
           <thead className="bg-white/[0.03]">
             <tr>
-              <th className="px-3 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => onSelectAll(e.target.checked)} className="h-4 w-4" /></th>
+              <th className="px-3 py-3"><input type="checkbox" checked={allSelected} onChange={(e) => onSelectAllAction(e.target.checked)} className="h-4 w-4" /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Transaction ID</th>
-              <th className="px-3 py-3"><SortButton id="buyerName" label="Buyer" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
-              <th className="px-3 py-3"><SortButton id="sellerName" label="Seller" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="buyerName" label="Buyer" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
+              <th className="px-3 py-3"><SortButton id="sellerName" label="Seller" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Auction</th>
-              <th className="px-3 py-3"><SortButton id="amount" label="Amount" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="amount" label="Amount" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Payment Status</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Method</th>
-              <th className="px-3 py-3"><SortButton id="transactionDate" label="Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} /></th>
+              <th className="px-3 py-3"><SortButton id="transactionDate" label="Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} /></th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Actions</th>
             </tr>
           </thead>
           <tbody>
             {transactions.map((tx) => (
               <tr key={tx.id} className="border-t border-white/5 hover:bg-white/[0.03]">
-                <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(tx.id)} onChange={() => onSelectOne(tx.id)} className="h-4 w-4" /></td>
+                <td className="px-3 py-3"><input type="checkbox" checked={selectedIds.includes(tx.id)} onChange={() => onSelectOneAction(tx.id)} className="h-4 w-4" /></td>
                 <td className="px-3 py-3 text-xs text-slate-300">{tx.id}</td>
                 <td className="px-3 py-3 text-sm text-slate-200">{tx.buyer.name}</td>
                 <td className="px-3 py-3 text-sm text-slate-200">{tx.seller.name}</td>
@@ -69,12 +69,12 @@ export function TransactionTable({ transactions, selectedIds, onSelectAll, onSel
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-1">
                     <Link href={`/admin/transactions/${tx.id}`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="View"><Eye className="h-4 w-4" /></Link>
-                    <button type="button" onClick={() => onDownload(tx)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Download invoice"><Download className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => onRefund(tx)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Process refund"><RefreshCw className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => onSendReceipt(tx)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Send receipt"><Mail className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => onResendPayment(tx)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Resend payment"><RefreshCw className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => onMarkPaid(tx)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Mark paid"><Mail className="h-4 w-4" /></button>
-                    <button type="button" onClick={() => onDispute(tx)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Create dispute"><ShieldAlert className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onDownloadAction(tx)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Download invoice"><Download className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onRefundAction(tx)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Process refund"><RefreshCw className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onSendReceiptAction(tx)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Send receipt"><Mail className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onResendPaymentAction(tx)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Resend payment"><RefreshCw className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onMarkPaidAction(tx)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Mark paid"><Mail className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => onDisputeAction(tx)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Create dispute"><ShieldAlert className="h-4 w-4" /></button>
                   </div>
                 </td>
               </tr>

@@ -97,7 +97,7 @@ export default function TransactionDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ActionModal
         open={dialog.type !== "none"}
         title="Confirm Action"
@@ -105,8 +105,8 @@ export default function TransactionDetailPage() {
         confirmLabel="Confirm"
         confirmClassName={dialog.type === "refund" ? "bg-rose-500 hover:bg-rose-400" : "bg-cyan-400 hover:bg-cyan-300"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {dialog.type === "refund" ? (
           <div className="space-y-2">

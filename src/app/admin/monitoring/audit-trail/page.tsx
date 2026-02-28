@@ -64,7 +64,7 @@ export default function AuditTrailPage() {
             <Input value={filters.category === "All" ? "" : filters.category} onChange={(event) => setFilters((prev) => ({ ...prev, category: event.target.value || "All", page: 1 }))} placeholder="Permission Update" />
           </label>
         </div>
-        <div className="mt-3"><DateRangeSelector value={range} onChange={(next) => { setRange(next); setFilters((prev) => ({ ...prev, page: 1 })); }} /></div>
+        <div className="mt-3"><DateRangeSelector value={range} onChangeAction={(next) => { setRange(next); setFilters((prev) => ({ ...prev, page: 1 })); }} /></div>
       </section>
 
       <section className="mb-4 rounded-xl border border-white/10 bg-[#0f1729] p-4">
@@ -125,7 +125,7 @@ export default function AuditTrailPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(selected)} title="Change Tracking" onClose={() => setSelected(null)}>
+      <Modal open={Boolean(selected)} title="Change Tracking" onCloseAction={() => setSelected(null)}>
         {selected ? (
           <div className="space-y-2 text-sm text-slate-300">
             <p><span className="text-slate-400">Admin:</span> {selected.admin}</p>

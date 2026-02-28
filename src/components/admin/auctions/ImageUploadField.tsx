@@ -7,8 +7,8 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 type ImageUploadFieldProps = {
   primaryImage: string;
   additionalImages: string[];
-  onChangePrimary: (url: string) => void;
-  onChangeAdditional: (images: string[]) => void;
+  onChangePrimaryAction: (url: string) => void;
+  onChangeAdditionalAction: (images: string[]) => void;
   error?: string;
 };
 
@@ -32,20 +32,20 @@ function readFilesAsDataUrls(files: FileList | null) {
 export function ImageUploadField({
   primaryImage,
   additionalImages,
-  onChangePrimary,
-  onChangeAdditional,
+  onChangePrimaryAction,
+  onChangeAdditionalAction,
   error,
 }: ImageUploadFieldProps) {
   async function onPrimaryFile(event: ChangeEvent<HTMLInputElement>) {
     const [url] = await readFilesAsDataUrls(event.target.files);
-    if (url) onChangePrimary(url);
+    if (url) onChangePrimaryAction(url);
     event.target.value = "";
   }
 
   async function onAdditionalFiles(event: ChangeEvent<HTMLInputElement>) {
     const urls = await readFilesAsDataUrls(event.target.files);
     if (urls.length === 0) return;
-    onChangeAdditional([...additionalImages, ...urls].slice(0, 5));
+    onChangeAdditionalAction([...additionalImages, ...urls].slice(0, 5));
     event.target.value = "";
   }
 
@@ -56,11 +56,11 @@ export function ImageUploadField({
     const tmp = next[index];
     next[index] = next[target];
     next[target] = tmp;
-    onChangeAdditional(next);
+    onChangeAdditionalAction(next);
   }
 
   function remove(index: number) {
-    onChangeAdditional(additionalImages.filter((_, idx) => idx !== index));
+    onChangeAdditionalAction(additionalImages.filter((_, idx) => idx !== index));
   }
 
   return (

@@ -41,13 +41,13 @@ export default function EditPage({ params }: Props) {
         <PageEditorForm
           initial={page}
           parentOptions={parents}
-          onCancel={() => router.push(`/admin/content/pages/${page.id}`)}
-          onDelete={async () => {
+          onCancelAction={() => router.push(`/admin/content/pages/${page.id}`)}
+          onDeleteAction={async () => {
             await deletePage(page.id);
             addToast("success", "Page deleted");
             router.push("/admin/content/pages");
           }}
-          onSubmit={async (value: Page) => {
+          onSubmitAction={async (value: Page) => {
             const all = await fetchPages({}, { page: 1, limit: 500, sortBy: "title", sortDirection: "asc" });
             const updated = await updatePage(page.id, { ...value, slug: ensureUniqueSlug(value.slug || "page", all.rows, page.id) });
             addToast("success", "Page updated");

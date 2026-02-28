@@ -154,7 +154,7 @@ export default function FeesSettingsPage() {
         </SettingsForm>
       </div>
 
-      <Modal open={modal.open} title={`${modal.item.id ? "Edit" : "Add"} Fee Exemption`} onClose={() => setModal({ open: false, item: emptyExemption })}>
+      <Modal open={modal.open} title={`${modal.item.id ? "Edit" : "Add"} Fee Exemption`} onCloseAction={() => setModal({ open: false, item: emptyExemption })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Seller / Buyer"><Input value={modal.item.actor} onChange={(event) => setModal((prev) => ({ ...prev, item: { ...prev.item, actor: event.target.value } }))} /></FieldLabel>
@@ -166,7 +166,7 @@ export default function FeesSettingsPage() {
         </div>
       </Modal>
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

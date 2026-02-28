@@ -10,9 +10,9 @@ type UserFormProps = {
   loading?: boolean;
   title: string;
   submitLabel: string;
-  onSubmit: (values: UserFormValues) => Promise<void>;
-  onCancel: () => void;
-  onResetPassword: () => Promise<void>;
+  onSubmitAction: (values: UserFormValues) => Promise<void>;
+  onCancelAction: () => void;
+  onResetPasswordAction: () => Promise<void>;
 };
 
 export function UserForm({
@@ -20,9 +20,9 @@ export function UserForm({
   loading = false,
   title,
   submitLabel,
-  onSubmit,
-  onCancel,
-  onResetPassword,
+  onSubmitAction,
+  onCancelAction,
+  onResetPasswordAction,
 }: UserFormProps) {
   const [values, setValues] = useState<UserFormValues>(initialValues);
   const [errors, setErrors] = useState<Partial<Record<keyof UserFormValues, string>>>({});
@@ -50,7 +50,7 @@ export function UserForm({
 
     setSubmitting(true);
     try {
-      await onSubmit(values);
+      await onSubmitAction(values);
       setErrors({});
     } finally {
       setSubmitting(false);
@@ -60,7 +60,7 @@ export function UserForm({
   async function handleResetPassword() {
     setResetting(true);
     try {
-      await onResetPassword();
+      await onResetPasswordAction();
     } finally {
       setResetting(false);
     }
@@ -160,7 +160,7 @@ export function UserForm({
       <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={onCancelAction}
           className="rounded-lg border border-white/15 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/10"
         >
           Cancel

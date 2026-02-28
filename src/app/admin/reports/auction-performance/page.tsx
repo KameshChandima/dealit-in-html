@@ -74,7 +74,7 @@ export default function AuctionPerformancePage() {
         { label: "Email", onClick: async () => addToast("info", await emailReport("Auction Performance", ["ops@dealit.io"])) },
       ]} />}> 
         <div className="grid gap-3 md:grid-cols-5">
-          <DateRangeSelector value={filters.range} onChange={(range) => setFilters((prev) => ({ ...prev, range }))} />
+          <DateRangeSelector value={filters.range} onChangeAction={(range) => setFilters((prev) => ({ ...prev, range }))} />
           <label className="text-xs text-slate-300">Category<Select value={filters.categories} onChange={(event) => setFilters((prev) => ({ ...prev, categories: event.target.value }))}><option>All</option><option>Watches</option><option>Electronics</option><option>Collectibles</option><option>Art</option></Select></label>
           <label className="text-xs text-slate-300">Status<Select value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}><option>All</option><option>Active</option><option>Completed</option><option>Canceled</option></Select></label>
           <label className="text-xs text-slate-300">Min Price<Input type="number" value={filters.minPrice} onChange={(event) => setFilters((prev) => ({ ...prev, minPrice: event.target.value }))} /></label>

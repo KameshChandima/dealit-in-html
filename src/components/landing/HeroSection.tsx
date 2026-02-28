@@ -8,12 +8,7 @@ import {
   Gavel,
   Users,
   TrendingUp,
-  BadgeCheck,
   Eye,
-  Shield,
-  ArrowRight,
-  Play,
-  Clock,
   Sparkles,
   Info,
 } from "lucide-react";
@@ -125,7 +120,7 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
           <span className="text-2xl font-black tabular-nums">{pad(ss)}</span>
           <span className="text-sm opacity-60">s</span>
         </div>
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-white/45">
           {ended ? "Ended" : "Ends"} {endLabel}
         </span>
       </div>
@@ -174,72 +169,61 @@ function QuickBidInput({
   };
 
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
-      <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
-        <div className="relative order-1 min-w-0 flex-1">
-          <div
-            className={`relative flex h-12 items-center rounded-xl border bg-white dark:bg-black/50 outline transition-all sm:h-14 ${
-              inlineError
-                ? "border-rose-400 dark:border-rose-500/50"
-                : "border-gray-200 focus-within:border-[#0F828C]/50 dark:border-white/10"
-            }`}
-          >
-            <span className="border-r border-gray-200 dark:border-white/10 px-3 text-xs font-bold text-[#0F828C] sm:px-4 sm:text-sm">
-              BID
-            </span>
-            <input
-              type="text"
-              inputMode="decimal"
-              className="h-full min-w-0 flex-1 bg-transparent px-3 text-center text-lg font-bold text-gray-900 outline-none placeholder:text-gray-400 dark:text-emerald-400 dark:placeholder:text-white/30 sm:text-xl"
-              value={inputAmount}
-              onChange={(e) => onInputChange(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Enter amount"
-            />
-          </div>
+    <div className="flex flex-col gap-3">
+      <div
+        className={`flex w-full flex-wrap items-center gap-2 rounded-2xl border px-3 py-3 sm:flex-nowrap sm:gap-3 ${
+          inlineError
+            ? "border-rose-400/60 bg-rose-500/10"
+            : "border-white/10 bg-[#0b111a]/70"
+        }`}
+      >
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 text-sm font-semibold text-white/70 sm:h-14">
+          <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+            LKR
+          </span>
+          <input
+            type="text"
+            inputMode="decimal"
+            className="h-full min-w-0 flex-1 bg-transparent text-base font-bold text-white outline-none placeholder:text-white/35 sm:text-lg"
+            value={inputAmount}
+            onChange={(e) => onInputChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Enter amount"
+          />
         </div>
 
-        <div className="order-3 flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:shrink-0">
-          <button
-            type="button"
-            onClick={onSubmit}
-            className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-8 font-bold text-white shadow-xl shadow-[#0F828C]/20 transition-all hover:shadow-2xl hover:shadow-[#0F828C]/30 active:scale-[0.98] sm:h-14 sm:w-[240px]"
-          >
-            <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
-            <span>Bid</span>
-            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-          </button>
-        </div>
-
-        <div
-          ref={infoRef}
-          className="group relative order-2 flex w-auto shrink-0 justify-start sm:order-3"
+        <button
+          type="button"
+          onClick={onSubmit}
+          className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#0F828C] to-[#3AD7C6] px-6 font-bold text-white shadow-[0_12px_30px_rgba(15,130,140,0.35)] transition-all hover:shadow-[0_18px_40px_rgba(15,130,140,0.45)] active:scale-[0.98] sm:h-14 sm:w-[200px]"
         >
+          <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
+          <span>Bid</span>
+          <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+        </button>
+
+        <div ref={infoRef} className="relative">
           <button
             type="button"
             onClick={() => setInfoOpen((open) => !open)}
-            className="grid h-12 w-12 place-items-center rounded-lg border border-slate-900 bg-white text-slate-500 transition-all hover:border-[#0F828C]/40 hover:text-[#0F828C] dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-emerald-500/30 dark:hover:text-emerald-400 sm:h-9 sm:w-9 sm:border-slate-200"
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white/70 transition hover:border-white/20 hover:text-white sm:h-14 sm:w-14"
             aria-label="Bid info"
             aria-expanded={infoOpen}
           >
-            <Info className="h-5 w-5 sm:h-4 sm:w-4" />
+            <Info className="h-5 w-5" />
           </button>
-          <div
-            className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 w-[240px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-lg transition-all dark:border-white/10 dark:bg-slate-900 dark:text-white/70 ${
-              infoOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            <div>Lowest unique bid wins</div>
-            <div className="mt-1 text-[11px] font-medium">
-              If multiple users place the same bid, it is disqualified
+          {infoOpen && (
+            <div className="absolute right-0 top-[110%] z-20 w-64 rounded-2xl border border-white/10 bg-[#0b111a] p-3 text-xs text-white/70 shadow-2xl">
+              Minimum bid is 1.00. Duplicate bids are rejected. Tokens are
+              consumed per bid.
             </div>
-          </div>
+          )}
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-xs">
-        <span className="min-h-4 text-rose-500">{inlineError}</span>
-      </div>
+      {inlineError && (
+        <p className="text-xs font-semibold text-rose-400">{inlineError}</p>
+      )}
     </div>
   );
 }
@@ -501,7 +485,7 @@ export default function HeroSection({
         <div className="relative mx-auto max-w-[1600px]">
           {/* Animated gradient border */}
           <div
-            className="absolute -inset-[2px] rounded-[36px] bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] opacity-60 sm:rounded-[44px]"
+            className="absolute -inset-[2px] rounded-[36px] bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] opacity-40 sm:rounded-[44px]"
             style={{
               backgroundSize: "300% 100%",
               animation: "gradientShift 8s linear infinite",
@@ -509,36 +493,21 @@ export default function HeroSection({
           />
 
           {/* Outer glow */}
-          <div className="absolute -inset-4 rounded-[50px] bg-gradient-to-r from-[#0F828C]/20 via-[#78B9B5]/20 to-[#320A6B]/20 blur-2xl" />
+          <div className="absolute -inset-4 rounded-[50px] bg-gradient-to-r from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
 
           {/* Main content container */}
-          <div className="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-white via-slate-50 to-white sm:rounded-[42px] dark:from-[#0a0f18] dark:via-[#080c14] dark:to-[#060910] transition-colors duration-300">
-            {/* Animated top accent line */}
-            <div
-              className="h-1 w-full bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B]"
-              style={{
-                backgroundSize: "200% 100%",
-                animation: "gradientShift 4s linear infinite",
-              }}
-            />
+          <div className="relative overflow-hidden rounded-[34px] border border-white/10 bg-[#0b111a]/95 shadow-[0_30px_120px_rgba(0,0,0,0.45)] sm:rounded-[42px] transition-colors duration-300">
 
             {/* Background effects */}
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -left-1/4 -top-1/4 h-[600px] w-[600px] rounded-full bg-[#0F828C]/5 blur-[120px] dark:bg-emerald-500/10" />
-              <div className="absolute -right-1/4 top-0 h-[500px] w-[500px] rounded-full bg-[#78B9B5]/4 blur-[100px] dark:bg-cyan-500/8" />
-              <div className="absolute -bottom-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-[#320A6B]/4 blur-[100px] dark:bg-violet-500/8" />
+              <div className="absolute -left-1/4 -top-1/4 h-[600px] w-[600px] rounded-full bg-[#0F828C]/12 blur-[120px]" />
+              <div className="absolute -right-1/4 top-0 h-[500px] w-[500px] rounded-full bg-[#78B9B5]/10 blur-[100px]" />
+              <div className="absolute -bottom-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-[#320A6B]/14 blur-[100px]" />
               {/* Grid pattern */}
               <div
-                className="absolute inset-0 opacity-[0.03] dark:opacity-[0.015]"
+                className="absolute inset-0 opacity-[0.06]"
                 style={{
-                  backgroundImage: `linear-gradient(rgba(6,80,132,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(6,80,132,0.35) 1px, transparent 1px)`,
-                  backgroundSize: "50px 50px",
-                }}
-              />
-              <div
-                className="absolute inset-0 opacity-0 dark:opacity-[0.015]"
-                style={{
-                  backgroundImage: `linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)`,
+                  backgroundImage: `linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)`,
                   backgroundSize: "50px 50px",
                 }}
               />
@@ -548,11 +517,11 @@ export default function HeroSection({
             <FloatingParticles />
 
             {/* Content */}
-            <div className="relative p-5 sm:p-8 lg:p-10">
+            <div className="relative p-6 sm:p-8 lg:p-10">
               {/* ========== ROW 1: Text + LARGE Image ========== */}
-              <div className="grid items-center gap-6 lg:grid-cols-[1fr,1.2fr] lg:items-stretch lg:gap-10">
+              <div className="grid gap-8 lg:grid-cols-[1.05fr,1fr] lg:items-stretch">
                 {/* LEFT: Text Content */}
-                <div className="order-2 lg:order-1 lg:flex lg:flex-col">
+                <div className="order-2 flex flex-col lg:order-1">
                   {/* Live badge */}
                   <div
                     className={`mb-4 transition-all duration-700 ${
@@ -561,7 +530,7 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2.5 rounded-full border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-[#0F828C]">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
                       <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                       Premium Hot Deal
                     </span>
@@ -576,9 +545,9 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <h1 className="text-3xl font-black leading-[1.1] tracking-tight text-slate-900 sm:text-4xl lg:text-5xl xl:text-6xl dark:text-white transition-colors duration-300">
+                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
                       {current.title}
-                      <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] bg-clip-text text-transparent dark:from-emerald-400 dark:via-cyan-400 dark:to-violet-400">
+                      <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
                         {current.subtitle}
                       </span>
                     </h1>
@@ -586,95 +555,75 @@ export default function HeroSection({
 
                   {/* Description */}
                   <p
-                    className={`mt-4 max-w-lg text-base leading-relaxed text-slate-600 transition-all duration-700 delay-200 sm:text-lg dark:text-white/50 ${
+                    className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
                       isTransitioning
                         ? "translate-y-4 opacity-0"
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    Premium authenticated timepiece with real-time bidding.
+                    Premium authenticated collectible in excellent condition.
                     Place your bid and secure this verified lot.
                   </p>
 
+                  <div className="mt-6 max-w-xl">
+                    <QuickBidInput
+                      inputAmount={inputAmount}
+                      onInputChange={setInputAmount}
+                      onSubmit={handleSubmitBid}
+                      inlineError={inlineError}
+                    />
+                  </div>
+
                   {/* Stats */}
                   <div
-                    className={`mt-10 grid grid-cols-2 gap-3 transition-all duration-700 delay-300 lg:mt-auto lg:pt-6 xl:flex xl:gap-6 ${
+                    className={`mt-8 grid grid-cols-3 gap-3 transition-all duration-700 delay-300 ${
                       isTransitioning
                         ? "translate-y-4 opacity-0"
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    
-                    <div className="col-span-2 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F828C]/10">
-                        <TrendingUp className="h-5 w-5 text-[#0F828C] dark:text-emerald-400" />
+                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
+                        <TrendingUp className="h-5 w-5 text-emerald-300" />
                       </div>
-                      <div className="flex-1">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                          Your Winning Chance
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                          Winning Chance
                         </p>
-                        <div className="mt-1 flex items-center gap-2">
-                          <p className="text-lg font-bold text-slate-900 dark:text-white shrink-0">
-                            {winningChance}%
-                          </p>
-                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
-                              style={{ width: `${winningChance}%` }}
-                            />
-                          </div>
-                        </div>
+                        <p className="text-lg font-bold text-white">
+                          {winningChance}%
+                        </p>
                       </div>
                     </div>
 
-                    {/* Bidders */}
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#78B9B5]/10">
-                        <Users className="h-5 w-5 text-[#78B9B5] dark:text-cyan-400" />
+                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
+                        <Users className="h-5 w-5 text-cyan-300" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
                           Bidders
                         </p>
-                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                        <p className="text-lg font-bold text-white">
                           {bidders}
                         </p>
                       </div>
                     </div>
 
-                    {/* Watching */}
-                    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-white/5 dark:bg-white/[0.02] transition-colors">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#320A6B]/10">
-                        <Eye className="h-5 w-5 text-[#320A6B] dark:text-violet-400" />
+                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
+                        <Eye className="h-5 w-5 text-violet-300" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
                           Watching
                         </p>
-                        <p className="text-lg font-bold text-slate-900 dark:text-white">
+                        <p className="text-lg font-bold text-white">
                           {watchers}
                         </p>
                       </div>
                     </div>
                   </div>
-
-                  {/* Trust badges
-                  <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-white/40">
-                    <span className="flex items-center gap-1.5">
-                      <Flame className="h-4 w-4 text-[#0F828C] dark:text-emerald-400" />
-                      Hot Deal of the Week • Premium
-                    </span>
-                    <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
-                    <span className="flex items-center gap-1.5">
-                      <Clock4 className="h-4 w-4 text-[#78B9B5] dark:text-cyan-400" />
-                      Limited Hours Deal • Limited
-                    </span>
-                    <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
-                    <span className="flex items-center gap-1.5">
-                      <ArrowDown className="h-4 w-4 text-[#065084] dark:text-amber-400" />
-                      Lowest unique bid wins • Unique
-                    </span>
-                  </div> */}
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
@@ -683,55 +632,37 @@ export default function HeroSection({
                     {/* Image glow */}
                     <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
 
-                    {/* Image container */}
-                    <div className="relative overflow-hidden rounded-[28px] border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white shadow-lg dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] transition-colors">
-                      {/* Top bar */}
-                      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3 dark:border-slate-700/50 dark:bg-slate-800/90">
-                        <LiveCountdown endAt={endAt} />
-                        <div className="flex gap-2">
-                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-700/80 dark:text-slate-200">
-                            {current.brand}
-                          </span>
-                          <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-700/80 dark:text-slate-200">
-                            {current.category}
-                          </span>
-                        </div>
-                      </div>
-
+                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
                       {/* Image area */}
                       <button
                         type="button"
                         onClick={() => setDetailsOpen(true)}
-                        className="group relative block h-[320px] w-full cursor-pointer bg-gradient-to-br from-white via-slate-50 to-white dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] outline-none sm:h-[380px] md:h-[420px] lg:h-[440px] transition-colors"
+                        className="group relative block h-[260px] w-full cursor-pointer bg-transparent outline-none sm:h-[320px] lg:h-[360px]"
                         aria-label="View lot details"
                       >
-                        {/* Ambient light */}
                         <div className="pointer-events-none absolute inset-0">
-                          <div className="absolute left-1/4 top-1/4 h-40 w-40 rounded-full bg-[#0F828C]/30 blur-[80px] transition-all duration-700 group-hover:scale-125 group-hover:bg-[#0F828C]/40" />
-                          <div className="absolute bottom-1/4 right-1/4 h-40 w-40 rounded-full bg-[#78B9B5]/20 blur-[80px] transition-all duration-700 group-hover:scale-125 group-hover:bg-[#78B9B5]/30" />
+                          <div className="absolute left-1/4 top-1/4 h-36 w-36 rounded-full bg-[#0F828C]/30 blur-[80px]" />
+                          <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/20 blur-[80px]" />
                         </div>
 
-                        {/* Loading skeleton - only while not yet loaded and no error */}
                         {!imageLoaded && !imageError && (
                           <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="h-32 w-32 animate-pulse rounded-full bg-slate-200 dark:bg-white/5" />
+                            <div className="h-28 w-28 animate-pulse rounded-full bg-white/10" />
                           </div>
                         )}
 
-                        {/* Error fallback */}
                         {imageError && (
-                          <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-500 dark:text-white/60">
+                          <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/60">
                             Image unavailable
                           </div>
                         )}
 
-                        {/* Image — key on current.id so Next.js fully remounts & re-fires onLoad */}
                         {!imageError && (
                           <div
                             className={`absolute inset-0 transition-all duration-700 ${
                               imageLoaded
                                 ? "scale-100 opacity-100"
-                                : "scale-90 opacity-0"
+                                : "scale-95 opacity-0"
                             }`}
                           >
                             <Image
@@ -740,86 +671,58 @@ export default function HeroSection({
                               alt={current.title}
                               fill
                               priority
-                              className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.5)] transition-transform duration-700 group-hover:scale-110 sm:p-8"
+                              className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
                               onLoad={() => setImageLoaded(true)}
                               onError={() => {
                                 setImageError(true);
                                 setImageLoaded(true);
                               }}
-                              sizes="(max-width: 1024px) 100vw, 55vw"
+                              sizes="(max-width: 1024px) 100vw, 45vw"
                             />
                           </div>
                         )}
-
-                        {/* Hover overlay */}
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/30 group-hover:opacity-100">
-                          <span className="flex items-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-6 py-4 text-sm font-semibold text-white backdrop-blur-lg">
-                            <Eye className="h-5 w-5" />
-                            View Details
-                          </span>
-                        </div>
                       </button>
 
-                      {/* Bottom bar */}
-                      <div className="flex items-center justify-between border-t border-slate-200 bg-slate-100 px-5 py-4 dark:border-slate-700/50 dark:bg-slate-800/90">
-                        <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-                            Market Price
-                          </p>
-                          <p className="mt-0.5 text-2xl font-black text-slate-900 dark:text-white">
-                            {current.price}
-                          </p>
+                      <div className="border-t border-white/10 bg-[#0b111a]/80 px-5 py-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+                              Limited Time Left
+                            </p>
+                            <LiveCountdown endAt={endAt} />
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-semibold">
+                            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-emerald-300">
+                              Verified
+                            </span>
+                            <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-amber-300">
+                              {bidders} Bids
+                            </span>
+                          </div>
                         </div>
-                        <span className="flex items-center gap-2 rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-4 py-2 text-sm font-bold text-[#0F828C] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-                          <BadgeCheck className="h-5 w-5" />
-                          Verified
-                        </span>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                              Market Price
+                            </p>
+                            <p className="mt-1 text-2xl font-black text-white">
+                              {current.price}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-semibold text-white/70">
+                            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+                              {current.brand}
+                            </span>
+                            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
+                              {current.category}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* ========== ROW 2: Quick Bid ========== */}
-              <div className="mt-8 flex justify-center">
-                <div className="mx-auto w-full max-w-xl">
-                  <QuickBidInput
-                    inputAmount={inputAmount}
-                    onInputChange={setInputAmount}
-                    onSubmit={handleSubmitBid}
-                    inlineError={inlineError}
-                  />
-                </div>
-              </div>
-
-              {/* ========== ROW 3: CTA Buttons ========== */}
-              <div className="mx-auto mt-6 flex w-full max-w-xl flex-col gap-3 sm:max-w-none sm:flex-row sm:items-center sm:justify-center">
-                <button
-                  type="button"
-                  onClick={() => setDetailsOpen(true)}
-                  className="group relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-8 py-4 font-bold text-white shadow-xl shadow-[#0F828C]/20 transition-all hover:shadow-2xl hover:shadow-[#0F828C]/30 active:scale-[0.98] sm:w-auto"
-                >
-                  <Gavel className="h-5 w-5" />
-                  <span>View Full Details</span>
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== "undefined") {
-                      window.dispatchEvent(
-                        new CustomEvent("open-products-gallery"),
-                      );
-                    }
-                  }}
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#0F828C]/30 bg-[#0F828C]/10 px-6 py-4 font-semibold text-[#0F828C] transition-all hover:border-[#0F828C]/40 hover:bg-[#0F828C]/15 hover:text-[#0F828C] sm:w-auto"
-                >
-                  <Play className="h-5 w-5" />
-                  Explore Auctions
-                  <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </button>
               </div>
 
               {/* ========== ROW 4: Navigation ========== */}
@@ -827,7 +730,7 @@ export default function HeroSection({
                 <div className="mt-6 flex items-center justify-center gap-4">
                   <button
                     onClick={onPrevAction}
-                    className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                    className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-95"
                     aria-label="Previous"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -845,8 +748,8 @@ export default function HeroSection({
                         }}
                         className={`h-2.5 rounded-full transition-all duration-300 ${
                           i === active
-                            ? "w-10 bg-gradient-to-r from-[#0F828C] to-[#78B9B5] dark:from-emerald-400 dark:to-cyan-400"
-                            : "w-2.5 bg-gray-800/20 hover:bg-gray-800/40 dark:bg-white/20 dark:hover:bg-white/40"
+                            ? "w-10 bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
+                            : "w-2.5 bg-white/20 hover:bg-white/40"
                         }`}
                         aria-label={`Go to slide ${i + 1}`}
                       />
@@ -855,31 +758,13 @@ export default function HeroSection({
 
                   <button
                     onClick={onNextAction}
-                    className="grid h-12 w-12 place-items-center rounded-xl border border-gray-800/10 bg-gray-800/5 text-gray-800/60 transition-all hover:border-gray-800/20 hover:bg-gray-800/10 hover:text-gray-800 active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                    className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-95"
                     aria-label="Next"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </div>
               )}
-
-              {/* ========== ROW 5: Trust Indicators ========== */}
-              <div className="mt-6 hidden flex-wrap items-center justify-center gap-6 text-sm text-slate-600 dark:text-slate-400 sm:flex">
-                <span className="flex items-center gap-2">
-                  <Shield className="h-5 w-5 text-[#0F828C]/70" />
-                  Secure Bidding
-                </span>
-                <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
-                <span className="flex items-center gap-2">
-                  <BadgeCheck className="h-5 w-5 text-[#78B9B5]/70" />
-                  Verified Sellers
-                </span>
-                <span className="h-1 w-1 rounded-full bg-slate-300 dark:bg-white/20" />
-                <span className="flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-[#320A6B]/70" />
-                  Real-time Updates
-                </span>
-              </div>
             </div>
           </div>
         </div>

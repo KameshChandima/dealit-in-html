@@ -52,7 +52,7 @@ export default function GdprPage() {
         <div className="overflow-x-auto rounded-xl border border-white/10"><table className="min-w-full text-sm"><thead className="bg-white/10 text-xs uppercase tracking-wide text-slate-300"><tr><th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-left">Description</th><th className="px-3 py-2 text-left">Users Affected</th><th className="px-3 py-2 text-left">Status</th></tr></thead><tbody>{data.breachHistory.map((b, i) => <tr key={i} className={i % 2 ? "bg-white/5" : ""}><td className="px-3 py-2 text-slate-300">{formatDateTime(b.date)}</td><td className="px-3 py-2 text-slate-300">{b.description}</td><td className="px-3 py-2 text-slate-300">{b.usersAffected}</td><td className="px-3 py-2 text-slate-300">{b.status}</td></tr>)}</tbody></table></div>
       </section>
 
-      <Modal open={openBreach} title="Report Data Breach" onClose={() => setOpenBreach(false)}>
+      <Modal open={openBreach} title="Report Data Breach" onCloseAction={() => setOpenBreach(false)}>
         <div className="space-y-3">
           <Input placeholder="Breach description" />
           <Input type="date" />

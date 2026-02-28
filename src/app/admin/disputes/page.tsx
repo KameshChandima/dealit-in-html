@@ -161,8 +161,8 @@ export default function DisputesListPage() {
         confirmLabel="Save"
         confirmClassName="bg-cyan-400 hover:bg-cyan-300"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {dialog.type === "addNote" ? (
           <textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} rows={3} className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white" />
@@ -191,7 +191,7 @@ export default function DisputesListPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div>
@@ -246,19 +246,19 @@ export default function DisputesListPage() {
           <DisputeTable
             disputes={disputes}
             selectedIds={selectedIds}
-            onSelectAll={(checked) => setSelectedIds(checked ? disputes.map((d) => d.id) : [])}
-            onSelectOne={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            onSelectAllAction={(checked) => setSelectedIds(checked ? disputes.map((d) => d.id) : [])}
+            onSelectOneAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={onSort}
-            onAddNote={(d) => setDialog({ type: "addNote", dispute: d })}
-            onChangeStatus={(d) => {
+            onSortAction={onSort}
+            onAddNoteAction={(d) => setDialog({ type: "addNote", dispute: d })}
+            onChangeStatusAction={(d) => {
               setTargetStatus(d.status);
               setDialog({ type: "changeStatus", dispute: d });
             }}
-            onAssign={(d) => setDialog({ type: "assign", dispute: d })}
-            onResolve={(d) => setDialog({ type: "resolve", dispute: d })}
-            onCloseDispute={(d) => setDialog({ type: "close", dispute: d })}
+            onAssignAction={(d) => setDialog({ type: "assign", dispute: d })}
+            onResolveAction={(d) => setDialog({ type: "resolve", dispute: d })}
+            onCloseDisputeAction={(d) => setDialog({ type: "close", dispute: d })}
           />
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-400">Page <span className="text-white">{response?.page ?? 1}</span> of <span className="text-white">{response?.totalPages ?? 1}</span></p>

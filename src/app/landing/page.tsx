@@ -1,10 +1,19 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import AppNavbar from "@/components/layout/AppNavbar";
 import AppFooter from "@/components/layout/AppFooter";
-import LandingMain from "@/components/landing/LandingMain";
 import { scrollToSectionById } from "@/lib/scroll";
+
+const LandingMain = dynamic(() => import("@/components/landing/LandingMain"), {
+    ssr: false,
+    loading: () => (
+        <div className="px-6 py-10">
+            <div className="h-[520px] w-full animate-pulse rounded-3xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />
+        </div>
+    ),
+});
 
 export default function LandingPage() {
     const [showScrollTop, setShowScrollTop] = useState(false);

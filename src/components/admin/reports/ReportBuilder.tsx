@@ -47,11 +47,11 @@ const metricsByType: Record<ReportType, string[]> = {
 };
 
 export function ReportBuilder({
-  onGenerate,
-  onSaveTemplate,
+  onGenerateAction,
+  onSaveTemplateAction,
 }: {
-  onGenerate: (payload: BuilderState, schedule: boolean) => Promise<void>;
-  onSaveTemplate: (payload: BuilderState) => Promise<void>;
+  onGenerateAction: (payload: BuilderState, schedule: boolean) => Promise<void>;
+  onSaveTemplateAction: (payload: BuilderState) => Promise<void>;
 }) {
   const [state, setState] = useState<BuilderState>(defaultState);
 
@@ -142,9 +142,9 @@ export function ReportBuilder({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="rounded-lg border border-cyan-500/40 px-3 py-2 text-sm text-cyan-200 hover:bg-cyan-500/15" onClick={() => void onGenerate(state, false)}>Generate Now</button>
-        <button type="button" className="rounded-lg border border-amber-500/40 px-3 py-2 text-sm text-amber-200 hover:bg-amber-500/15" onClick={() => void onGenerate(state, true)}>Schedule Report</button>
-        <button type="button" className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10" onClick={() => void onSaveTemplate(state)}>Save as Template</button>
+        <button type="button" className="rounded-lg border border-cyan-500/40 px-3 py-2 text-sm text-cyan-200 hover:bg-cyan-500/15" onClick={() => void onGenerateAction(state, false)}>Generate Now</button>
+        <button type="button" className="rounded-lg border border-amber-500/40 px-3 py-2 text-sm text-amber-200 hover:bg-amber-500/15" onClick={() => void onGenerateAction(state, true)}>Schedule Report</button>
+        <button type="button" className="rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/10" onClick={() => void onSaveTemplateAction(state)}>Save as Template</button>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import { isLoggedIn } from "@/lib/api";
 type Props = {
   item: Item;
   active?: boolean;
-  onClick?: () => void;
+  onClickAction?: () => void;
   showWatchlist?: boolean;
   className?: string;
   mobileCompact?: boolean;
@@ -138,7 +138,7 @@ export function getItemStats(item: Item) {
 export default function LiveLotCard({
   item,
   active = false,
-  onClick,
+  onClickAction,
   showWatchlist = false,
   className = "",
   mobileCompact = false,
@@ -194,11 +194,11 @@ export default function LiveLotCard({
     <div
       role="button"
       tabIndex={0}
-      onClick={onClick}
+      onClick={onClickAction}
       onKeyDown={(e) => {
-        if ((e.key === "Enter" || e.key === " ") && onClick) {
+        if ((e.key === "Enter" || e.key === " ") && onClickAction) {
           e.preventDefault();
-          onClick();
+          onClickAction();
         }
       }}
       className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-2 text-left transition-all duration-300 ${active

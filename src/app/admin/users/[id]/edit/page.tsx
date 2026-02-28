@@ -83,14 +83,14 @@ export default function EditUserPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <UserForm
         title={`Edit User: ${user.firstName} ${user.lastName}`}
         submitLabel="Save Changes"
         initialValues={userToFormValues(user)}
-        onSubmit={handleSubmit}
-        onCancel={() => router.push(`/admin/users/${user.id}`)}
-        onResetPassword={handleResetPassword}
+        onSubmitAction={handleSubmit}
+        onCancelAction={() => router.push(`/admin/users/${user.id}`)}
+        onResetPasswordAction={handleResetPassword}
       />
     </div>
   );

@@ -60,16 +60,16 @@ export default function EditCategoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <CategoryForm
         title={`Edit Category: ${category.name}`}
         categories={getAllCategories().filter((c) => c.id !== category.id)}
         initialValues={categoryToFormValues(category)}
         submitLabel="Save Changes"
-        onSubmit={onSubmit}
-        onCancel={() => router.push(`/admin/categories/${category.id}`)}
-        onDelete={onDelete}
-        onPreview={() => addToast("info", "Preview available in detail page")}
+        onSubmitAction={onSubmit}
+        onCancelAction={() => router.push(`/admin/categories/${category.id}`)}
+        onDeleteAction={onDelete}
+        onPreviewAction={() => addToast("info", "Preview available in detail page")}
       />
     </div>
   );

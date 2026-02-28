@@ -73,11 +73,11 @@ export default function MonitoringDashboardPage() {
             <RefreshControl
               loading={isLoading}
               autoRefresh={autoRefresh}
-              onRefresh={() => {
+              onRefreshAction={() => {
                 void refreshOverview();
                 void refreshEvents();
               }}
-              onToggleAutoRefresh={setAutoRefresh}
+              onToggleAutoRefreshAction={setAutoRefresh}
             />
             <RealtimeIndicator autoRefresh={autoRefresh} />
           </div>

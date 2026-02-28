@@ -21,17 +21,17 @@ import { formatCurrencyLkr, formatDate } from "./utils";
 type AuctionTableProps = {
   auctions: Auction[];
   selectedIds: string[];
-  onSelectAll: (checked: boolean) => void;
-  onSelectOne: (id: string) => void;
+  onSelectAllAction: (checked: boolean) => void;
+  onSelectOneAction: (id: string) => void;
   sortBy: AuctionPaginationParams["sortBy"];
   sortDirection: AuctionPaginationParams["sortDirection"];
-  onSort: (column: AuctionPaginationParams["sortBy"]) => void;
-  onExtend: (auction: Auction) => void;
-  onCancel: (auction: Auction) => void;
-  onApprove: (auction: Auction) => void;
-  onReject: (auction: Auction) => void;
-  onFeature: (auction: Auction) => void;
-  onDelete: (auction: Auction) => void;
+  onSortAction: (column: AuctionPaginationParams["sortBy"]) => void;
+  onExtendAction: (auction: Auction) => void;
+  onCancelAction: (auction: Auction) => void;
+  onApproveAction: (auction: Auction) => void;
+  onRejectAction: (auction: Auction) => void;
+  onFeatureAction: (auction: Auction) => void;
+  onDeleteAction: (auction: Auction) => void;
 };
 
 function SortButton({
@@ -63,17 +63,17 @@ function SortButton({
 export function AuctionTable({
   auctions,
   selectedIds,
-  onSelectAll,
-  onSelectOne,
+  onSelectAllAction,
+  onSelectOneAction,
   sortBy,
   sortDirection,
-  onSort,
-  onExtend,
-  onCancel,
-  onApprove,
-  onReject,
-  onFeature,
-  onDelete,
+  onSortAction,
+  onExtendAction,
+  onCancelAction,
+  onApproveAction,
+  onRejectAction,
+  onFeatureAction,
+  onDeleteAction,
 }: AuctionTableProps) {
   const allSelected = auctions.length > 0 && auctions.every((auction) => selectedIds.includes(auction.id));
 
@@ -87,28 +87,28 @@ export function AuctionTable({
                 <input
                   type="checkbox"
                   checked={allSelected}
-                  onChange={(event) => onSelectAll(event.target.checked)}
+                  onChange={(event) => onSelectAllAction(event.target.checked)}
                   className="h-4 w-4 rounded border-white/20 bg-transparent"
                 />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">ID</th>
               <th className="px-3 py-3">
-                <SortButton id="title" label="Title" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} />
+                <SortButton id="title" label="Title" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Seller</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Category</th>
               <th className="px-3 py-3">
-                <SortButton id="status" label="Status" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} />
+                <SortButton id="status" label="Status" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3">
-                <SortButton id="currentBid" label="Current Bid" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} />
+                <SortButton id="currentBid" label="Current Bid" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Reserve</th>
               <th className="px-3 py-3">
-                <SortButton id="startDate" label="Start Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} />
+                <SortButton id="startDate" label="Start Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3">
-                <SortButton id="endDate" label="End Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSort} />
+                <SortButton id="endDate" label="End Date" sortBy={sortBy} sortDirection={sortDirection} onSort={onSortAction} />
               </th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Total Bids</th>
               <th className="px-3 py-3 text-xs uppercase tracking-wide text-slate-400">Actions</th>
@@ -121,7 +121,7 @@ export function AuctionTable({
                   <input
                     type="checkbox"
                     checked={selectedIds.includes(auction.id)}
-                    onChange={() => onSelectOne(auction.id)}
+                    onChange={() => onSelectOneAction(auction.id)}
                     className="h-4 w-4 rounded border-white/20 bg-transparent"
                   />
                 </td>
@@ -150,22 +150,22 @@ export function AuctionTable({
                     <Link href={`/admin/auctions/${auction.id}/edit`} className="rounded p-1.5 text-slate-200 hover:bg-white/10" title="Edit">
                       <Pencil className="h-4 w-4" />
                     </Link>
-                    <button type="button" onClick={() => onExtend(auction)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Extend">
+                    <button type="button" onClick={() => onExtendAction(auction)} className="rounded p-1.5 text-cyan-200 hover:bg-cyan-500/10" title="Extend">
                       <CalendarClock className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => onCancel(auction)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Cancel">
+                    <button type="button" onClick={() => onCancelAction(auction)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Cancel">
                       <Ban className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => onApprove(auction)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Approve">
+                    <button type="button" onClick={() => onApproveAction(auction)} className="rounded p-1.5 text-emerald-200 hover:bg-emerald-500/10" title="Approve">
                       <Check className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => onReject(auction)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Reject">
+                    <button type="button" onClick={() => onRejectAction(auction)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Reject">
                       <X className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => onFeature(auction)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Feature">
+                    <button type="button" onClick={() => onFeatureAction(auction)} className="rounded p-1.5 text-amber-200 hover:bg-amber-500/10" title="Feature">
                       <Star className="h-4 w-4" />
                     </button>
-                    <button type="button" onClick={() => onDelete(auction)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Delete">
+                    <button type="button" onClick={() => onDeleteAction(auction)} className="rounded p-1.5 text-rose-200 hover:bg-rose-500/10" title="Delete">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>

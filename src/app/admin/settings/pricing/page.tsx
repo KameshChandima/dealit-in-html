@@ -253,7 +253,7 @@ export default function PricingSettingsPage() {
         </SettingsForm>
       </div>
 
-      <Modal open={addOnModal.open} title={`${addOnModal.item.id ? "Edit" : "Add"} Add-on Fee`} onClose={() => setAddOnModal({ open: false, item: emptyAddOn })}>
+      <Modal open={addOnModal.open} title={`${addOnModal.item.id ? "Edit" : "Add"} Add-on Fee`} onCloseAction={() => setAddOnModal({ open: false, item: emptyAddOn })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Feature Name"><Input value={addOnModal.item.featureName} onChange={(event) => setAddOnModal((prev) => ({ ...prev, item: { ...prev.item, featureName: event.target.value } }))} /></FieldLabel>
@@ -265,7 +265,7 @@ export default function PricingSettingsPage() {
         </div>
       </Modal>
 
-      <Modal open={shippingModal.open} title={`${shippingModal.item.id ? "Edit" : "Add"} Regional Shipping`} onClose={() => setShippingModal({ open: false, item: emptyShipping })}>
+      <Modal open={shippingModal.open} title={`${shippingModal.item.id ? "Edit" : "Add"} Regional Shipping`} onCloseAction={() => setShippingModal({ open: false, item: emptyShipping })}>
         <div className="space-y-3">
           <FieldGrid>
             <FieldLabel label="Region"><Input value={shippingModal.item.region} onChange={(event) => setShippingModal((prev) => ({ ...prev, item: { ...prev.item, region: event.target.value } }))} /></FieldLabel>
@@ -276,7 +276,7 @@ export default function PricingSettingsPage() {
         </div>
       </Modal>
 
-      <SettingsToast toasts={toasts} onDismiss={dismiss} />
+      <SettingsToast toasts={toasts} onDismissAction={dismiss} />
     </div>
   );
 }

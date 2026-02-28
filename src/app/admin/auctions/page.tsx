@@ -223,10 +223,10 @@ export default function AuctionsListPage() {
           confirmLabel="Extend"
           confirmClassName="bg-cyan-400 hover:bg-cyan-300"
           extendDate={extendDate}
-          onExtendDateChange={setExtendDate}
+          onExtendDateChangeAction={setExtendDate}
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={onRunDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={onRunDialogAction}
         />
       );
     }
@@ -239,10 +239,10 @@ export default function AuctionsListPage() {
           confirmLabel={dialog.auction.isFeatured ? "Remove" : "Feature"}
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           featureDays={featureDays}
-          onFeatureDaysChange={setFeatureDays}
+          onFeatureDaysChangeAction={setFeatureDays}
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={onRunDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={onRunDialogAction}
         />
       );
     }
@@ -285,8 +285,8 @@ export default function AuctionsListPage() {
         }
         confirmClassName={dialog.type === "approve" ? "bg-emerald-400 hover:bg-emerald-300" : "bg-rose-500 hover:bg-rose-400"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={onRunDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={onRunDialogAction}
       />
     );
   }
@@ -296,7 +296,7 @@ export default function AuctionsListPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -399,20 +399,20 @@ export default function AuctionsListPage() {
           <AuctionTable
             auctions={auctions}
             selectedIds={selectedIds}
-            onSelectAll={onSelectAll}
-            onSelectOne={onSelectOne}
+            onSelectAllAction={onSelectAll}
+            onSelectOneAction={onSelectOne}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={onSort}
-            onExtend={(auction) => {
+            onSortAction={onSort}
+            onExtendAction={(auction) => {
               setExtendDate("");
               setDialog({ type: "extend", auction });
             }}
-            onCancel={(auction) => setDialog({ type: "cancel", auction })}
-            onApprove={(auction) => setDialog({ type: "approve", auction })}
-            onReject={(auction) => setDialog({ type: "reject", auction })}
-            onFeature={(auction) => setDialog({ type: "feature", auction })}
-            onDelete={(auction) => setDialog({ type: "delete", auction })}
+            onCancelAction={(auction) => setDialog({ type: "cancel", auction })}
+            onApproveAction={(auction) => setDialog({ type: "approve", auction })}
+            onRejectAction={(auction) => setDialog({ type: "reject", auction })}
+            onFeatureAction={(auction) => setDialog({ type: "feature", auction })}
+            onDeleteAction={(auction) => setDialog({ type: "delete", auction })}
           />
 
           <div className="flex items-center justify-between">

@@ -54,7 +54,7 @@ export default function BannedUsersPage() {
 
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4"><p className="mb-2 text-sm font-semibold text-white">Most Common Ban Reasons</p><div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={reasonChart}><CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" /><XAxis dataKey="reason" stroke="#94a3b8" /><YAxis stroke="#94a3b8" /><Tooltip /><Bar dataKey="count" fill="#ef4444" /></BarChart></ResponsiveContainer></div></section>
 
-      <Modal open={Boolean(detail)} title="Ban Details" onClose={() => setDetailId(null)}>
+      <Modal open={Boolean(detail)} title="Ban Details" onCloseAction={() => setDetailId(null)}>
         {detail ? <div className="space-y-2 text-sm text-slate-300"><p>User: {detail.user}</p><p>Ban type: {detail.type}</p><p>Reason: {detail.reason}</p><p>Issued: {formatDateTime(detail.banDate)}</p><p>Lift date: {detail.liftDate ? formatDateTime(detail.liftDate) : "Indefinite"}</p><p>Status: {detail.status}</p><p>Ban message: Your account has been restricted due to policy violations.</p></div> : null}
       </Modal>
     </div>

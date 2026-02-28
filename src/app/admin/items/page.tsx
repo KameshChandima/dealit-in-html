@@ -157,15 +157,15 @@ export default function ItemsPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       <ActionModal
         open={dialog.type !== "none"}
         title="Confirm Action"
         description="Proceed with selected operation"
         confirmLabel="Confirm"
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       >
         {(dialog.type === "move" || dialog.type === "bulkMove") ? (
           <select value={dialog.type === "move" ? moveCategory : bulkMoveCategory} onChange={(e) => dialog.type === "move" ? setMoveCategory(e.target.value) : setBulkMoveCategory(e.target.value)} className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white">
@@ -233,13 +233,13 @@ export default function ItemsPage() {
             selectedIds={selectedIds}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={onSort}
-            onSelectAll={(checked) => setSelectedIds(checked ? items.map((i) => i.id) : [])}
-            onSelectOne={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
-            onDuplicate={(item) => void duplicateItem(item.id).then((dup) => { addToast("success", "Item duplicated"); router.push(`/admin/items/${dup.id}`); })}
-            onArchive={(item) => setDialog({ type: "archive", item })}
-            onDelete={(item) => setDialog({ type: "delete", item })}
-            onMoveCategory={(item) => { setMoveCategory(item.categoryId); setDialog({ type: "move", item }); }}
+            onSortAction={onSort}
+            onSelectAllAction={(checked) => setSelectedIds(checked ? items.map((i) => i.id) : [])}
+            onSelectOneAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            onDuplicateAction={(item) => void duplicateItem(item.id).then((dup) => { addToast("success", "Item duplicated"); router.push(`/admin/items/${dup.id}`); })}
+            onArchiveAction={(item) => setDialog({ type: "archive", item })}
+            onDeleteAction={(item) => setDialog({ type: "delete", item })}
+            onMoveCategoryAction={(item) => { setMoveCategory(item.categoryId); setDialog({ type: "move", item }); }}
           />
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-400">Page <span className="text-white">{response?.page ?? 1}</span> of <span className="text-white">{response?.totalPages ?? 1}</span></p>

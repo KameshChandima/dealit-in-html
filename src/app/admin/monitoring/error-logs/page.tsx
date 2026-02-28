@@ -129,7 +129,7 @@ export default function ErrorLogsPage() {
         </div>
       </section>
 
-      <Modal open={Boolean(selected)} title="Error Details" onClose={() => setSelected(null)}>
+      <Modal open={Boolean(selected)} title="Error Details" onCloseAction={() => setSelected(null)}>
         {selected ? (
           <div className="space-y-3 text-sm text-slate-300">
             <p><span className="text-slate-400">Timestamp:</span> {formatDateTime(selected.timestamp)}</p>

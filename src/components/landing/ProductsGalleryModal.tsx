@@ -717,7 +717,7 @@ export default function ProductsGalleryModal({
                   >
                     <LiveLotCard
                       item={item}
-                    onClick={() => onProductClickAction(item)}
+                    onClickAction={() => onProductClickAction(item)}
                       showWatchlist
                       mobileCompact
                       className="min-w-0"

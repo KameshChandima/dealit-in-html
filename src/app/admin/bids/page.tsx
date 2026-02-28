@@ -174,8 +174,8 @@ export default function BidsListPage() {
           confirmLabel="Create Dispute"
           confirmClassName="bg-amber-400 hover:bg-amber-300"
           loading={dialogLoading}
-          onClose={() => setDialog({ type: "none" })}
-          onConfirm={runDialogAction}
+          onCloseAction={() => setDialog({ type: "none" })}
+          onConfirmAction={runDialogAction}
         >
           <div className="space-y-2">
             <select value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)} className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white">
@@ -198,8 +198,8 @@ export default function BidsListPage() {
         confirmLabel={dialog.type === "contact" ? "Send Message" : "Confirm"}
         confirmClassName={dialog.type === "contact" ? "bg-cyan-400 hover:bg-cyan-300" : "bg-rose-500 hover:bg-rose-400"}
         loading={dialogLoading}
-        onClose={() => setDialog({ type: "none" })}
-        onConfirm={runDialogAction}
+        onCloseAction={() => setDialog({ type: "none" })}
+        onConfirmAction={runDialogAction}
       />
     );
   }
@@ -209,7 +209,7 @@ export default function BidsListPage() {
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <ToastStack toasts={toasts} onDismiss={dismiss} />
+      <ToastStack toasts={toasts} onDismissAction={dismiss} />
       {renderDialog()}
 
       <div>
@@ -269,14 +269,14 @@ export default function BidsListPage() {
           <BidTable
             bids={bids}
             selectedIds={selectedIds}
-            onSelectAll={(checked) => setSelectedIds(checked ? bids.map((b) => b.id) : [])}
-            onSelectOne={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
+            onSelectAllAction={(checked) => setSelectedIds(checked ? bids.map((b) => b.id) : [])}
+            onSelectOneAction={(id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id])}
             sortBy={sortBy}
             sortDirection={sortDirection}
-            onSort={onSort}
-            onCancel={(bid) => setDialog({ type: "cancel", bid })}
-            onDispute={(bid) => setDialog({ type: "dispute", bid })}
-            onContact={(bid) => setDialog({ type: "contact", bid })}
+            onSortAction={onSort}
+            onCancelAction={(bid) => setDialog({ type: "cancel", bid })}
+            onDisputeAction={(bid) => setDialog({ type: "dispute", bid })}
+            onContactAction={(bid) => setDialog({ type: "contact", bid })}
           />
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-400">Page <span className="text-white">{response?.page ?? 1}</span> of <span className="text-white">{response?.totalPages ?? 1}</span></p>

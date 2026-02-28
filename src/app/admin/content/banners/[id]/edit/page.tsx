@@ -36,13 +36,13 @@ export default function EditBannerPage({ params }: Props) {
       <section className="rounded-xl border border-white/10 bg-[#0f1729] p-4">
         <BannerEditorForm
           initial={banner}
-          onCancel={() => router.push("/admin/content/banners")}
-          onDelete={async () => {
+          onCancelAction={() => router.push("/admin/content/banners")}
+          onDeleteAction={async () => {
             await deleteBanner(banner.id);
             addToast("success", "Banner deleted");
             router.push("/admin/content/banners");
           }}
-          onSubmit={async (value) => {
+          onSubmitAction={async (value) => {
             await upsertBanner(value);
             addToast("success", "Banner updated");
             router.push("/admin/content/banners");

@@ -93,13 +93,13 @@ export default function ReportedContentDetailPage() {
         open={showModal}
         title="Confirm Moderation Decision"
         decision={decision}
-        onDecision={setDecision}
+        onDecisionAction={setDecision}
         reason={decisionReason}
-        onReason={setDecisionReason}
+        onReasonAction={setDecisionReason}
         notes={notes}
-        onNotes={setNotes}
-        onClose={() => setShowModal(false)}
-        onSave={async () => {
+        onNotesAction={setNotes}
+        onCloseAction={() => setShowModal(false)}
+        onSaveAction={async () => {
           await updateReportedContent(id, { status: status as never });
           await mutate();
           setShowModal(false);

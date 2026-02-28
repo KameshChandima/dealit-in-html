@@ -10,15 +10,15 @@ type Props = {
   categories: Category[];
   initialValues: CategoryFormValues;
   submitLabel: string;
-  onSubmit: (values: CategoryFormValues, mode: "save" | "publish" | "addMore") => Promise<void>;
-  onCancel: () => void;
-  onDelete?: () => Promise<void>;
-  onPreview?: (values: CategoryFormValues) => void;
+  onSubmitAction: (values: CategoryFormValues, mode: "save" | "publish" | "addMore") => Promise<void>;
+  onCancelAction: () => void;
+  onDeleteAction?: () => Promise<void>;
+  onPreviewAction?: (values: CategoryFormValues) => void;
 };
 
 const allConditions: ItemCondition[] = ["new", "like_new", "used", "refurbished"];
 
-export function CategoryForm({ title, categories, initialValues, submitLabel, onSubmit, onCancel, onDelete, onPreview }: Props) {
+export function CategoryForm({ title, categories, initialValues, submitLabel, onSubmitAction, onCancelAction, onDeleteAction, onPreviewAction }: Props) {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState<Partial<Record<keyof CategoryFormValues, string>>>({});
   const [loading, setLoading] = useState(false);
@@ -41,7 +41,7 @@ export function CategoryForm({ title, categories, initialValues, submitLabel, on
     if (Object.keys(next).length) return;
     setLoading(true);
     try {
-      await onSubmit(values, mode);
+      await onSubmitAction(values, mode);
     } finally {
       setLoading(false);
     }
@@ -53,10 +53,10 @@ export function CategoryForm({ title, categories, initialValues, submitLabel, on
   }
 
   async function handleDelete() {
-    if (!onDelete) return;
+    if (!onDeleteAction) return;
     setDeleting(true);
     try {
-      await onDelete();
+      await onDeleteAction();
     } finally {
       setDeleting(false);
     }
@@ -70,7 +70,7 @@ export function CategoryForm({ title, categories, initialValues, submitLabel, on
           <p className="mt-1 text-sm text-slate-400">Configure hierarchy, rules, and category settings.</p>
         </div>
         <div className="flex gap-2">
-          {onPreview ? <button type="button" onClick={() => onPreview(values)} className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-200">Preview</button> : null}
+          {onPreviewAction ? <button type="button" onClick={() => onPreviewAction(values)} className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-200">Preview</button> : null}
           <button type="button" onClick={() => { setValues(initialValues); setErrors({}); }} className="rounded-lg border border-white/20 px-3 py-2 text-sm text-slate-200">Reset Form</button>
         </div>
       </div>
@@ -131,8 +131,8 @@ export function CategoryForm({ title, categories, initialValues, submitLabel, on
       </section>
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-white/10 pt-4">
-        <button type="button" onClick={onCancel} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200">Cancel</button>
-        {onDelete ? <button type="button" onClick={handleDelete} className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-200" disabled={deleting}>{deleting ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Delete"}</button> : null}
+        <button type="button" onClick={onCancelAction} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200">Cancel</button>
+        {onDeleteAction ? <button type="button" onClick={handleDelete} className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-200" disabled={deleting}>{deleting ? <Loader2 className="inline h-4 w-4 animate-spin" /> : "Delete"}</button> : null}
         <button type="button" onClick={() => void submit("addMore")} className="rounded-lg border border-white/20 px-4 py-2 text-sm text-slate-200" disabled={loading}>Create & Add More</button>
         <button type="submit" className="rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950" disabled={loading || !dirty}>{loading ? "Saving..." : submitLabel}</button>
         <button type="button" onClick={() => void submit("publish")} className="rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950" disabled={loading}>Save & Publish</button>

@@ -6,10 +6,10 @@ import { formatDateTime } from "./utils";
 
 export function NotesSection({
   messages,
-  onAdd,
+  onAddAction,
 }: {
   messages: DisputeMessage[];
-  onAdd: (message: string, internalOnly: boolean) => Promise<void>;
+  onAddAction: (message: string, internalOnly: boolean) => Promise<void>;
 }) {
   const [text, setText] = useState("");
   const [internalOnly, setInternalOnly] = useState(true);
@@ -19,7 +19,7 @@ export function NotesSection({
     if (!text.trim()) return;
     setLoading(true);
     try {
-      await onAdd(text.trim(), internalOnly);
+      await onAddAction(text.trim(), internalOnly);
       setText("");
     } finally {
       setLoading(false);
