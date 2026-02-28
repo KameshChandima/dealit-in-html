@@ -293,6 +293,20 @@ export default function HeroSection({
     return Number.isFinite(t) ? t : undefined;
   }, [current.endAt]);
 
+  const heroImage = useMemo(() => {
+    try {
+      const url = new URL(current.image);
+      if (url.hostname.includes("unsplash.com")) {
+        url.searchParams.set("fm", "png");
+        url.searchParams.set("q", "80");
+        return url.toString();
+      }
+    } catch {
+      // ignore invalid URLs; fall back to original
+    }
+    return current.image;
+  }, [current.image]);
+
   useEffect(() => {
     if (detailsOpen || isInteracting) return;
     const id = window.setInterval(() => onNextAction(), 6000);
@@ -550,7 +564,36 @@ export default function HeroSection({
                       <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
                         {current.subtitle}
                       </span>
-                    </h1>
+                    </div>
+
+                    {/* Title */}
+                    <div
+                      key={current.id}
+                      className={`transition-all duration-700 delay-100 ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
+                        {current.title}
+                        <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
+                          {current.subtitle}
+                        </span>
+                      </h1>
+                    </div>
+
+                    {/* Description */}
+                    <p
+                      className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      {current.description ??
+                        "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
+                    </p>
                   </div>
 
                   {/* Description */}
@@ -594,7 +637,6 @@ export default function HeroSection({
                           {winningChance}%
                         </p>
                       </div>
-                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
@@ -608,7 +650,6 @@ export default function HeroSection({
                           {bidders}
                         </p>
                       </div>
-                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
@@ -627,7 +668,7 @@ export default function HeroSection({
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
-                <div className="order-1 lg:order-2">
+                <div className="order-1 h-full lg:order-2">
                   <div className="relative">
                     {/* Image glow */}
                     <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
@@ -667,7 +708,7 @@ export default function HeroSection({
                           >
                             <Image
                               key={current.id}
-                              src={current.image}
+                              src={heroImage}
                               alt={current.title}
                               fill
                               priority

@@ -94,6 +94,7 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
             id: item.id,
             title: item.title,
             subtitle: subtitle || item.auctionTitle,
+            description: item.description,
             price: formatLkr(item.currentHighestBid || item.startingPrice),
             tag,
             brand: item.brand || "Other",
