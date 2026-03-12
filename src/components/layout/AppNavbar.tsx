@@ -15,7 +15,6 @@ import {
   User,
   Wallet,
   Clock,
-  TrendingUp,
   LogOut,
   Shield,
   CheckCircle2,
@@ -98,21 +97,15 @@ type UserProfile = {
 // ============================================================
 // Navigation Items
 // ============================================================
-const authedNav: NavItem[] = [
-  { name: "Live Auctions", href: "/auctions", icon: Gavel },
-  { name: "My Bids", href: "/bids", icon: TrendingUp },
-  { name: "Wallet", href: "/wallet", icon: Wallet },
-];
+const authedNav: NavItem[] = [];
 
 const guestNav: NavItem[] = [
-  { name: "Live Auctions", href: "/landing", icon: Gavel, scrollToId: "live-lots" },
   {
-    name: "How It Works",
+    name: "Buy Coupons",
     href: "/landing",
-    icon: Info,
-    scrollToId: "how-bidding-works",
+    icon: Ticket,
+    scrollToId: "coupon-packages",
   },
-  { name: "Contact Us", href: "/contact", icon: ExternalLink, opensContact: true },
 ];
 
 // ============================================================
@@ -511,7 +504,7 @@ function ProfileDropdown({
   onLogout: () => void;
   profile: UserProfile;
   onOpenProfile: () => void;
-  onOpenAuthedDestination: (kind: "bids" | "wallet" | "settings") => void;
+  onOpenAuthedDestination: (kind: "wallet" | "settings") => void;
   triggerRef: React.RefObject<HTMLElement | null>;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -599,22 +592,6 @@ function ProfileDropdown({
         >
           <User className="h-4 w-4 text-emerald-500" />
           Profile
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onOpenAuthedDestination("bids");
-            onClose();
-          }}
-          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 hover:text-gray-900 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
-        >
-          <div className="flex items-center gap-2">
-            <Gavel className="h-4 w-4 text-emerald-500" />
-            My Bids
-          </div>
-          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            {profile.stats.activeBids}
-          </span>
         </button>
         <button
           type="button"
@@ -1048,6 +1025,7 @@ export default function AppNavbar() {
   const mobileMenuRef = useRef<HTMLElement>(null);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const notificationsTriggerRef = useRef<HTMLButtonElement>(null);
+  const walletTriggerRef = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -1056,11 +1034,12 @@ export default function AppNavbar() {
   const [mounted, setMounted] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [walletOpen, setWalletOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [landingPopup, setLandingPopup] = useState<
-    null | "bids" | "wallet" | "settings"
+    null | "wallet" | "settings"
   >(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
@@ -1078,12 +1057,7 @@ export default function AppNavbar() {
 
   const unreadCount = activeNotifications.filter((n) => !n.read).length;
   const landingPopupConfig =
-    landingPopup === "bids"
-      ? {
-          title: "My Bids",
-          subtitle: "Your active and recent bids",
-        }
-      : landingPopup === "wallet"
+    landingPopup === "wallet"
       ? {
           title: "Wallet",
           subtitle: "Manage your balance",
@@ -1208,11 +1182,30 @@ export default function AppNavbar() {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined" || !walletOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (walletTriggerRef.current?.contains(target)) return;
+      setWalletOpen(false);
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setWalletOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [walletOpen]);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const handleOpenContact = () => {
       setContactOpen(true);
       setNotificationsOpen(false);
       setProfileOpen(false);
+      setWalletOpen(false);
     };
     window.addEventListener("open-contact-modal", handleOpenContact);
     return () =>
@@ -1348,7 +1341,7 @@ export default function AppNavbar() {
     setProfileOpen(false);
   };
 
-  const openAuthedDestination = (kind: "bids" | "wallet" | "settings") => {
+  const openAuthedDestination = (kind: "wallet" | "settings") => {
     setLandingPopup(kind);
   };
 
@@ -1428,7 +1421,7 @@ export default function AppNavbar() {
 
             {/* Desktop Nav */}
             <nav className="hidden items-center gap-1 md:flex relative z-[110]">
-              {activeNav.map((n) => {
+              {mounted ? activeNav.map((n) => {
                 const active = authed ? isActive(pathname, n.href) : false;
                 const IconComponent = n.icon;
                 const isPrimary = "isPrimary" in n && n.isPrimary;
@@ -1485,14 +1478,11 @@ export default function AppNavbar() {
                 if (
                   authed &&
                   isLanding &&
-                  (n.href === "/bids" ||
-                    n.href === "/wallet" ||
+                  (n.href === "/wallet" ||
                     n.href === "/settings")
                 ) {
                   const kind =
-                    n.href === "/bids"
-                      ? "bids"
-                      : n.href === "/wallet"
+                    n.href === "/wallet"
                       ? "wallet"
                       : "settings";
                   return (
@@ -1547,7 +1537,7 @@ export default function AppNavbar() {
                     )}
                   </Link>
                 );
-              })}
+              }) : null}
             </nav>
 
             {/* Right actions */}
@@ -1567,6 +1557,28 @@ export default function AppNavbar() {
                       Search products, auctions...
                     </span>
                   </div>
+                </button>
+              )}
+
+              {/* Wallet Button — only visible for authed users */}
+              {authed && (
+                <button
+                  type="button"
+                  ref={walletTriggerRef}
+                  aria-label="Wallet"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    setNotificationsOpen(false);
+                    setProfileOpen(false);
+                    setSearchOpen(false);
+                    openAuthedDestination("wallet");
+                  }}
+                  className={cx(
+                    "group relative grid h-11 w-11 place-items-center rounded-xl border-2 transition-all",
+                    "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-600 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-500/10 dark:hover:text-cyan-400",
+                  )}
+                >
+                  <Wallet className="h-5 w-5 transition-transform group-hover:scale-110" />
                 </button>
               )}
 
@@ -1772,17 +1784,6 @@ export default function AppNavbar() {
                         type="button"
                         onClick={() => {
                           setMobileOpen(false);
-                          openAuthedDestination("bids");
-                        }}
-                        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
-                      >
-                        <Gavel className="h-4 w-4 text-emerald-400" />
-                        My Bids
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileOpen(false);
                           openAuthedDestination("wallet");
                         }}
                         className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
@@ -1806,7 +1807,7 @@ export default function AppNavbar() {
                           setMobileOpen(false);
                           openLogoutConfirm();
                         }}
-                        className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
+                        className="col-span-2 flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
                       >
                         <LogOut className="h-4 w-4" />
                         Logout
@@ -1855,7 +1856,7 @@ export default function AppNavbar() {
                     Navigation
                   </div>
                   <nav className="space-y-1">
-                    {activeNav.map((n) => {
+                    {mounted ? activeNav.map((n) => {
                       const active = authed ? isActive(pathname, n.href) : false;
                       const IconComponent = n.icon;
                       const isPrimary = "isPrimary" in n && n.isPrimary;
@@ -1934,14 +1935,11 @@ export default function AppNavbar() {
                       if (
                         authed &&
                         isLanding &&
-                        (n.href === "/bids" ||
-                          n.href === "/wallet" ||
+                        (n.href === "/wallet" ||
                           n.href === "/settings")
                       ) {
                         const kind =
-                          n.href === "/bids"
-                            ? "bids"
-                            : n.href === "/wallet"
+                          n.href === "/wallet"
                             ? "wallet"
                             : "settings";
                         return (
@@ -2005,8 +2003,32 @@ export default function AppNavbar() {
                           <ChevronRight className={chevronClass} />
                         </Link>
                       );
-                    })}
+                    }) : null}
                   </nav>
+                </div>
+
+                {/* Wallet (Mobile) */}
+                <div className="mb-4">
+                  <Link
+                    href="/wallet"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-100/70 p-4 text-left transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:hover:bg-white/5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-200/70 dark:bg-white/10">
+                        <Wallet className="h-5 w-5 text-cyan-500 dark:text-cyan-400" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-700 dark:text-white/70">
+                          Wallet
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-white/40">
+                          Manage your balance
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-slate-400 dark:text-white/30" />
+                  </Link>
                 </div>
 
                 {/* Notifications (Mobile) */}
@@ -2124,7 +2146,7 @@ export default function AppNavbar() {
           subtitle={landingPopupConfig.subtitle}
           panelClassName={
             landingPopup === "wallet"
-              ? "max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px] max-h-[88vh] overflow-y-auto"
+              ? "wallet-scroll max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px] max-h-[88vh] overflow-y-auto"
               : undefined
           }
         >
@@ -2204,6 +2226,34 @@ export default function AppNavbar() {
             opacity: 1;
             transform: translateY(0);
           }
+        }
+
+        .wallet-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: #0f828c40 transparent;
+        }
+        .wallet-scroll::-webkit-scrollbar {
+          width: 6px;
+        }
+        .wallet-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .wallet-scroll::-webkit-scrollbar-thumb {
+          background: linear-gradient(180deg, #0f828c80, #78b9b580);
+          border-radius: 999px;
+        }
+        .wallet-scroll::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(180deg, #0f828c, #78b9b5);
+        }
+
+        .dark .wallet-scroll {
+          scrollbar-color: #78b9b540 transparent;
+        }
+        .dark .wallet-scroll::-webkit-scrollbar-thumb {
+          background: linear-gradient(180deg, #0f828c60, #78b9b560);
+        }
+        .dark .wallet-scroll::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(180deg, #0f828c, #78b9b5);
         }
       `}</style>
     </>

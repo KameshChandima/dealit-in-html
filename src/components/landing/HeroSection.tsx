@@ -13,7 +13,6 @@ import {
   Info,
 } from "lucide-react";
 import Image from "next/image";
-import { createPortal } from "react-dom";
 import React, {
   useEffect,
   useMemo,
@@ -21,6 +20,7 @@ import React, {
   useCallback,
   useRef,
 } from "react";
+import { createPortal } from "react-dom";
 
 export type Item = LotItem;
 
@@ -76,19 +76,20 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
   const isYellow = left <= yellowThreshold && left > redThreshold;
 
   const dotColor = ended
-    ? "bg-gray-300 dark:bg-white/30"
+    ? "bg-slate-400 dark:bg-white/30"
     : isRed
     ? "bg-rose-500"
     : isYellow
     ? "bg-amber-500"
     : "bg-emerald-500";
+
   const textColor = ended
-    ? "text-gray-400 dark:text-white/40"
+    ? "text-slate-400 dark:text-white/40"
     : isRed
     ? "text-rose-500"
     : isYellow
-    ? "text-amber-500"
-    : "text-emerald-500";
+    ? "text-amber-500 dark:text-amber-400"
+    : "text-emerald-600 dark:text-emerald-400";
 
   const endLabel = new Date(endMs).toLocaleString(undefined, {
     dateStyle: "medium",
@@ -120,20 +121,12 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
           <span className="text-2xl font-black tabular-nums">{pad(ss)}</span>
           <span className="text-sm opacity-60">s</span>
         </div>
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-white/45">
+        <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-white/45">
           {ended ? "Ended" : "Ends"} {endLabel}
         </span>
       </div>
     </div>
   );
-}
-
-// ============================================================
-// Utils
-// ============================================================
-function parseLkr(value: string) {
-  const num = Number(String(value).replace(/[^\d]/g, ""));
-  return Number.isFinite(num) ? num : 0;
 }
 
 // ============================================================
@@ -170,21 +163,23 @@ function QuickBidInput({
 
   return (
     <div className="flex flex-col gap-3">
+      {/* ── CHANGE: wider container — removed max-w cap, let it fill the full col width ── */}
       <div
-        className={`flex w-full flex-wrap items-center gap-2 rounded-2xl border px-3 py-3 sm:flex-nowrap sm:gap-3 ${
+        className={`flex w-full flex-wrap items-center gap-2 rounded-2xl border px-3 py-3 sm:flex-nowrap sm:gap-3 transition-colors duration-300 ${
           inlineError
             ? "border-rose-400/60 bg-rose-500/10"
-            : "border-white/10 bg-[#0b111a]/70"
+            : "border-slate-300 bg-slate-200/70 dark:border-white/10 dark:bg-[#0b111a]/70"
         }`}
       >
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3 text-sm font-semibold text-white/70 sm:h-14">
-          <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+        {/* ── CHANGE: flex-1 with no artificial width cap so it stretches fully ── */}
+        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
+          <span className="rounded-lg bg-[#0F828C]/15 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-emerald-300">
             LKR
           </span>
           <input
             type="text"
             inputMode="decimal"
-            className="h-full min-w-0 flex-1 bg-transparent text-base font-bold text-white outline-none placeholder:text-white/35 sm:text-lg"
+            className="h-full min-w-0 flex-1 bg-transparent text-base font-bold text-slate-800 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/35 sm:text-lg transition-colors duration-300"
             value={inputAmount}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -206,14 +201,14 @@ function QuickBidInput({
           <button
             type="button"
             onClick={() => setInfoOpen((open) => !open)}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-black/40 text-white/70 transition hover:border-white/20 hover:text-white sm:h-14 sm:w-14"
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-500 transition hover:border-slate-400 hover:text-slate-700 dark:border-white/10 dark:bg-black/40 dark:text-white/70 dark:hover:border-white/20 dark:hover:text-white sm:h-14 sm:w-14"
             aria-label="Bid info"
             aria-expanded={infoOpen}
           >
             <Info className="h-5 w-5" />
           </button>
           {infoOpen && (
-            <div className="absolute right-0 top-[110%] z-20 w-64 rounded-2xl border border-white/10 bg-[#0b111a] p-3 text-xs text-white/70 shadow-2xl">
+            <div className="absolute right-0 top-[110%] z-20 w-64 rounded-2xl border border-slate-300 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-[#0b111a] dark:text-white/70 p-3 text-xs shadow-2xl transition-colors duration-300">
               Minimum bid is 1.00. Duplicate bids are rejected. Tokens are
               consumed per bid.
             </div>
@@ -222,7 +217,9 @@ function QuickBidInput({
       </div>
 
       {inlineError && (
-        <p className="text-xs font-semibold text-rose-400">{inlineError}</p>
+        <p className="text-xs font-semibold text-rose-500 dark:text-rose-400">
+          {inlineError}
+        </p>
       )}
     </div>
   );
@@ -234,7 +231,7 @@ function FloatingParticles() {
       {[...Array(6)].map((_, i) => (
         <div
           key={i}
-          className="absolute h-2 w-2 rounded-full bg-[#0F828C]/30"
+          className="absolute h-2 w-2 rounded-full bg-[#0F828C]/20 dark:bg-[#0F828C]/30"
           style={{
             left: `${15 + i * 15}%`,
             top: `${20 + (i % 3) * 25}%`,
@@ -246,7 +243,7 @@ function FloatingParticles() {
       {[...Array(4)].map((_, i) => (
         <div
           key={`cyan-${i}`}
-          className="absolute h-1.5 w-1.5 rounded-full bg-[#78B9B5]/25"
+          className="absolute h-1.5 w-1.5 rounded-full bg-[#78B9B5]/15 dark:bg-[#78B9B5]/25"
           style={{
             right: `${10 + i * 20}%`,
             bottom: `${15 + i * 20}%`,
@@ -282,7 +279,6 @@ export default function HeroSection({
   const [isInteracting, setIsInteracting] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  // Track whether this is the very first mount
   const hasMounted = useRef(false);
 
   const endAt = useMemo(() => {
@@ -293,46 +289,26 @@ export default function HeroSection({
     return Number.isFinite(t) ? t : undefined;
   }, [current.endAt]);
 
-  const heroImage = useMemo(() => {
-    try {
-      const url = new URL(current.image);
-      if (url.hostname.includes("unsplash.com")) {
-        url.searchParams.set("fm", "png");
-        url.searchParams.set("q", "80");
-        return url.toString();
-      }
-    } catch {
-      // ignore invalid URLs; fall back to original
-    }
-    return current.image;
-  }, [current.image]);
-
   useEffect(() => {
     if (detailsOpen || isInteracting) return;
     const id = window.setInterval(() => onNextAction(), 6000);
     return () => window.clearInterval(id);
   }, [detailsOpen, isInteracting, onNextAction]);
 
-  // FIX: skip on first mount so the initial image is not wiped out.
-  // On subsequent slide changes, reset state cleanly without rAF.
   useEffect(() => {
     if (!hasMounted.current) {
       hasMounted.current = true;
-      return; // first mount — do nothing, let onLoad set imageLoaded naturally
+      return;
     }
-
-    // Slide changed — reset for the new image (async to avoid sync setState in effect)
     const resetId = window.setTimeout(() => {
       setImageLoaded(false);
       setImageError(false);
       setIsTransitioning(true);
     }, 0);
-
     const transitionId = window.setTimeout(
       () => setIsTransitioning(false),
       100,
     );
-
     return () => {
       window.clearTimeout(resetId);
       window.clearTimeout(transitionId);
@@ -353,7 +329,6 @@ export default function HeroSection({
   );
 
   const winningChance = useMemo(() => {
-    // Simple demo heuristic: higher with fewer bidders/watchers.
     const pressure = bidders + watchers * 0.6;
     const chance = 100 / Math.max(1, pressure / 12);
     return Math.min(85, Math.max(5, Math.round(chance)));
@@ -393,7 +368,6 @@ export default function HeroSection({
     return () => window.removeEventListener("keydown", onEsc);
   }, [resultOpen]);
 
-  // validateAmount(): amount must be a positive number.
   const validateAmount = useCallback((amount: string) => {
     const parsed = Number.parseFloat(amount.trim());
     if (!Number.isFinite(parsed) || parsed <= 0) {
@@ -402,19 +376,16 @@ export default function HeroSection({
     return { ok: true as const, value: Number(parsed) };
   }, []);
 
-  // hasEnoughTokens(): token sufficiency check.
   const hasEnoughTokens = useCallback(
     (balance: number) => balance >= tokenCostPerBid,
     [tokenCostPerBid],
   );
 
-  // isDuplicateBid(): exact uniqueness by normalized numeric value.
   const isDuplicateBid = useCallback((amount: number, bids: number[]) => {
     const normalized = Number(amount);
     return bids.some((bid) => Number(bid) === normalized);
   }, []);
 
-  // placeBid(): runs validation, token check, duplicate check, and final placement.
   const placeBid = useCallback(() => {
     const checked = validateAmount(inputAmount);
     if (!checked.ok || checked.value === null) {
@@ -499,7 +470,7 @@ export default function HeroSection({
         <div className="relative mx-auto max-w-[1600px]">
           {/* Animated gradient border */}
           <div
-            className="absolute -inset-[2px] rounded-[36px] bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] opacity-40 sm:rounded-[44px]"
+            className="absolute -inset-[2px] rounded-[36px] bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] opacity-30 dark:opacity-40 sm:rounded-[44px]"
             style={{
               backgroundSize: "300% 100%",
               animation: "gradientShift 8s linear infinite",
@@ -507,24 +478,26 @@ export default function HeroSection({
           />
 
           {/* Outer glow */}
-          <div className="absolute -inset-4 rounded-[50px] bg-gradient-to-r from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
+          <div className="absolute -inset-4 rounded-[50px] bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/8 to-[#320A6B]/10 dark:from-[#0F828C]/20 dark:via-[#78B9B5]/15 dark:to-[#320A6B]/20 blur-2xl" />
 
-          {/* Main content container */}
-          <div className="relative overflow-hidden rounded-[34px] border border-white/10 bg-[#0b111a]/95 shadow-[0_30px_120px_rgba(0,0,0,0.45)] sm:rounded-[42px] transition-colors duration-300">
-
+          {/* ── CHANGE: light mode bg darkened from white/90 → slate-100/95 with deeper shadow ── */}
+          <div className="relative overflow-hidden rounded-[34px] border border-slate-300 bg-slate-100/95 shadow-[0_30px_80px_rgba(15,130,140,0.14),0_10px_40px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-[#0b111a]/95 dark:shadow-[0_30px_120px_rgba(0,0,0,0.45)] sm:rounded-[42px] transition-all duration-300">
             {/* Background effects */}
             <div className="pointer-events-none absolute inset-0">
-              <div className="absolute -left-1/4 -top-1/4 h-[600px] w-[600px] rounded-full bg-[#0F828C]/12 blur-[120px]" />
-              <div className="absolute -right-1/4 top-0 h-[500px] w-[500px] rounded-full bg-[#78B9B5]/10 blur-[100px]" />
-              <div className="absolute -bottom-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-[#320A6B]/14 blur-[100px]" />
-              {/* Grid pattern */}
+              {/* ── CHANGE: light mode blobs boosted opacity for more visible depth ── */}
+              <div className="absolute -left-1/4 -top-1/4 h-[600px] w-[600px] rounded-full bg-[#0F828C]/10 dark:bg-[#0F828C]/12 blur-[120px]" />
+              <div className="absolute -right-1/4 top-0 h-[500px] w-[500px] rounded-full bg-[#78B9B5]/12 dark:bg-[#78B9B5]/10 blur-[100px]" />
+              <div className="absolute -bottom-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-[#320A6B]/8 dark:bg-[#320A6B]/14 blur-[100px]" />
+              {/* ── CHANGE: grid slightly more visible in light mode ── */}
               <div
-                className="absolute inset-0 opacity-[0.06]"
+                className="absolute inset-0 opacity-[0.07] dark:opacity-[0.06]"
                 style={{
-                  backgroundImage: `linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)`,
+                  backgroundImage: `linear-gradient(rgba(15,130,140,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(15,130,140,0.2) 1px, transparent 1px)`,
                   backgroundSize: "50px 50px",
                 }}
               />
+              {/* ── CHANGE: extra dark tint overlay in light mode only ── */}
+              <div className="absolute inset-0 bg-slate-900/[0.03] dark:hidden" />
             </div>
 
             {/* Floating particles */}
@@ -544,7 +517,7 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
                       <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                       Premium Hot Deal
                     </span>
@@ -559,46 +532,17 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
+                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
                       {current.title}
                       <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
                         {current.subtitle}
                       </span>
-                    </div>
-
-                    {/* Title */}
-                    <div
-                      key={current.id}
-                      className={`transition-all duration-700 delay-100 ${
-                        isTransitioning
-                          ? "translate-y-4 opacity-0"
-                          : "translate-y-0 opacity-100"
-                      }`}
-                    >
-                      <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
-                        {current.title}
-                        <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
-                          {current.subtitle}
-                        </span>
-                      </h1>
-                    </div>
-
-                    {/* Description */}
-                    <p
-                      className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
-                        isTransitioning
-                          ? "translate-y-4 opacity-0"
-                          : "translate-y-0 opacity-100"
-                      }`}
-                    >
-                      {current.description ??
-                        "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
-                    </p>
+                    </h1>
                   </div>
 
                   {/* Description */}
                   <p
-                    className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
+                    className={`mt-4 max-w-lg text-base leading-relaxed text-slate-600 dark:text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
                       isTransitioning
                         ? "translate-y-4 opacity-0"
                         : "translate-y-0 opacity-100"
@@ -608,7 +552,8 @@ export default function HeroSection({
                     Place your bid and secure this verified lot.
                   </p>
 
-                  <div className="mt-6 max-w-xl">
+                  {/* ── CHANGE: removed max-w-xl cap so QuickBid stretches to full left-col width ── */}
+                  <div className="mt-6 w-full">
                     <QuickBidInput
                       inputAmount={inputAmount}
                       onInputChange={setInputAmount}
@@ -625,41 +570,44 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                    {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
-                        <TrendingUp className="h-5 w-5 text-emerald-300" />
+                        <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
                           Winning Chance
                         </p>
-                        <p className="text-lg font-bold text-white">
+                        <p className="text-lg font-bold text-slate-800 dark:text-white">
                           {winningChance}%
                         </p>
                       </div>
+                    </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
-                        <Users className="h-5 w-5 text-cyan-300" />
+                        <Users className="h-5 w-5 text-cyan-600 dark:text-cyan-300" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
                           Bidders
                         </p>
-                        <p className="text-lg font-bold text-white">
+                        <p className="text-lg font-bold text-slate-800 dark:text-white">
                           {bidders}
                         </p>
                       </div>
+                    </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/40 px-4 py-3">
+                    <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
-                        <Eye className="h-5 w-5 text-violet-300" />
+                        <Eye className="h-5 w-5 text-violet-600 dark:text-violet-300" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
                           Watching
                         </p>
-                        <p className="text-lg font-bold text-white">
+                        <p className="text-lg font-bold text-slate-800 dark:text-white">
                           {watchers}
                         </p>
                       </div>
@@ -668,144 +616,102 @@ export default function HeroSection({
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
-                <div className="order-1 h-full lg:order-2">
-                  <div className="relative">
-                    {/* Image glow */}
-                    <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
+                <div className="order-1 flex flex-col lg:order-2">
+                  {/* Top Section: Time Count with Brand Labels */}
+                  {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-5 py-4 transition-colors duration-300">
+                    <div>
+                      <LiveCountdown endAt={endAt} />
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-white/70">
+                      <span className="rounded-full border border-slate-300 bg-slate-100 dark:border-white/10 dark:bg-white/5 px-3 py-1 transition-colors duration-300">
+                        {current.brand}
+                      </span>
+                      <span className="rounded-full border border-slate-300 bg-slate-100 dark:border-white/10 dark:bg-white/5 px-3 py-1 transition-colors duration-300">
+                        {current.category}
+                      </span>
+                    </div>
+                  </div>
 
-                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-                      {/* Image area */}
-                      <button
-                        type="button"
-                        onClick={() => setDetailsOpen(true)}
-                        className="group relative block h-[260px] w-full cursor-pointer bg-transparent outline-none sm:h-[320px] lg:h-[360px]"
-                        aria-label="View lot details"
-                      >
-                        <div className="pointer-events-none absolute inset-0">
-                          <div className="absolute left-1/4 top-1/4 h-36 w-36 rounded-full bg-[#0F828C]/30 blur-[80px]" />
-                          <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/20 blur-[80px]" />
-                        </div>
-
-                        {!imageLoaded && !imageError && (
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="h-28 w-28 animate-pulse rounded-full bg-white/10" />
-                          </div>
-                        )}
-
-                        {imageError && (
-                          <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/60">
-                            Image unavailable
-                          </div>
-                        )}
-
-                        {!imageError && (
-                          <div
-                            className={`absolute inset-0 transition-all duration-700 ${
-                              imageLoaded
-                                ? "scale-100 opacity-100"
-                                : "scale-95 opacity-0"
-                            }`}
-                          >
-                            <Image
-                              key={current.id}
-                              src={heroImage}
-                              alt={current.title}
-                              fill
-                              priority
-                              className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
-                              onLoad={() => setImageLoaded(true)}
-                              onError={() => {
-                                setImageError(true);
-                                setImageLoaded(true);
-                              }}
-                              sizes="(max-width: 1024px) 100vw, 45vw"
-                            />
-                          </div>
-                        )}
-                      </button>
-
-                      <div className="border-t border-white/10 bg-[#0b111a]/80 px-5 py-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
-                              Limited Time Left
-                            </p>
-                            <LiveCountdown endAt={endAt} />
-                          </div>
-                          <div className="flex items-center gap-2 text-xs font-semibold">
-                            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-emerald-300">
-                              Verified
-                            </span>
-                            <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-amber-300">
-                              {bidders} Bids
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
-                              Market Price
-                            </p>
-                            <p className="mt-1 text-2xl font-black text-white">
-                              {current.price}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-2 text-xs font-semibold text-white/70">
-                            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                              {current.brand}
-                            </span>
-                            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">
-                              {current.category}
-                            </span>
-                          </div>
-                        </div>
+                  {/* Middle Section: Image */}
+                  <div className="relative mb-6 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsOpen(true)}
+                      className="group relative block h-[260px] w-full cursor-pointer bg-transparent outline-none sm:h-[320px] lg:h-[360px]"
+                      aria-label="View lot details"
+                    >
+                      <div className="pointer-events-none absolute inset-0">
+                        <div className="absolute left-1/4 top-1/4 h-36 w-36 rounded-full bg-[#0F828C]/20 dark:bg-[#0F828C]/30 blur-[80px]" />
+                        <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/15 dark:bg-[#78B9B5]/20 blur-[80px]" />
                       </div>
+
+                      {!imageLoaded && !imageError && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="h-28 w-28 animate-pulse rounded-full bg-slate-200 dark:bg-white/10" />
+                        </div>
+                      )}
+
+                      {imageError && (
+                        <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-400 dark:text-white/60">
+                          Image unavailable
+                        </div>
+                      )}
+
+                      {!imageError && (
+                        <div
+                          className={`absolute inset-0 transition-all duration-700 ${
+                            imageLoaded
+                              ? "scale-100 opacity-100"
+                              : "scale-95 opacity-0"
+                          }`}
+                        >
+                          <Image
+                            key={current.id}
+                            src={current.image}
+                            alt={current.title}
+                            fill
+                            priority
+                            className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
+                            onLoad={() => setImageLoaded(true)}
+                            onError={() => {
+                              setImageError(true);
+                              setImageLoaded(true);
+                            }}
+                            sizes="(max-width: 1024px) 100vw, 45vw"
+                          />
+                        </div>
+                      )}
+
+                      {/* View Details hover overlay */}
+                      <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/35 group-hover:opacity-100">
+                        <span className="flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-100 scale-95">
+                          <Eye className="h-4 w-4" />
+                          View Details
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Bottom Section: Market Price with Bid Count */}
+                  {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-5 py-4 transition-colors duration-300">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                        Market Price
+                      </p>
+                      <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white transition-colors duration-300">
+                        {current.price}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-semibold">
+                      <span className="rounded-full border border-amber-400/40 bg-amber-500/10 dark:border-amber-500/30 dark:bg-amber-500/15 px-3 py-1 text-amber-600 dark:text-amber-300 transition-colors duration-300">
+                        {bidders} Bids
+                      </span>
                     </div>
                   </div>
                 </div>
               </div>
-
-              {/* ========== ROW 4: Navigation ========== */}
-              {total > 1 && (
-                <div className="mt-6 flex items-center justify-center gap-4">
-                  <button
-                    onClick={onPrevAction}
-                    className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-95"
-                    aria-label="Previous"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    {Array.from({ length: total }).map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          const diff = i - active;
-                          if (diff > 0)
-                            for (let j = 0; j < diff; j++) onNextAction();
-                          else for (let j = 0; j < -diff; j++) onPrevAction();
-                        }}
-                        className={`h-2.5 rounded-full transition-all duration-300 ${
-                          i === active
-                            ? "w-10 bg-gradient-to-r from-[#0F828C] to-[#78B9B5]"
-                            : "w-2.5 bg-white/20 hover:bg-white/40"
-                        }`}
-                        aria-label={`Go to slide ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={onNextAction}
-                    className="grid h-12 w-12 place-items-center rounded-xl border border-white/10 bg-white/5 text-white/70 transition-all hover:border-white/20 hover:bg-white/10 hover:text-white active:scale-95"
-                    aria-label="Next"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-              )}
             </div>
           </div>
         </div>

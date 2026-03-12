@@ -60,6 +60,21 @@ function formatLkr(value: number) {
     return `LKR ${Math.max(0, Math.round(value)).toLocaleString("en-US")}`;
 }
 
+function normalizeImageUrl(value: string) {
+    const trimmed = value.trim();
+    if (!trimmed) return "";
+    if (
+        trimmed.startsWith("http://") ||
+        trimmed.startsWith("https://") ||
+        trimmed.startsWith("data:") ||
+        trimmed.startsWith("blob:") ||
+        trimmed.startsWith("/")
+    ) {
+        return trimmed;
+    }
+    return `/${trimmed}`;
+}
+
 function toTitleCase(value: string) {
     return value
         .split("_")
@@ -76,10 +91,11 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
     if (!source.length) return [];
 
     return source.map((item) => {
-        const primaryImage =
+        const primaryImage = normalizeImageUrl(
             item.images.find((image) => image.isPrimary)?.url ??
-            item.images[0]?.url ??
-            "";
+                item.images[0]?.url ??
+                "",
+        );
 
         const topTag = item.tags[0]?.name ? toTitleCase(item.tags[0].name) : "";
         const tag =
@@ -99,7 +115,7 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
             tag,
             brand: item.brand || "Other",
             category: item.categoryName,
-            image: primaryImage,
+            image: primaryImage || FALLBACK_ITEM.image,
             fullDetails: [
                 { label: "SKU", value: item.sku || "-" },
                 { label: "Condition", value: toTitleCase(item.condition) },

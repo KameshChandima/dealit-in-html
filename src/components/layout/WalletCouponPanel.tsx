@@ -271,6 +271,23 @@ export default function WalletCouponPanel() {
           --muted: #6b7280;
           --line: #e2e8f0;
           --action: #00c6ae;
+          --panel-bg: #ffffff;
+          --card-bg: linear-gradient(135deg, #eef6ff 0%, #f0fdf9 100%);
+          --cta-bg: #f8fffd;
+          --cta-border: #d5ebe7;
+          --cta-text: #0f4f4a;
+          --tab-active-bg: #e7fbf8;
+          --tab-active-border: #b5efe7;
+          --tab-active-text: #08766a;
+          --ticket-bg: #ffffff;
+          --ticket-thumb-bg: linear-gradient(145deg, #dbe6f2, #f5f7fb);
+          --ticket-thumb-inner-bg: linear-gradient(145deg, #e9f1fb, #f8fbff);
+          --ticket-thumb-border: #dce5f0;
+          --ticket-sep: #d5dde9;
+          --ticket-value-bg: #f9fbfd;
+          --ticket-lkr: #334155;
+          --row-bg: #fdfefe;
+          --input-bg: #ffffff;
 
           border: 1px solid var(--line);
           border-radius: 20px;
@@ -278,6 +295,32 @@ export default function WalletCouponPanel() {
           color: var(--text);
           padding: 24px;
           font-family: "Sora", sans-serif;
+        }
+        :global(.dark) .wallet-panel-root {
+          --bg: #0b111a;
+          --surface: #0f172a;
+          --surface-soft: #0b1220;
+          --text: #e2e8f0;
+          --muted: #94a3b8;
+          --line: #1f2937;
+          --action: #2dd4bf;
+          --panel-bg: #0f172a;
+          --card-bg: linear-gradient(135deg, #0b1b2d 0%, #0b1f1a 100%);
+          --cta-bg: #0b1b1a;
+          --cta-border: #134e4a;
+          --cta-text: #9fe7dc;
+          --tab-active-bg: #0f2f2b;
+          --tab-active-border: #1c5f58;
+          --tab-active-text: #74f0e1;
+          --ticket-bg: #0f172a;
+          --ticket-thumb-bg: linear-gradient(145deg, #1f2a3a, #121826);
+          --ticket-thumb-inner-bg: linear-gradient(145deg, #1a2535, #0f172a);
+          --ticket-thumb-border: #1f2a3a;
+          --ticket-sep: #223044;
+          --ticket-value-bg: #0b1220;
+          --ticket-lkr: #cbd5f5;
+          --row-bg: #0b1220;
+          --input-bg: #0b1220;
         }
 
         .wallet-mono { font-family: "DM Mono", monospace; }
@@ -298,7 +341,7 @@ export default function WalletCouponPanel() {
           gap: 16px;
           border: 1px solid var(--line);
           border-radius: 16px;
-          background: linear-gradient(135deg, #eef6ff 0%, #f0fdf9 100%);
+          background: var(--card-bg);
           padding: 24px;
         }
         .wallet-label {
@@ -339,14 +382,14 @@ export default function WalletCouponPanel() {
           cursor: pointer;
         }
         .wallet-tab.active {
-          border-color: #b5efe7;
-          background: #e7fbf8;
-          color: #08766a;
+          border-color: var(--tab-active-border);
+          background: var(--tab-active-bg);
+          color: var(--tab-active-text);
         }
 
         .wallet-landing-cta {
-          border: 1px solid #d5ebe7;
-          background: #f8fffd;
+          border: 1px solid var(--cta-border);
+          background: var(--cta-bg);
           border-radius: 14px;
           padding: 14px;
           display: flex;
@@ -358,7 +401,7 @@ export default function WalletCouponPanel() {
         .wallet-landing-cta p {
           margin: 0;
           font-size: 0.84rem;
-          color: #0f4f4a;
+          color: var(--cta-text);
           font-weight: 600;
         }
         .wallet-landing-cta button {
@@ -375,7 +418,7 @@ export default function WalletCouponPanel() {
         .wallet-panel {
           border: 1px solid var(--line);
           border-radius: 14px;
-          background: #fff;
+          background: var(--panel-bg);
           padding: 24px;
         }
         .wallet-section-head {
@@ -393,7 +436,7 @@ export default function WalletCouponPanel() {
           margin-top: 10px;
           border: 1px solid var(--line);
           border-radius: 14px;
-          background: #fff;
+          background: var(--ticket-bg);
           padding: 0;
           display: grid;
           grid-template-columns: 92px minmax(0, 1fr) 190px;
@@ -404,8 +447,8 @@ export default function WalletCouponPanel() {
           color: inherit;
         }
         .wallet-ticket-thumb {
-          background: linear-gradient(145deg, #dbe6f2, #f5f7fb);
-          border-right: 1px solid #d8e0ec;
+          background: var(--ticket-thumb-bg);
+          border-right: 1px solid var(--line);
           position: relative;
         }
         .wallet-ticket-thumb::before {
@@ -413,33 +456,33 @@ export default function WalletCouponPanel() {
           position: absolute;
           inset: 14px;
           border-radius: 10px;
-          background: linear-gradient(145deg, #e9f1fb, #f8fbff);
-          border: 1px solid #dce5f0;
+          background: var(--ticket-thumb-inner-bg);
+          border: 1px solid var(--ticket-thumb-border);
         }
         .wallet-ticket-info {
           padding: 18px;
-          border-right: 2px dashed #d5dde9;
+          border-right: 2px dashed var(--ticket-sep);
         }
         .wallet-ticket-value-col {
           padding: 18px;
           display: grid;
           align-content: center;
           gap: 5px;
-          background: #f9fbfd;
+          background: var(--ticket-value-bg);
         }
         .wallet-ticket-title {
           margin: 0;
           font-size: 1rem;
           font-weight: 700;
-          color: #1a2340;
+          color: var(--text);
         }
         .wallet-ticket-meta {
           margin: 6px 0 0;
           font-size: 0.8rem;
-          color: #6b7280;
+          color: var(--muted);
         }
-        .wallet-ticket-lkr { margin: 0; font-size: 0.86rem; color: #334155; }
-        .wallet-ticket-tokens { margin: 0; font-size: 1rem; color: #1a2340; font-weight: 800; }
+        .wallet-ticket-lkr { margin: 0; font-size: 0.86rem; color: var(--ticket-lkr); }
+        .wallet-ticket-tokens { margin: 0; font-size: 1rem; color: var(--text); font-weight: 800; }
 
         .wallet-coupon-ticket.is-active {
           border-color: #9ee9df;
@@ -470,7 +513,7 @@ export default function WalletCouponPanel() {
         .wallet-redeem-box {
           border: 1px solid var(--line);
           border-radius: 14px;
-          background: #fff;
+          background: var(--panel-bg);
           padding: 24px;
           margin-bottom: 14px;
         }
@@ -482,7 +525,7 @@ export default function WalletCouponPanel() {
         .wallet-redeem-input {
           width: 100%;
           border: 1px solid var(--line);
-          background: #fff;
+          background: var(--input-bg);
           color: var(--text);
           border-radius: 12px;
           padding: 11px 12px;
@@ -513,7 +556,7 @@ export default function WalletCouponPanel() {
           margin-top: 7px;
           color: var(--text);
           font-size: 0.75rem;
-          background: #fdfefe;
+          background: var(--row-bg);
         }
         .wallet-label-text { color: var(--text); font-size: 0.8rem; }
 
