@@ -116,19 +116,19 @@ function LiveCountdownInline({
 // Types
 // ============================================================
 export type LotItem = {
-  id: string;
-  title: string;
-  subtitle: string;
-  description?: string;
-  price: string;
-  tag: string;
-  brand: string;
-  category: string;
-  image: string;
-  endAt?: string | number | Date;
-  prefillBidAmount?: number;
-  fullDetails?: Array<{ label: string; value: string }>;
-  conditionsOfBusiness?: string;
+    id: string;
+    title: string;
+    subtitle: string;
+    description?: string;
+    price: string;
+    tag: string;
+    brand: string;
+    category: string;
+    image: string;
+    endAt?: string | number | Date;
+    prefillBidAmount?: number;
+    fullDetails?: Array<{ label: string; value: string }>;
+    conditionsOfBusiness?: string;
 };
 
 type ModalProps = {

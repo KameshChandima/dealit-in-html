@@ -289,6 +289,20 @@ export default function HeroSection({
     return Number.isFinite(t) ? t : undefined;
   }, [current.endAt]);
 
+  const heroImage = useMemo(() => {
+    try {
+      const url = new URL(current.image);
+      if (url.hostname.includes("unsplash.com")) {
+        url.searchParams.set("fm", "png");
+        url.searchParams.set("q", "80");
+        return url.toString();
+      }
+    } catch {
+      // ignore invalid URLs; fall back to original
+    }
+    return current.image;
+  }, [current.image]);
+
   useEffect(() => {
     if (detailsOpen || isInteracting) return;
     const id = window.setInterval(() => onNextAction(), 6000);
@@ -537,7 +551,36 @@ export default function HeroSection({
                       <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
                         {current.subtitle}
                       </span>
-                    </h1>
+                    </div>
+
+                    {/* Title */}
+                    <div
+                      key={current.id}
+                      className={`transition-all duration-700 delay-100 ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
+                        {current.title}
+                        <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
+                          {current.subtitle}
+                        </span>
+                      </h1>
+                    </div>
+
+                    {/* Description */}
+                    <p
+                      className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
+                        isTransitioning
+                          ? "translate-y-4 opacity-0"
+                          : "translate-y-0 opacity-100"
+                      }`}
+                    >
+                      {current.description ??
+                        "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
+                    </p>
                   </div>
 
                   {/* Description */}
@@ -583,7 +626,6 @@ export default function HeroSection({
                           {winningChance}%
                         </p>
                       </div>
-                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
@@ -597,7 +639,6 @@ export default function HeroSection({
                           {bidders}
                         </p>
                       </div>
-                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
@@ -616,39 +657,78 @@ export default function HeroSection({
                 </div>
 
                 {/* RIGHT: LARGE Image Card */}
-                <div className="order-1 flex flex-col lg:order-2">
-                  {/* Top Section: Time Count with Brand Labels */}
-                  {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-5 py-4 transition-colors duration-300">
-                    <div>
-                      <LiveCountdown endAt={endAt} />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-white/70">
-                      <span className="rounded-full border border-slate-300 bg-slate-100 dark:border-white/10 dark:bg-white/5 px-3 py-1 transition-colors duration-300">
-                        {current.brand}
-                      </span>
-                      <span className="rounded-full border border-slate-300 bg-slate-100 dark:border-white/10 dark:bg-white/5 px-3 py-1 transition-colors duration-300">
-                        {current.category}
-                      </span>
-                    </div>
-                  </div>
+                <div className="order-1 h-full lg:order-2">
+                  <div className="relative">
+                    {/* Image glow */}
+                    <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
 
-                  {/* Middle Section: Image */}
-                  <div className="relative mb-6 flex-1">
-                    <button
-                      type="button"
-                      onClick={() => setDetailsOpen(true)}
-                      className="group relative block h-[260px] w-full cursor-pointer bg-transparent outline-none sm:h-[320px] lg:h-[360px]"
-                      aria-label="View lot details"
-                    >
-                      <div className="pointer-events-none absolute inset-0">
-                        <div className="absolute left-1/4 top-1/4 h-36 w-36 rounded-full bg-[#0F828C]/20 dark:bg-[#0F828C]/30 blur-[80px]" />
-                        <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/15 dark:bg-[#78B9B5]/20 blur-[80px]" />
-                      </div>
+                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+                      {/* Image area */}
+                      <button
+                        type="button"
+                        onClick={() => setDetailsOpen(true)}
+                        className="group relative block h-[260px] w-full cursor-pointer bg-transparent outline-none sm:h-[320px] lg:h-[360px]"
+                        aria-label="View lot details"
+                      >
+                        <div className="pointer-events-none absolute inset-0">
+                          <div className="absolute left-1/4 top-1/4 h-36 w-36 rounded-full bg-[#0F828C]/30 blur-[80px]" />
+                          <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/20 blur-[80px]" />
+                        </div>
 
-                      {!imageLoaded && !imageError && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="h-28 w-28 animate-pulse rounded-full bg-slate-200 dark:bg-white/10" />
+                        {!imageLoaded && !imageError && (
+                          <div className="absolute inset-0 flex items-center justify-center">
+                            <div className="h-28 w-28 animate-pulse rounded-full bg-white/10" />
+                          </div>
+                        )}
+
+                        {imageError && (
+                          <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white/60">
+                            Image unavailable
+                          </div>
+                        )}
+
+                        {!imageError && (
+                          <div
+                            className={`absolute inset-0 transition-all duration-700 ${
+                              imageLoaded
+                                ? "scale-100 opacity-100"
+                                : "scale-95 opacity-0"
+                            }`}
+                          >
+                            <Image
+                              key={current.id}
+                              src={heroImage}
+                              alt={current.title}
+                              fill
+                              priority
+                              className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
+                              onLoad={() => setImageLoaded(true)}
+                              onError={() => {
+                                setImageError(true);
+                                setImageLoaded(true);
+                              }}
+                              sizes="(max-width: 1024px) 100vw, 45vw"
+                            />
+                          </div>
+                        )}
+                      </button>
+
+                      <div className="border-t border-white/10 bg-[#0b111a]/80 px-5 py-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+                              Limited Time Left
+                            </p>
+                            <LiveCountdown endAt={endAt} />
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-semibold">
+                            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-emerald-300">
+                              Verified
+                            </span>
+                            <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-amber-300">
+                              {bidders} Bids
+                            </span>
+                          </div>
                         </div>
                       )}
 
