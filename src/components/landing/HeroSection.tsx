@@ -551,36 +551,7 @@ export default function HeroSection({
                       <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
                         {current.subtitle}
                       </span>
-                    </div>
-
-                    {/* Title */}
-                    <div
-                      key={current.id}
-                      className={`transition-all duration-700 delay-100 ${
-                        isTransitioning
-                          ? "translate-y-4 opacity-0"
-                          : "translate-y-0 opacity-100"
-                      }`}
-                    >
-                      <h1 className="text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl transition-colors duration-300">
-                        {current.title}
-                        <span className="mt-2 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
-                          {current.subtitle}
-                        </span>
-                      </h1>
-                    </div>
-
-                    {/* Description */}
-                    <p
-                      className={`mt-4 max-w-lg text-base leading-relaxed text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
-                        isTransitioning
-                          ? "translate-y-4 opacity-0"
-                          : "translate-y-0 opacity-100"
-                      }`}
-                    >
-                      {current.description ??
-                        "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
-                    </p>
+                    </h1>
                   </div>
 
                   {/* Description */}
@@ -591,8 +562,8 @@ export default function HeroSection({
                         : "translate-y-0 opacity-100"
                     }`}
                   >
-                    Premium authenticated collectible in excellent condition.
-                    Place your bid and secure this verified lot.
+                    {current.description ??
+                      "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
                   </p>
 
                   {/* ── CHANGE: removed max-w-xl cap so QuickBid stretches to full left-col width ── */}
@@ -626,6 +597,7 @@ export default function HeroSection({
                           {winningChance}%
                         </p>
                       </div>
+                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15">
@@ -639,6 +611,7 @@ export default function HeroSection({
                           {bidders}
                         </p>
                       </div>
+                    </div>
 
                     <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-4 py-3 transition-colors duration-300">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15">
@@ -658,11 +631,29 @@ export default function HeroSection({
 
                 {/* RIGHT: LARGE Image Card */}
                 <div className="order-1 h-full lg:order-2">
+                  {/* Countdown line (top of image) */}
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0b111a]/80 px-5 py-4">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+                        Limited Time Left
+                      </p>
+                      <LiveCountdown endAt={endAt} />
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-semibold">
+                      <span className="rounded-full border border-slate-400/30 bg-white/5 px-3 py-1 text-slate-200">
+                        {current.brand}
+                      </span>
+                      <span className="rounded-full border border-slate-400/30 bg-white/5 px-3 py-1 text-slate-200">
+                        {current.category}
+                      </span>
+                    </div>
+                  </div>
+
                   <div className="relative">
                     {/* Image glow */}
                     <div className="absolute -inset-4 rounded-[32px] bg-gradient-to-br from-[#0F828C]/20 via-[#78B9B5]/15 to-[#320A6B]/20 blur-2xl" />
 
-                    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
+                    <div className="relative mb-3 overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#0f1622] via-[#0c131d] to-[#0a0f18] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
                       {/* Image area */}
                       <button
                         type="button"
@@ -711,90 +702,41 @@ export default function HeroSection({
                             />
                           </div>
                         )}
+
+                        {/* View Details hover overlay */}
+                        <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/35 group-hover:opacity-100">
+                          <span className="flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-100 scale-95">
+                            <Eye className="h-4 w-4" />
+                            View Details
+                          </span>
+                        </div>
                       </button>
 
-                      <div className="border-t border-white/10 bg-[#0b111a]/80 px-5 py-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-300">
-                              Limited Time Left
-                            </p>
-                            <LiveCountdown endAt={endAt} />
-                          </div>
-                          <div className="flex items-center gap-2 text-xs font-semibold">
-                            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-3 py-1 text-emerald-300">
-                              Verified
-                            </span>
-                            <span className="rounded-full border border-amber-500/30 bg-amber-500/15 px-3 py-1 text-amber-300">
-                              {bidders} Bids
-                            </span>
-                          </div>
-                        </div>
-                      )}
+                    </div>
 
-                      {imageError && (
-                        <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-400 dark:text-white/60">
-                          Image unavailable
-                        </div>
-                      )}
-
-                      {!imageError && (
-                        <div
-                          className={`absolute inset-0 transition-all duration-700 ${
-                            imageLoaded
-                              ? "scale-100 opacity-100"
-                              : "scale-95 opacity-0"
-                          }`}
-                        >
-                          <Image
-                            key={current.id}
-                            src={current.image}
-                            alt={current.title}
-                            fill
-                            priority
-                            className="object-contain p-6 drop-shadow-[0_20px_60px_rgba(0,0,0,0.25)] dark:drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-8"
-                            onLoad={() => setImageLoaded(true)}
-                            onError={() => {
-                              setImageError(true);
-                              setImageLoaded(true);
-                            }}
-                            sizes="(max-width: 1024px) 100vw, 45vw"
-                          />
-                        </div>
-                      )}
-
-                      {/* View Details hover overlay */}
-                      <div className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/35 group-hover:opacity-100">
-                        <span className="flex items-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-100 scale-95">
-                          <Eye className="h-4 w-4" />
-                          View Details
+                    {/* Bottom Section: Market Price with Bid Count */}
+                    {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-5 py-4 transition-colors duration-300">
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
+                          Market Price
+                        </p>
+                        <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white transition-colors duration-300">
+                          {current.price}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        <span className="rounded-full border border-amber-400/40 bg-amber-500/10 dark:border-amber-500/30 dark:bg-amber-500/15 px-3 py-1 text-amber-600 dark:text-amber-300 transition-colors duration-300">
+                          {bidders} Bids
                         </span>
                       </div>
-                    </button>
-                  </div>
-
-                  {/* Bottom Section: Market Price with Bid Count */}
-                  {/* ── CHANGE (light): slate-200/90 bg + slate-300 border; dark: backdrop-blur-md + bg-black/50 ── */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md px-5 py-4 transition-colors duration-300">
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-white/40">
-                        Market Price
-                      </p>
-                      <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white transition-colors duration-300">
-                        {current.price}
-                      </p>
                     </div>
-                    <div className="flex items-center gap-2 text-xs font-semibold">
-                      <span className="rounded-full border border-amber-400/40 bg-amber-500/10 dark:border-amber-500/30 dark:bg-amber-500/15 px-3 py-1 text-amber-600 dark:text-amber-300 transition-colors duration-300">
-                        {bidders} Bids
-                      </span>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
         {/* Global animations */}
         <style jsx global>{`
