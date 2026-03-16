@@ -301,7 +301,12 @@ export default function LotDetailModal({
   const detailsRows = useMemo(
     () =>
       item.fullDetails?.length
-        ? item.fullDetails
+        ? item.fullDetails.filter(
+            (detail) =>
+              !["seller", "views", "bids"].includes(
+                detail.label.trim().toLowerCase(),
+              ),
+          )
         : [
             { label: "Brand", value: item.brand },
             { label: "Category", value: item.category },
@@ -550,20 +555,17 @@ export default function LotDetailModal({
 
                   {activeTab === "details" && (
                     <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
-                      <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 divide-y divide-gray-200 dark:divide-slate-600 overflow-hidden">
+                      <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 overflow-hidden">
                         {detailsRows.map((detail, index) => (
-                          <div
-                            key={`${detail.label}-${index}`}
-                            className="px-4 py-3"
-                          >
-                            <div className="text-xs font-medium text-gray-500 dark:text-slate-400 mb-0.5">
-                              {detail.label}
-                            </div>
-                            <div className="text-sm font-bold text-gray-900 dark:text-white break-words">
-                              {detail.value}
-                            </div>
-                          </div>
-                        ))}
+  <div key={`${detail.label}-${index}`} className="flex items-baseline justify-between gap-4 px-4 py-2">
+    <span className="text-xs font-medium text-gray-500 dark:text-slate-400 shrink-0">
+      {detail.label}
+    </span>
+    <span className="text-sm font-bold text-gray-900 dark:text-white text-right break-words">
+      {detail.value}
+    </span>
+  </div>
+))}
                       </div>
 
                       <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-4">
@@ -588,7 +590,7 @@ export default function LotDetailModal({
                         </div>
                       )}
 
-                      <div className="rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 p-4">
+                      {/* <div className="rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 p-4">
                         <div className="flex items-center gap-2 text-[#0F828C]">
                           <Shield className="h-5 w-5" />
                           <span className="font-bold">Buyer Protection</span>
@@ -597,7 +599,7 @@ export default function LotDetailModal({
                           Full refund if item not as described. Secure escrow
                           payment.
                         </p>
-                      </div>
+                      </div> */}
                     </div>
                   )}
                 </div>

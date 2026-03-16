@@ -54,8 +54,7 @@ const navItems: NavItem[] = [
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [hydrated, setHydrated] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(isAdminLoggedIn());
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -64,14 +63,9 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
 
   useEffect(() => {
     setLoggedIn(isAdminLoggedIn());
-    setHydrated(true);
     const unsubscribe = subscribeAdminAuth(() => setLoggedIn(isAdminLoggedIn()));
     return unsubscribe;
   }, []);
-
-  if (!hydrated) {
-    return <div className="min-h-screen bg-[#060b16] text-slate-100" />;
-  }
 
   const activeSection = useMemo(() => {
     if (pathname.startsWith("/admin/users")) return "User Management";
