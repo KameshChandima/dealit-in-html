@@ -1,12 +1,13 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import HeroSection from "./HeroSection";
 import LiveLots, { type Item } from "./LiveLots";
+import { getAllItems } from "@/components/admin/cim/api";
+import dynamic from "next/dynamic";
 //import WinningMomentsCarousel from "./WinningMomentsCarousel";
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { getAllItems } from "@/components/admin/cim/api";
+
 
 const HowBiddingWorks = dynamic(() => import("./HowBiddingWorks"), {
     loading: () => <div className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100/70 dark:border-white/10 dark:bg-white/5" />,
@@ -38,16 +39,41 @@ const QuickRegisterPopup = dynamic(() => import("./QuickRegisterPopup"), {
 });
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
+const WATCH_PNG_IMAGES = [
+  "https://cdn.shopify.com/s/files/1/0125/7792/files/TAGHeuerCarreraChronographTourbillonExtremeSportTH-CarbonspringLimitedEditionWatchCBU5091.FT63054_large.png?v=1756978044",
+  "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
+  "https://cdn.shopify.com/s/files/1/0125/7792/files/3144.1HV-Microshot_large.png?v=1695303221",
+  "https://www.jurawatches.co.uk/cdn/shop/products/IWCWatchAquatimerEditionExpeditionCharlesDarwinIW3795031.png?height=900&v=1606747527",
+];
+const HERO_ITEM_BASE: Omit<Item, "endAt"> = {
+    id: "HERO-CARTIER-76",
+    title: "Cartier Santos Chronograph",
+    subtitle: "Ultra High • Refurbished",
+    price: "LKR 787,500",
+    tag: "Hot",
+    brand: "Cartier",
+    category: "Watches",
+    image: WATCH_PNG_IMAGES[0],
+    description:
+        "Refurbished Cartier chronograph with certified components and verified authenticity.",
+    fullDetails: [
+        { label: "Condition", value: "Refurbished" },
+        { label: "Authenticity", value: "Verified" },
+        { label: "Material", value: "Stainless Steel" },
+    ],
+    conditionsOfBusiness:
+        "Includes authenticity verification and secure escrow for all winning bids.",
+};
 const FALLBACK_ITEM: Omit<Item, "endAt"> = {
     id: "ITM-FALLBACK",
-    title: "Featured Lot",
-    subtitle: "Premium Edition",
+    title: "Carbon Chronograph",
+    subtitle: "Limited Edition",
     price: "LKR 0",
     tag: "Featured",
-    brand: "Dealit",
-    category: "Auctions",
+    brand: "Tag Heuer",
+    category: "Watches",
     image:
-        "https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900&q=80",
+        WATCH_PNG_IMAGES[0],
     fullDetails: [
         { label: "Status", value: "Preparing listings" },
         { label: "Category", value: "Auctions" },
@@ -82,6 +108,17 @@ function toTitleCase(value: string) {
         .join(" ");
 }
 
+function isPngImageUrl(value: string) {
+    if (!value) return false;
+    const lower = value.toLowerCase();
+    try {
+        const url = new URL(value, "https://example.com");
+        return url.pathname.toLowerCase().endsWith(".png");
+    } catch {
+        return lower.includes(".png");
+    }
+}
+
 function buildLandingItems(): Omit<Item, "endAt">[] {
     const source = getAllItems()
         .filter((item) => item.status !== "archived")
@@ -90,12 +127,13 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
 
     if (!source.length) return [];
 
-    return source.map((item) => {
+    return source.map((item, index) => {
         const primaryImage = normalizeImageUrl(
             item.images.find((image) => image.isPrimary)?.url ??
                 item.images[0]?.url ??
                 "",
         );
+        const watchImage = WATCH_PNG_IMAGES[index % WATCH_PNG_IMAGES.length];
 
         const topTag = item.tags[0]?.name ? toTitleCase(item.tags[0].name) : "";
         const tag =
@@ -114,12 +152,12 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
             price: formatLkr(item.currentHighestBid || item.startingPrice),
             tag,
             brand: item.brand || "Other",
-            category: item.categoryName,
-            image: primaryImage || FALLBACK_ITEM.image,
+            category: "Watches",
+            image: watchImage || primaryImage || FALLBACK_ITEM.image,
             fullDetails: [
                 { label: "SKU", value: item.sku || "-" },
                 { label: "Condition", value: toTitleCase(item.condition) },
-                { label: "Type", value: toTitleCase(item.itemType) },
+                { label: "Type", value: "Watches" },
                 { label: "Seller", value: item.sellerName },
                 { label: "Auction", value: item.auctionTitle },
                 { label: "Views", value: `${item.viewsCount}` },
@@ -275,10 +313,15 @@ export default function LandingMain() {
         };
     }, [authModal]);
 
-    const current = useMemo(
-        () => items.find((item) => item.tag.toLowerCase() === "hot") ?? items[0],
-        [items]
+    const heroEndAt = useMemo(
+        () => Date.now() + 6 * 60 * 60 * 1000,
+        [],
     );
+    const heroItem = useMemo(
+        () => ({ ...HERO_ITEM_BASE, endAt: heroEndAt }),
+        [heroEndAt],
+    );
+    const current = heroItem ?? items[0];
 
     const modalWidth =
         authModal === "signup"
