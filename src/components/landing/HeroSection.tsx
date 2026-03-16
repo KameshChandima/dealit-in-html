@@ -716,14 +716,11 @@ export default function HeroSection({
                     }`}
                   >
                     {current.title}
-                    <span className="mt-2 mb-4 block bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#3AD7C6] bg-clip-text text-transparent">
-                      {current.subtitle}
-                    </span>
                   </h1>
 
                   {/* Description — fixed height container */}
                   <p
-                    className={`mt-3 line-clamp-2 max-w-lg text-base leading-relaxed text-slate-600 dark:text-white/60 transition-all duration-700 delay-200 sm:text-lg ${
+                    className={`mt-3 line-clamp-2 max-w-lg text-base leading-relaxed text-slate-600 dark:text-white/60 transition-all duration-700 delay-200 sm:text-lg lg:text-2xl lg:leading-relaxed ${
                       isTransitioning ? "opacity-0" : "opacity-100"
                     }`}
                   >
@@ -1043,11 +1040,6 @@ export default function HeroSection({
           item={itemWithEndAt}
           isOpen={detailsOpen}
           onCloseAction={() => setDetailsOpen(false)}
-          onPrevAction={onPrevAction}
-          onNextAction={onNextAction}
-          showNavigation
-          currentIndex={active}
-          totalItems={total}
         />
       )}
     </>

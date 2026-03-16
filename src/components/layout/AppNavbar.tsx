@@ -99,14 +99,7 @@ type UserProfile = {
 // ============================================================
 const authedNav: NavItem[] = [];
 
-const guestNav: NavItem[] = [
-  {
-    name: "Buy Coupons",
-    href: "/landing",
-    icon: Ticket,
-    scrollToId: "coupon-packages",
-  },
-];
+const guestNav: NavItem[] = [];
 
 // ============================================================
 // Mock Data

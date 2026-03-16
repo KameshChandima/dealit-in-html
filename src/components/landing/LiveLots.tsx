@@ -55,6 +55,9 @@ function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
             brand,
             category,
             image: items[i % items.length]?.image ?? items[0]?.image ?? "",
+            images:
+                items[i % items.length]?.images ??
+                [items[i % items.length]?.image ?? items[0]?.image ?? ""],
             tag: status,
             endAt: new Date(now + (15 + (i % 50)) * 60_000),
             status,
@@ -127,6 +130,10 @@ export default function LiveLots({
                 brand: detail.brand ?? "Other",
                 category: detail.category ?? "Watches",
                 image: detail.image ?? items[0]?.image ?? "",
+                images:
+                    detail.images?.length
+                        ? detail.images
+                        : [detail.image ?? items[0]?.image ?? ""],
                 endAt: detail.endAt ?? new Date(Date.now() + 30 * 60_000),
                 prefillBidAmount: detail.prefillBidAmount,
             };
@@ -147,18 +154,6 @@ export default function LiveLots({
         setModalItems(sourceItems);
         setModalIndex(idx);
         setModalOpen(true);
-    };
-
-    const handlePrev = () => {
-        const newIndex = (modalIndex - 1 + modalItems.length) % modalItems.length;
-        setModalIndex(newIndex);
-        if (modalItems === items) onSelectAction(newIndex);
-    };
-
-    const handleNext = () => {
-        const newIndex = (modalIndex + 1) % modalItems.length;
-        setModalIndex(newIndex);
-        if (modalItems === items) onSelectAction(newIndex);
     };
 
     return (
@@ -213,11 +208,6 @@ export default function LiveLots({
                     item={modalItems[modalIndex]}
                     isOpen={modalOpen}
                     onCloseAction={() => setModalOpen(false)}
-                    onPrevAction={handlePrev}
-                    onNextAction={handleNext}
-                    showNavigation={true}
-                    currentIndex={modalIndex}
-                    totalItems={modalItems.length}
                 />
             )}
 
