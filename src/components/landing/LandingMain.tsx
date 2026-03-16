@@ -40,7 +40,7 @@ const QuickRegisterPopup = dynamic(() => import("./QuickRegisterPopup"), {
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 const WATCH_PNG_IMAGES = [
-  "https://cdn.shopify.com/s/files/1/0125/7792/files/TAGHeuerCarreraChronographTourbillonExtremeSportTH-CarbonspringLimitedEditionWatchCBU5091.FT63054_large.png?v=1756978044",
+  "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
   "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
   "https://cdn.shopify.com/s/files/1/0125/7792/files/3144.1HV-Microshot_large.png?v=1695303221",
   "https://www.jurawatches.co.uk/cdn/shop/products/IWCWatchAquatimerEditionExpeditionCharlesDarwinIW3795031.png?height=900&v=1606747527",
@@ -54,6 +54,7 @@ const HERO_ITEM_BASE: Omit<Item, "endAt"> = {
     brand: "Cartier",
     category: "Watches",
     image: WATCH_PNG_IMAGES[0],
+    images: WATCH_PNG_IMAGES.slice(0, 3),
     description:
         "Refurbished Cartier chronograph with certified components and verified authenticity.",
     fullDetails: [
@@ -74,6 +75,7 @@ const FALLBACK_ITEM: Omit<Item, "endAt"> = {
     category: "Watches",
     image:
         WATCH_PNG_IMAGES[0],
+    images: WATCH_PNG_IMAGES.slice(0, 3),
     fullDetails: [
         { label: "Status", value: "Preparing listings" },
         { label: "Category", value: "Auctions" },
@@ -134,6 +136,13 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
                 "",
         );
         const watchImage = WATCH_PNG_IMAGES[index % WATCH_PNG_IMAGES.length];
+        const imagePool = [
+            ...item.images.map((image) => normalizeImageUrl(image.url)),
+            watchImage,
+            primaryImage,
+            FALLBACK_ITEM.image,
+        ].filter(Boolean);
+        const uniqueImages = Array.from(new Set(imagePool)).slice(0, 5);
 
         const topTag = item.tags[0]?.name ? toTitleCase(item.tags[0].name) : "";
         const tag =
@@ -154,6 +163,7 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
             brand: item.brand || "Other",
             category: "Watches",
             image: watchImage || primaryImage || FALLBACK_ITEM.image,
+            images: uniqueImages.length ? uniqueImages : WATCH_PNG_IMAGES.slice(0, 3),
             fullDetails: [
                 { label: "SKU", value: item.sku || "-" },
                 { label: "Condition", value: toTitleCase(item.condition) },

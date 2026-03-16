@@ -18,6 +18,8 @@ import {
   ArrowRight,
   Timer,
   Flame,
+  Heart,
+  Bell,
 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
@@ -125,6 +127,7 @@ export type LotItem = {
     brand: string;
     category: string;
     image: string;
+    images?: string[];
     endAt?: string | number | Date;
     prefillBidAmount?: number;
     fullDetails?: Array<{ label: string; value: string }>;
@@ -135,11 +138,6 @@ type ModalProps = {
   item: LotItem;
   isOpen: boolean;
   onCloseAction: () => void;
-  onPrevAction?: () => void;
-  onNextAction?: () => void;
-  showNavigation?: boolean;
-  currentIndex?: number;
-  totalItems?: number;
 };
 
 // ============================================================
@@ -161,11 +159,6 @@ export default function LotDetailModal({
   item,
   isOpen,
   onCloseAction,
-  onPrevAction,
-  onNextAction,
-  showNavigation = false,
-  currentIndex = 0,
-  totalItems = 1,
 }: ModalProps) {
   const openAuthModal = () => {
     if (typeof window !== "undefined") {
@@ -178,14 +171,20 @@ export default function LotDetailModal({
   const [activeTab, setActiveTab] = useState<"bid" | "details">("bid");
   const [toast, setToast] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   useEffect(() => {
     const id = setTimeout(() => {
       setImageLoaded(false);
       setActiveTab("bid");
+      setActiveImageIndex(0);
     }, 0);
     return () => clearTimeout(id);
   }, [item.id]);
+
+  useEffect(() => {
+    setImageLoaded(false);
+  }, [activeImageIndex]);
 
   const basePrice = useMemo(() => parseLkr(item.price), [item.price]);
 
@@ -235,12 +234,10 @@ export default function LotDetailModal({
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCloseAction();
-      if (e.key === "ArrowLeft" && onPrevAction) onPrevAction();
-      if (e.key === "ArrowRight" && onNextAction) onNextAction();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onCloseAction, onPrevAction, onNextAction]);
+  }, [isOpen, onCloseAction]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -298,24 +295,55 @@ export default function LotDetailModal({
     return history;
   }, [currentBid, increment, basePrice, item.id]);
 
-  const detailsRows = useMemo(
-    () =>
-      item.fullDetails?.length
-        ? item.fullDetails.filter(
-            (detail) =>
-              !["seller", "views", "bids"].includes(
-                detail.label.trim().toLowerCase(),
-              ),
-          )
-        : [
-            { label: "Brand", value: item.brand },
-            { label: "Category", value: item.category },
-            { label: "Condition", value: "Excellent" },
-            { label: "Authenticity", value: "Verified" },
-          ],
-    [item.fullDetails, item.brand, item.category],
-  );
+  const detailsRows = useMemo(() => {
+    const blocked = new Set(["seller", "views", "bids", "watching"]);
+    const base = item.fullDetails?.length ? item.fullDetails : [];
+    const filtered = base.filter(
+      (detail) => !blocked.has(detail.label.trim().toLowerCase()),
+    );
+
+    const defaults: Array<{ label: string; value: string }> = [
+      { label: "Brand", value: item.brand },
+      { label: "Category", value: item.category },
+      { label: "Condition", value: "Excellent" },
+      { label: "Authenticity", value: "Verified" },
+      { label: "Warranty Status", value: "12 months coverage" },
+      { label: "Case Material", value: "Stainless Steel" },
+      { label: "Movement", value: "Automatic" },
+      { label: "Origin", value: "Swiss Made" },
+    ];
+
+    const seen = new Set(
+      filtered.map((detail) => detail.label.trim().toLowerCase()),
+    );
+    const withDefaults = [
+      ...filtered,
+      ...defaults.filter(
+        (detail) => !seen.has(detail.label.trim().toLowerCase()),
+      ),
+    ];
+
+    return withDefaults.length ? withDefaults : defaults;
+  }, [item.fullDetails, item.brand, item.category]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
+  const imageList = useMemo(() => {
+    const list = (item.images?.length ? item.images : [item.image]).filter(
+      (image): image is string => Boolean(image),
+    );
+    return list.length ? list : ["https://placehold.co/900x700?text=No+Image"];
+  }, [item.image, item.images]);
+
+  const handlePrevImage = () => {
+    setActiveImageIndex((prev) =>
+      prev === 0 ? imageList.length - 1 : prev - 1,
+    );
+  };
+
+  const handleNextImage = () => {
+    setActiveImageIndex((prev) =>
+      prev === imageList.length - 1 ? 0 : prev + 1,
+    );
+  };
 
   if (!mounted || !isOpen) return null;
 
@@ -402,7 +430,7 @@ export default function LotDetailModal({
                       <div className="absolute inset-0 animate-pulse bg-gray-100 dark:bg-slate-700 rounded-xl" />
                     )}
                     <Image
-                      src={item.image}
+                      src={imageList[activeImageIndex]}
                       alt={item.title}
                       fill
                       priority
@@ -413,7 +441,30 @@ export default function LotDetailModal({
                       }`}
                       onLoad={() => setImageLoaded(true)}
                     />
+
+                    {imageList.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handlePrevImage}
+                          className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition hover:bg-black/55"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextImage}
+                          className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition hover:bg-black/55"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                      </>
+                    )}
                   </div>
+
+                  {/* Dots removed per design */}
 
                   {/* Meta row — fixed at bottom */}
                   <div className="mt-4 flex-shrink-0 flex items-center justify-between">
@@ -438,28 +489,7 @@ export default function LotDetailModal({
                   </div>
                 </div>
 
-                {/* Navigation — fixed at bottom of left panel */}
-                {showNavigation && (
-                  <div className="flex-shrink-0 flex items-center justify-between border-t border-gray-200 dark:border-slate-700 px-4 py-3">
-                    <button
-                      onClick={onPrevAction}
-                      className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 transition hover:bg-gray-100 dark:hover:bg-slate-700"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      Previous
-                    </button>
-                    <span className="text-sm text-gray-500 dark:text-slate-400">
-                      {currentIndex + 1} of {totalItems}
-                    </span>
-                    <button
-                      onClick={onNextAction}
-                      className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 transition hover:bg-gray-100 dark:hover:bg-slate-700"
-                    >
-                      Next
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
+                {/* Navigation removed */}
               </div>
 
               {/* ── Right: Bid / Details panel — only this panel scrolls ── */}
@@ -520,18 +550,40 @@ export default function LotDetailModal({
                       </div>
 
                       <div className="space-y-3">
-                        <div className="text-sm font-semibold text-gray-900 dark:text-white">
-                          Your Bid
+                        <div className="flex items-center gap-2 rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-3">
+                          <span className="rounded-lg bg-white/70 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-gray-600 dark:text-slate-200">
+                            LKR
+                          </span>
+                          <input
+                            value={bidAmount ? formatLkr(bidAmount) : ""}
+                            onChange={(e) =>
+                              setBidAmount(parseLkr(e.target.value))
+                            }
+                            className="h-12 w-full bg-transparent px-2 text-center text-lg font-bold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400"
+                            placeholder={`LKR ${formatLkr(currentBid + increment).replace("LKR ", "")}`}
+                            inputMode="numeric"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBidAmount((value) =>
+                                Math.max(0, value - increment),
+                              )
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700 text-gray-700 dark:text-white transition hover:bg-white dark:hover:bg-slate-600"
+                          >
+                            -
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setBidAmount((value) => value + increment)
+                            }
+                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700 text-gray-700 dark:text-white transition hover:bg-white dark:hover:bg-slate-600"
+                          >
+                            +
+                          </button>
                         </div>
-                        <input
-                          value={bidAmount ? formatLkr(bidAmount) : ""}
-                          onChange={(e) =>
-                            setBidAmount(parseLkr(e.target.value))
-                          }
-                          className="h-12 w-full rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 text-center text-lg font-bold text-gray-900 dark:text-white outline-none transition focus:border-[#0F828C]/50"
-                          placeholder={formatLkr(currentBid + increment)}
-                          inputMode="numeric"
-                        />
                         <div className="text-xs text-gray-500 dark:text-slate-400">
                           Any positive amount • Duplicates are not allowed
                         </div>
@@ -550,6 +602,44 @@ export default function LotDetailModal({
                           <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                         </span>
                       </button>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:bg-gray-100 dark:hover:bg-slate-600"
+                        >
+                          <Heart className="h-4 w-4" />
+                          Add to Wishlist
+                        </button>
+                        <button
+                          type="button"
+                          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:bg-gray-100 dark:hover:bg-slate-600"
+                        >
+                          <Bell className="h-4 w-4" />
+                          Set Alert
+                        </button>
+                      </div>
+
+                      {/* Quick info card */}
+                      <div className="rounded-2xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-4">
+                        <div className="text-sm font-bold text-gray-900 dark:text-white mb-3">
+                          Quick Info
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 text-xs">
+                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
+                            Shipping Worldwide
+                          </div>
+                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
+                            7-Day Return
+                          </div>
+                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
+                            Secure Payment
+                          </div>
+                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
+                            Certificate Inside
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -625,7 +715,7 @@ export default function LotDetailModal({
           {/* Footer */}
           {/* <div className="relative flex-shrink-0 flex items-center justify-between border-t border-gray-200 dark:border-slate-700 px-5 py-3 sm:px-6">
             <span className="text-xs text-gray-500 dark:text-slate-400">
-              Press ESC to close {showNavigation && "• ← → to navigate"}
+              Press ESC to close
             </span>
             <span className="text-xs text-gray-500 dark:text-slate-400">
               Premium Auctions
