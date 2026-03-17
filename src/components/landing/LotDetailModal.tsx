@@ -74,20 +74,20 @@ function LiveCountdownInline({
   const isYellow = left <= yellowThreshold && left > redThreshold;
 
   const colors = ended
-    ? "bg-slate-100 border-slate-200 text-slate-500"
+    ? "bg-gray-100 dark:bg-slate-100 border-gray-200 dark:border-slate-200 text-gray-500 dark:text-slate-500"
     : isRed
-    ? "bg-rose-500/10 border-rose-500/30 text-rose-500"
+    ? "bg-rose-500/10 dark:bg-rose-500/20 border-rose-500/30 dark:border-rose-500/40 text-rose-500 dark:text-rose-400"
     : isYellow
-    ? "bg-amber-500/10 border-amber-500/30 text-amber-500"
-    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-500";
+    ? "bg-amber-500/10 dark:bg-amber-500/20 border-amber-500/30 dark:border-amber-500/40 text-amber-500 dark:text-amber-400"
+    : "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/30 dark:border-emerald-500/40 text-emerald-500 dark:text-emerald-400";
 
   const dotColor = ended
-    ? "bg-slate-400/60"
+    ? "bg-gray-400 dark:bg-slate-400"
     : isRed
-    ? "bg-rose-500"
+    ? "bg-rose-500 dark:bg-rose-400"
     : isYellow
-    ? "bg-amber-500"
-    : "bg-emerald-500";
+    ? "bg-amber-500 dark:bg-amber-400"
+    : "bg-emerald-500 dark:bg-emerald-400";
   const sizeClass = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm";
 
   return (
@@ -577,20 +577,20 @@ export default function LotDetailModal({
                       </button>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-700/40 bg-slate-900/80 p-4">
-                      <div className="text-sm font-bold text-white mb-3">
+                    <div className="rounded-2xl border border-gray-200 dark:border-slate-700/40 bg-white dark:bg-slate-900/80 p-4">
+                      <div className="text-sm font-bold text-gray-900 dark:text-white mb-3">
                         Product Details
                       </div>
                       <div className="space-y-2 text-sm">
                         {detailsRows.map((detail, index) => (
                           <div
                             key={`${detail.label}-${index}`}
-                            className="text-slate-200"
+                            className="text-gray-700 dark:text-slate-200"
                           >
-                            <span className="text-slate-400">
+                            <span className="text-gray-500 dark:text-slate-400">
                               {detail.label}:
                             </span>{" "}
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-gray-900 dark:text-white">
                               {detail.value}
                             </span>
                           </div>
@@ -609,21 +609,21 @@ export default function LotDetailModal({
                       </div>
                     )}
 
-                    <div className="rounded-2xl border border-slate-700/40 bg-slate-900/80 p-4">
-                      <div className="text-sm font-bold text-white mb-3">
+                    <div className="rounded-2xl border border-gray-200 dark:border-slate-700/40 bg-white dark:bg-slate-900/80 p-4">
+                      <div className="text-sm font-bold text-gray-900 dark:text-white mb-3">
                         Guarantee
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm text-slate-200">
+                      <div className="grid grid-cols-2 gap-2 text-sm text-gray-700 dark:text-slate-200">
                         <span className="inline-flex items-center gap-2">
-                          <BadgeCheck className="h-4 w-4 text-emerald-400" />
+                          <BadgeCheck className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                           <span>Authentic Product</span>
                         </span>
                         <span className="inline-flex items-center gap-2">
-                          <ShieldCheck className="h-4 w-4 text-cyan-400" />
+                          <ShieldCheck className="h-4 w-4 text-cyan-500 dark:text-cyan-400" />
                           <span>Warranty Included</span>
                         </span>
                         <span className="inline-flex items-center gap-2">
-                          <Lock className="h-4 w-4 text-amber-400" />
+                          <Lock className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                           <span>Secure Payment</span>
                         </span>
                       </div>
