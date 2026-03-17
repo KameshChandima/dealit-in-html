@@ -3,23 +3,19 @@
 import { isLoggedIn } from "@/lib/api";
 import {
   X,
-  Gavel,
   Share2,
-  Shield,
-  Award,
   TrendingUp,
-  Users,
-  Clock,
   ChevronLeft,
   ChevronRight,
   Eye,
-  CheckCircle2,
-  Zap,
   ArrowRight,
   Timer,
   Flame,
   Heart,
   Bell,
+  ShieldCheck,
+  BadgeCheck,
+  Lock,
 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
@@ -168,7 +164,6 @@ export default function LotDetailModal({
     }
   };
   const [mounted] = useState(() => typeof window !== "undefined");
-  const [activeTab, setActiveTab] = useState<"bid" | "details">("bid");
   const [toast, setToast] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -176,14 +171,16 @@ export default function LotDetailModal({
   useEffect(() => {
     const id = setTimeout(() => {
       setImageLoaded(false);
-      setActiveTab("bid");
       setActiveImageIndex(0);
     }, 0);
     return () => clearTimeout(id);
   }, [item.id]);
 
   useEffect(() => {
-    setImageLoaded(false);
+    const id = setTimeout(() => {
+      setImageLoaded(false);
+    }, 0);
+    return () => clearTimeout(id);
   }, [activeImageIndex]);
 
   const basePrice = useMemo(() => parseLkr(item.price), [item.price]);
@@ -250,8 +247,11 @@ export default function LotDetailModal({
 
   useEffect(() => {
     if (isOpen) return;
-    setBidAmount(item.prefillBidAmount ?? currentBid);
-    setToast(null);
+    const id = setTimeout(() => {
+      setBidAmount(item.prefillBidAmount ?? currentBid);
+      setToast(null);
+    }, 0);
+    return () => clearTimeout(id);
   }, [isOpen, item.prefillBidAmount, currentBid]);
 
   useEffect(() => {
@@ -280,10 +280,10 @@ export default function LotDetailModal({
     setToast(`Bid placed: ${formatLkr(bidAmount)}`);
   };
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const bidHistory = useMemo(() => {
     const history = [];
-    let price = currentBid;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0, price = currentBid; i < 5; i++) {
       price = price - increment;
       if (price < basePrice * 0.85) break;
       history.push({
@@ -391,9 +391,16 @@ export default function LotDetailModal({
               <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">
                 {item.title}
               </h2>
-              <p className="truncate text-sm text-gray-600 dark:text-slate-400">
-                {item.subtitle}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:text-slate-200">
+                  <Eye className="h-3.5 w-3.5" />
+                  {watchers} Watching
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:text-slate-200">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  {totalBids} Bids
+                </span>
+              </div>
             </div>
 
             <div className="flex items-center gap-2">
@@ -418,23 +425,22 @@ export default function LotDetailModal({
             <div className="grid gap-5 h-full lg:grid-cols-[1.2fr_0.8fr]">
               {/* ── Left: Image panel — fixed height, never scrolls ── */}
               <div className="relative overflow-hidden rounded-2xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex flex-col">
-                <div className="h-1 w-full bg-gradient-to-r from-[#0F828C] via-[#78B9B5] to-[#320A6B] flex-shrink-0" />
                 <div className="relative p-5 flex-1 flex flex-col min-h-0">
                   {/* Image fills available space */}
-                  <div className="relative flex-1 min-h-0 overflow-hidden rounded-xl">
+                  <div className="relative flex-1 min-h-0 overflow-hidden rounded-2xl">
                     <div className="pointer-events-none absolute inset-0">
                       <div className="absolute left-[20%] top-[20%] h-40 w-40 rounded-full bg-[#0F828C]/20 blur-3xl" />
                       <div className="absolute right-[20%] bottom-[20%] h-40 w-40 rounded-full bg-[#78B9B5]/15 blur-3xl" />
                     </div>
                     {!imageLoaded && (
-                      <div className="absolute inset-0 animate-pulse bg-gray-100 dark:bg-slate-700 rounded-xl" />
+                      <div className="absolute inset-0 animate-pulse bg-gray-100 dark:bg-slate-700 rounded-2xl" />
                     )}
                     <Image
                       src={imageList[activeImageIndex]}
                       alt={item.title}
                       fill
                       priority
-                      className={`object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.6)] transition-all duration-500 ${
+                      className={`object-contain transition-all duration-500 ${
                         imageLoaded
                           ? "opacity-100 scale-100"
                           : "opacity-0 scale-95"
@@ -447,7 +453,7 @@ export default function LotDetailModal({
                         <button
                           type="button"
                           onClick={handlePrevImage}
-                          className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition hover:bg-black/55"
+                          className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white transition hover:bg-black/50"
                           aria-label="Previous image"
                         >
                           <ChevronLeft className="h-5 w-5" />
@@ -455,7 +461,7 @@ export default function LotDetailModal({
                         <button
                           type="button"
                           onClick={handleNextImage}
-                          className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white transition hover:bg-black/55"
+                          className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/30 text-white transition hover:bg-black/50"
                           aria-label="Next image"
                         >
                           <ChevronRight className="h-5 w-5" />
@@ -464,27 +470,31 @@ export default function LotDetailModal({
                     )}
                   </div>
 
-                  {/* Dots removed per design */}
-
-                  {/* Meta row — fixed at bottom */}
-                  <div className="mt-4 flex-shrink-0 flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-slate-400">
-                      <span className="flex items-center gap-1.5">
-                        <Eye className="h-3.5 w-3.5" />
-                        {watchers} watching
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <TrendingUp className="h-3.5 w-3.5" />
-                        {totalBids} bids
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-lg bg-gray-100 dark:bg-slate-700 px-2.5 py-1 text-[10px] font-bold text-gray-600 dark:text-slate-300">
-                        {item.brand}
-                      </span>
-                      <span className="rounded-lg bg-gray-100 dark:bg-slate-700 px-2.5 py-1 text-[10px] font-bold text-gray-600 dark:text-slate-300">
-                        {item.category}
-                      </span>
+                  <div className="mt-4 flex-shrink-0">
+                    <div className="flex w-full items-center justify-center gap-2 overflow-x-auto pb-1">
+                      {imageList.slice(0, 5).map((src, index) => {
+                        const isActive = index === activeImageIndex;
+                        return (
+                          <button
+                            key={`${src}-${index}`}
+                            type="button"
+                            onClick={() => setActiveImageIndex(index)}
+                            className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border transition ${
+                              isActive
+                                ? "border-[#78B9B5] shadow-[0_0_0_2px_rgba(15,130,140,0.45),0_0_18px_rgba(120,185,181,0.5)]"
+                                : "border-gray-200 dark:border-slate-700 hover:border-[#0F828C]/60"
+                            }`}
+                            aria-label={`View image ${index + 1}`}
+                          >
+                            <Image
+                              src={src}
+                              alt={`${item.title} thumbnail ${index + 1}`}
+                              fill
+                              className="object-cover"
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -494,204 +504,131 @@ export default function LotDetailModal({
 
               {/* ── Right: Bid / Details panel — only this panel scrolls ── */}
               <div className="flex flex-col gap-4 min-h-0">
-                {/* Full-width tabs */}
-                <div className="relative flex border-b border-gray-200 dark:border-slate-700 flex-shrink-0">
-                  {(["bid", "details"] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setActiveTab(tab)}
-                      style={{ WebkitTapHighlightColor: "transparent" }}
-                      className={`relative flex-1 py-2.5 text-sm font-semibold transition-all duration-200 focus:outline-none select-none
-                        ${
-                          activeTab === tab
-                            ? "text-gray-900 dark:text-white"
-                            : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300"
-                        }`}
-                    >
-                      {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                      {activeTab === tab && (
-                        <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-[#0F828C] to-[#78B9B5]" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-
                 {/* Scrollable panel — themed scrollbar, only this scrolls */}
                 <div className="lot-panel-scroll flex-1 min-h-0 overflow-y-auto rounded-2xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
-                  {activeTab === "bid" && (
-                    <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
-                      {/* Market Price Card */}
-                      <div className="rounded-xl bg-gradient-to-r from-[#0F828C]/10 to-[#78B9B5]/10 border border-[#0F828C]/30 dark:from-[#0F828C]/20 dark:to-[#78B9B5]/20 dark:border-[#78B9B5]/50 dark:bg-slate-700/60 p-4">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-gray-600 dark:text-slate-200">
-                            Market Price
+                  <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
+                    {/* Market Price Card */}
+                    <div className="rounded-2xl border border-[#0F828C]/30 bg-gradient-to-br from-[#0F828C]/25 via-[#0F828C]/15 to-[#78B9B5]/20 dark:border-[#78B9B5]/50 dark:bg-slate-800/70 p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-gray-600 dark:text-slate-200">
+                          Market Price
+                        </span>
+                        <span className="flex items-center gap-1.5 text-xs text-[#0F828C] dark:text-[#78B9B5]">
+                          <span className="relative flex h-2 w-2">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F828C] dark:bg-[#78B9B5] opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0F828C] dark:bg-[#78B9B5]" />
                           </span>
-                          <span className="flex items-center gap-1.5 text-xs text-[#0F828C] dark:text-[#78B9B5]">
-                            <span className="relative flex h-2 w-2">
-                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#0F828C] dark:bg-[#78B9B5] opacity-75" />
-                              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0F828C] dark:bg-[#78B9B5]" />
-                            </span>
-                            Live
-                          </span>
-                        </div>
-                        <div className="mt-2 text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0F828C] to-[#78B9B5] dark:from-[#5ecfcf] dark:to-[#a8dbd8]">
-                          {item.price}
-                        </div>
-                        <div className="mt-2 flex items-center gap-4 text-xs text-gray-600 dark:text-slate-300">
-                          <span className="flex items-center gap-1">
-                            <Users className="h-3.5 w-3.5" />
-                            {bidders} bidders
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <TrendingUp className="h-3.5 w-3.5" />
-                            {totalBids} bids
-                          </span>
-                        </div>
+                          Live
+                        </span>
                       </div>
-
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 rounded-xl border-2 border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-3">
-                          <span className="rounded-lg bg-white/70 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-gray-600 dark:text-slate-200">
-                            LKR
-                          </span>
-                          <input
-                            value={bidAmount ? formatLkr(bidAmount) : ""}
-                            onChange={(e) =>
-                              setBidAmount(parseLkr(e.target.value))
-                            }
-                            className="h-12 w-full bg-transparent px-2 text-center text-lg font-bold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400"
-                            placeholder={`LKR ${formatLkr(currentBid + increment).replace("LKR ", "")}`}
-                            inputMode="numeric"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setBidAmount((value) =>
-                                Math.max(0, value - increment),
-                              )
-                            }
-                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700 text-gray-700 dark:text-white transition hover:bg-white dark:hover:bg-slate-600"
-                          >
-                            -
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setBidAmount((value) => value + increment)
-                            }
-                            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-slate-600 bg-white/80 dark:bg-slate-700 text-gray-700 dark:text-white transition hover:bg-white dark:hover:bg-slate-600"
-                          >
-                            +
-                          </button>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-slate-400">
-                          Any positive amount • Duplicates are not allowed
-                        </div>
+                      <div className="mt-2 text-3xl font-black text-gray-900 dark:text-white">
+                        {item.price}
                       </div>
+                    </div>
 
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-3 rounded-xl border-2 border-[#78B9B5]/60 dark:border-[#0F828C]/60 bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/10 to-transparent dark:from-[#0F828C]/15 dark:via-[#78B9B5]/10 dark:to-slate-800 px-3 py-2">
+                        <span className="rounded-lg bg-white/80 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-[#78B9B5]">
+                          LKR
+                        </span>
+                        <input
+                          value={bidAmount ? formatLkr(bidAmount) : ""}
+                          onChange={(e) =>
+                            setBidAmount(parseLkr(e.target.value))
+                          }
+                          className="h-10 w-full bg-transparent px-2 text-left text-base font-semibold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400"
+                          placeholder="Enter amount"
+                          inputMode="numeric"
+                        />
+                      </div>
+                      <div className="text-xs text-gray-500 dark:text-slate-400">
+                        Any positive amount • Duplicates are not allowed
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={placeBid}
+                      className="group relative w-full overflow-hidden rounded-xl py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-r from-[#065084] via-[#0F828C] to-[#78B9B5]" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                      <span className="relative flex items-center justify-center gap-2">
+                        
+                Bid
+                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={placeBid}
-                        className="group relative w-full overflow-hidden rounded-xl py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-slate-600 bg-transparent px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:border-[#0F828C]/60 hover:text-[#0F828C] dark:hover:text-[#78B9B5]"
                       >
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0F828C] via-[#0F828C] to-[#78B9B5]" />
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                        <span className="relative flex items-center justify-center gap-2">
-                          <Gavel className="h-5 w-5" />
-                          Bid
-                          <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                        </span>
+                        <Heart className="h-4 w-4" />
+                        Add to Wishlist
                       </button>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:bg-gray-100 dark:hover:bg-slate-600"
-                        >
-                          <Heart className="h-4 w-4" />
-                          Add to Wishlist
-                        </button>
-                        <button
-                          type="button"
-                          className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:bg-gray-100 dark:hover:bg-slate-600"
-                        >
-                          <Bell className="h-4 w-4" />
-                          Set Alert
-                        </button>
-                      </div>
-
-                      {/* Quick info card */}
-                      <div className="rounded-2xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-4">
-                        <div className="text-sm font-bold text-gray-900 dark:text-white mb-3">
-                          Quick Info
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
-                            Shipping Worldwide
-                          </div>
-                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
-                            7-Day Return
-                          </div>
-                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
-                            Secure Payment
-                          </div>
-                          <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-white/70 dark:bg-slate-800 px-3 py-3 text-center text-gray-700 dark:text-slate-200">
-                            Certificate Inside
-                          </div>
-                        </div>
-                      </div>
+                      <button
+                        type="button"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-slate-600 bg-transparent px-4 py-2.5 text-sm font-semibold text-gray-800 dark:text-white transition hover:border-[#0F828C]/60 hover:text-[#0F828C] dark:hover:text-[#78B9B5]"
+                      >
+                        <Bell className="h-4 w-4" />
+                        Set Alert
+                      </button>
                     </div>
-                  )}
 
-                  {activeTab === "details" && (
-                    <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
-                      <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 overflow-hidden">
+                    <div className="rounded-2xl border border-slate-700/40 bg-slate-900/80 p-4">
+                      <div className="text-sm font-bold text-white mb-3">
+                        Product Details
+                      </div>
+                      <div className="space-y-2 text-sm">
                         {detailsRows.map((detail, index) => (
-  <div key={`${detail.label}-${index}`} className="flex items-baseline justify-between gap-4 px-4 py-2">
-    <span className="text-xs font-medium text-gray-500 dark:text-slate-400 shrink-0">
-      {detail.label}
-    </span>
-    <span className="text-sm font-bold text-gray-900 dark:text-white text-right break-words">
-      {detail.value}
-    </span>
-  </div>
-))}
-                      </div>
-
-                      <div className="rounded-xl border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 p-4">
-                        <div className="text-sm font-bold text-gray-900 dark:text-white mb-2">
-                          Description
-                        </div>
-                        <p className="text-sm text-gray-600 dark:text-slate-400 leading-relaxed">
-                          Premium {item.brand} timepiece in excellent condition.
-                          Comes with original box, papers, and 2-year warranty.
-                          Authenticated by our expert team.
-                        </p>
-                      </div>
-
-                      {item.conditionsOfBusiness && (
-                        <div className="rounded-xl border border-amber-300/40 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/10 p-4">
-                          <div className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-1">
-                            Conditions Of Business
+                          <div
+                            key={`${detail.label}-${index}`}
+                            className="text-slate-200"
+                          >
+                            <span className="text-slate-400">
+                              {detail.label}:
+                            </span>{" "}
+                            <span className="font-semibold text-white">
+                              {detail.value}
+                            </span>
                           </div>
-                          <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
-                            {item.conditionsOfBusiness}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* <div className="rounded-xl border border-[#0F828C]/30 bg-[#0F828C]/10 p-4">
-                        <div className="flex items-center gap-2 text-[#0F828C]">
-                          <Shield className="h-5 w-5" />
-                          <span className="font-bold">Buyer Protection</span>
-                        </div>
-                        <p className="mt-2 text-sm text-gray-600 dark:text-slate-400">
-                          Full refund if item not as described. Secure escrow
-                          payment.
-                        </p>
-                      </div> */}
+                        ))}
+                      </div>
                     </div>
-                  )}
+
+                    {item.conditionsOfBusiness && (
+                      <div className="rounded-xl border border-amber-300/40 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-500/10 p-4">
+                        <div className="text-sm font-bold text-amber-700 dark:text-amber-300 mb-1">
+                          Conditions Of Business
+                        </div>
+                        <p className="text-sm text-gray-700 dark:text-slate-300 leading-relaxed">
+                          {item.conditionsOfBusiness}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="rounded-2xl border border-slate-700/40 bg-slate-900/80 p-4">
+                      <div className="text-sm font-bold text-white mb-3">
+                        Guarantee
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm text-slate-200">
+                        <span className="inline-flex items-center gap-2">
+                          <BadgeCheck className="h-4 w-4 text-emerald-400" />
+                          <span>Authentic Product</span>
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                          <ShieldCheck className="h-4 w-4 text-cyan-400" />
+                          <span>Warranty Included</span>
+                        </span>
+                        <span className="inline-flex items-center gap-2">
+                          <Lock className="h-4 w-4 text-amber-400" />
+                          <span>Secure Payment</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* <div className="hidden flex-shrink-0 items-center justify-center gap-4 text-xs text-gray-500 dark:text-slate-400 sm:flex">

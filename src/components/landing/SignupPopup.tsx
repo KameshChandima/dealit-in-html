@@ -1,18 +1,9 @@
 "use client";
 
-import { setLoggedIn } from "@/lib/api";
-import {
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  Phone,
-  User,
-  X,
-  Sparkles,
-} from "lucide-react";
-import { useMemo, useState } from "react";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { setLoggedIn } from "@/lib/api";
+import { Eye, EyeOff, Lock, Phone, X } from "lucide-react";
+import { useMemo, useState } from "react";
 
 type SignupPopupProps = {
   onCloseAction: () => void;
@@ -30,10 +21,9 @@ export default function SignupPopup({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [mobile, setMobile] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [terms, setTerms] = useState(false);
+  const [confirmChecked, setConfirmChecked] = useState(false);
+  const [showMobile, setShowMobile] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
@@ -41,34 +31,23 @@ export default function SignupPopup({
     firstName: false,
     lastName: false,
     mobile: false,
-    email: false,
     password: false,
     confirm: false,
-    terms: false,
   });
 
   const nameError = useMemo(() => {
     if (!touched.firstName && !touched.lastName) return "";
-    if (firstName.trim().length < 2 || lastName.trim().length < 2) {
-      return "Please enter a valid name";
-    }
+    if (firstName.trim().length < 2 || lastName.trim().length < 2)
+      return "Please enter a valid first and last name";
     return "";
   }, [firstName, lastName, touched.firstName, touched.lastName]);
 
   const mobileError = useMemo(() => {
     if (!touched.mobile) return "";
-    const digits = mobile.replace(/\D/g, "");
-    if (digits.length !== 10) return "Please enter a valid mobile number";
+    if (mobile.replace(/\D/g, "").length !== 10)
+      return "Please enter a valid 10-digit mobile number";
     return "";
   }, [mobile, touched.mobile]);
-
-  const emailError = useMemo(() => {
-    if (!touched.email) return "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return "Please enter a valid email";
-    }
-    return "";
-  }, [email, touched.email]);
 
   const passwordError = useMemo(() => {
     if (!touched.password) return "";
@@ -78,18 +57,16 @@ export default function SignupPopup({
 
   const confirmError = useMemo(() => {
     if (!touched.confirm) return "";
-    if (confirm !== password) return "Passwords do not match";
+    if (!confirmChecked) return "Please confirm your password";
     return "";
-  }, [confirm, password, touched.confirm]);
+  }, [confirmChecked, touched.confirm]);
 
   const formValid =
     firstName.trim().length >= 2 &&
     lastName.trim().length >= 2 &&
     mobile.replace(/\D/g, "").length === 10 &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
     password.length >= 8 &&
-    confirm === password &&
-    terms;
+    confirmChecked;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,18 +74,14 @@ export default function SignupPopup({
       firstName: true,
       lastName: true,
       mobile: true,
-      email: true,
       password: true,
       confirm: true,
-      terms: true,
     });
-
     if (!formValid) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
       return;
     }
-
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -122,51 +95,36 @@ export default function SignupPopup({
   return (
     <div
       ref={popupRef}
-      className="auth-popup"
+      className="ca-popup"
       onClick={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
     >
       {/* Animated gradient border */}
-      <div
-        className="auth-gradient-border"
-        style={{
-          backgroundSize: "300% 100%",
-          animation: "gradientShift 8s linear infinite",
-        }}
-      />
+      <div className="ca-border" />
+      <div className="ca-outer-glow" />
 
-      {/* Outer glow */}
-      <div className="auth-outer-glow" />
+      {/* Card */}
+      <div className="ca-card">
+        <div className="ca-top-bar" />
 
-      {/* Main content */}
-      <div className="auth-content">
-        {/* Animated top accent */}
-        <div
-          className="auth-top-accent"
-          style={{
-            backgroundSize: "200% 100%",
-            animation: "gradientShift 4s linear infinite",
-          }}
-        />
-
-        {/* Background effects */}
-        <div className="auth-bg-effects">
-          <div className="auth-glow auth-glow-1" />
-          <div className="auth-glow auth-glow-2" />
-          <div className="auth-glow auth-glow-3" />
-          <div className="auth-grid" />
+        {/* Atmospheric bg */}
+        <div className="ca-bg" aria-hidden="true">
+          <div className="ca-blob ca-blob-1" />
+          <div className="ca-blob ca-blob-2" />
+          <div className="ca-blob ca-blob-3" />
+          <div className="ca-grid" />
         </div>
 
         {/* Floating particles */}
-        <div className="auth-particles">
+        <div className="ca-particles" aria-hidden="true">
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="particle"
+              className="ca-particle"
               style={{
                 left: `${15 + i * 25}%`,
                 top: `${20 + (i % 2) * 40}%`,
-                animation: `float ${4 + i * 0.5}s ease-in-out infinite`,
+                animationDuration: `${4 + i * 0.5}s`,
                 animationDelay: `${i * 0.5}s`,
               }}
             />
@@ -174,193 +132,169 @@ export default function SignupPopup({
         </div>
 
         {/* Header */}
-        <div className="auth-header">
+        <div className="ca-header">
           <div>
-            <span className="auth-badge">
-              <Sparkles className="auth-badge-icon" />
-              New Member
-            </span>
-            <p className="auth-kicker">Create account</p>
-            <h2>Join Deal It</h2>
+            <p className="ca-kicker">GETTING STARTED</p>
+            <h2 className="ca-title">Create Your Account</h2>
           </div>
           <button
             type="button"
             onClick={onCloseAction}
-            className="auth-close"
+            className="ca-close"
             aria-label="Close"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
+        <div className="ca-sep" />
+
         {/* Form */}
         <form
-          className={`auth-form ${shake ? "shake" : ""}`}
+          className={`ca-form ${shake ? "ca-shake" : ""}`}
           onSubmit={handleSubmit}
         >
-          <div className="grid-2">
-            <label>
-              <span className="label-text">First Name</span>
-              <div className={`input-wrapper ${nameError ? "error" : ""}`}>
-                <div className="input-glow" />
-                <div className="input">
-                  <User size={18} className="input-icon" />
-                  <input
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    onBlur={() =>
-                      setTouched((p) => ({ ...p, firstName: true }))
-                    }
-                    placeholder="First name"
-                  />
-                </div>
+          {/* First Name */}
+          <label className="ca-field">
+            <span className="ca-label">First Name</span>
+            <div className={`ca-input-wrap ${nameError ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, firstName: true }))}
+                  placeholder="Enter your first name"
+                  className="ca-input"
+                />
               </div>
-            </label>
-            <label>
-              <span className="label-text">Last Name</span>
-              <div className={`input-wrapper ${nameError ? "error" : ""}`}>
-                <div className="input-glow" />
-                <div className="input">
-                  <User size={18} className="input-icon" />
-                  <input
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    onBlur={() => setTouched((p) => ({ ...p, lastName: true }))}
-                    placeholder="Last name"
-                  />
-                </div>
-              </div>
-            </label>
-          </div>
-          {nameError && <span className="error-text">{nameError}</span>}
+            </div>
+          </label>
 
-          <label>
-            <span className="label-text">Mobile Number</span>
-            <div className={`input-wrapper ${mobileError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Phone size={18} className="input-icon" />
+          {/* Last Name */}
+          <label className="ca-field">
+            <span className="ca-label">Last Name</span>
+            <div className={`ca-input-wrap ${nameError ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, lastName: true }))}
+                  placeholder="Enter your last name"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+          </label>
+          {nameError && <span className="ca-err">{nameError}</span>}
+
+          {/* Mobile */}
+          <label className="ca-field">
+            <span className="ca-label">Mobile Number</span>
+            <div className={`ca-input-wrap ${mobileError ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <Phone size={16} className="ca-icon" />
                 <input
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, mobile: true }))}
                   placeholder="Enter your mobile number"
                   inputMode="numeric"
+                  type={showMobile ? "text" : "password"}
+                  className="ca-input"
                 />
+                <button
+                  type="button"
+                  className="ca-eye"
+                  onClick={() => setShowMobile((p) => !p)}
+                  aria-label="Toggle mobile visibility"
+                >
+                  {showMobile ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
               </div>
             </div>
-            {mobileError && <span className="error-text">{mobileError}</span>}
+            {mobileError && <span className="ca-err">{mobileError}</span>}
           </label>
 
-          <label>
-            <span className="label-text">Email Address</span>
-            <div className={`input-wrapper ${emailError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Mail size={18} className="input-icon" />
-                <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onBlur={() => setTouched((p) => ({ ...p, email: true }))}
-                  placeholder="you@example.com"
-                  type="email"
-                />
-              </div>
-            </div>
-            {emailError && <span className="error-text">{emailError}</span>}
-          </label>
-
-          <label>
-            <span className="label-text">Password</span>
-            <div className={`input-wrapper ${passwordError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Lock size={18} className="input-icon" />
+          {/* Password */}
+          <label className="ca-field">
+            <span className="ca-label">Password</span>
+            <div className={`ca-input-wrap ${passwordError ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <Lock size={16} className="ca-icon" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, password: true }))}
-                  placeholder="Create a password"
+                  placeholder="Enter your password"
+                  className="ca-input"
                 />
                 <button
                   type="button"
-                  className="input-action"
+                  className="ca-eye"
                   onClick={() => setShowPassword((p) => !p)}
                   aria-label="Toggle password visibility"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
-            {passwordError && (
-              <span className="error-text">{passwordError}</span>
+            {passwordError && <span className="ca-err">{passwordError}</span>}
+          </label>
+
+          {/* Confirm password checkbox */}
+          <div className="ca-confirm-row">
+            <label className="ca-confirm-label">
+              <input
+                type="checkbox"
+                checked={confirmChecked}
+                onChange={(e) => setConfirmChecked(e.target.checked)}
+                onBlur={() => setTouched((p) => ({ ...p, confirm: true }))}
+                className="ca-check-native"
+              />
+              <span className="ca-check-box" />
+              <span className="ca-confirm-text">Confirm Password</span>
+            </label>
+            {confirmError && (
+              <span className="ca-err ca-err-inline">{confirmError}</span>
             )}
-          </label>
+          </div>
 
-          <label>
-            <span className="label-text">Confirm Password</span>
-            <div className={`input-wrapper ${confirmError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Lock size={18} className="input-icon" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  onBlur={() => setTouched((p) => ({ ...p, confirm: true }))}
-                  placeholder="Re-enter password"
-                />
-              </div>
-            </div>
-            {confirmError && <span className="error-text">{confirmError}</span>}
-          </label>
-
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={terms}
-              onChange={(e) => setTerms(e.target.checked)}
-              onBlur={() => setTouched((p) => ({ ...p, terms: true }))}
-            />
-            <span className="checkbox" />
-            <span className="checkbox-text">
-              I agree to Terms & Privacy Policy
-            </span>
-          </label>
-          {!terms && touched.terms && (
-            <span className="error-text">Please accept the terms</span>
-          )}
-
+          {/* Submit */}
           <button
-            className="submit-button"
+            className="ca-submit"
             type="submit"
             disabled={!formValid || loading}
           >
-            <div className="button-shimmer" />
-            {loading ? <span className="spinner" /> : "Create Account"}
+            <span className="ca-shimmer" />
+            {loading ? <span className="ca-spinner" /> : "Create Account"}
           </button>
 
-          <div className="divider">
+          <div className="ca-or">
             <span>OR</span>
           </div>
 
-          <div className="alt-action">
+          <div className="ca-alt-row">
             <span>Already have an account?</span>
             <button
               type="button"
               onClick={onSwitchLoginAction}
-              className="alt-button"
+              className="ca-alt-btn"
             >
               Sign In
             </button>
           </div>
-          <div className="alt-action">
+
+          <div className="ca-alt-row">
             <span>Need it faster?</span>
             <button
               type="button"
               onClick={onSwitchQuickAction}
-              className="alt-button"
+              className="ca-alt-btn"
             >
               Quick Register
             </button>
@@ -369,168 +303,34 @@ export default function SignupPopup({
       </div>
 
       <style jsx global>{`
-        .auth-popup {
+        /* ── Create Account Popup ── */
+
+        .ca-popup {
           position: relative;
           width: 100%;
+          max-width: 420px;
+          margin-left: auto;
+          margin-right: auto;
         }
 
-        .auth-gradient-border {
+        /* Animated gradient border */
+        .ca-border {
           position: absolute;
           inset: -2px;
           border-radius: 28px;
-          background: linear-gradient(135deg, #0f828c, #78b9b5, #320a6b);
-          opacity: 0.6;
-        }
-
-        .auth-outer-glow {
-          position: absolute;
-          inset: -16px;
-          border-radius: 36px;
           background: linear-gradient(
             135deg,
-            rgba(15, 130, 140, 0.2),
-            rgba(120, 185, 181, 0.2),
-            rgba(50, 10, 107, 0.2)
+            #0f828c,
+            #78b9b5,
+            #320a6b,
+            #0f828c
           );
-          filter: blur(24px);
+          background-size: 300% 300%;
+          animation: caBorder 8s linear infinite;
+          opacity: 0.65;
         }
 
-        .auth-content {
-          position: relative;
-          overflow: hidden;
-          border-radius: 26px;
-          background: linear-gradient(
-            135deg,
-            #ffffff 0%,
-            #f8fafc 50%,
-            #f1f5f9 100%
-          );
-          color: #0f172a;
-        }
-
-        .dark .auth-content {
-          background: linear-gradient(
-            135deg,
-            #0a0f18 0%,
-            #080c14 50%,
-            #060910 100%
-          );
-          color: #f8fafc;
-        }
-
-        .auth-top-accent {
-          height: 3px;
-          width: 100%;
-          background: linear-gradient(90deg, #0f828c, #78b9b5, #320a6b);
-        }
-
-        .auth-bg-effects {
-          pointer-events: none;
-          position: absolute;
-          inset: 0;
-        }
-
-        .auth-glow-1 {
-          position: absolute;
-          left: -25%;
-          top: -25%;
-          width: 500px;
-          height: 500px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(15, 130, 140, 0.15),
-            transparent 70%
-          );
-          filter: blur(60px);
-        }
-
-        .auth-glow-2 {
-          position: absolute;
-          right: -25%;
-          top: 0;
-          width: 400px;
-          height: 400px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(120, 185, 181, 0.1),
-            transparent 70%
-          );
-          filter: blur(50px);
-        }
-
-        .auth-glow-3 {
-          position: absolute;
-          bottom: -25%;
-          left: 33%;
-          width: 350px;
-          height: 350px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(50, 10, 107, 0.1),
-            transparent 70%
-          );
-          filter: blur(50px);
-        }
-
-        .auth-grid {
-          position: absolute;
-          inset: 0;
-          opacity: 0.02;
-          background-image: linear-gradient(
-              rgba(15, 23, 42, 0.12) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(15, 23, 42, 0.12) 1px,
-              transparent 1px
-            );
-          background-size: 50px 50px;
-        }
-
-        .dark .auth-grid {
-          opacity: 0.01;
-          background-image: linear-gradient(
-              rgba(255, 255, 255, 0.5) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(255, 255, 255, 0.5) 1px,
-              transparent 1px
-            );
-        }
-
-        .auth-particles {
-          pointer-events: none;
-          position: absolute;
-          inset: 0;
-        }
-
-        .particle {
-          position: absolute;
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: rgba(15, 130, 140, 0.4);
-        }
-
-        @keyframes float {
-          0%,
-          100% {
-            transform: translateY(0) scale(1);
-            opacity: 0.3;
-          }
-          50% {
-            transform: translateY(-15px) scale(1.2);
-            opacity: 0.6;
-          }
-        }
-
-        @keyframes gradientShift {
+        @keyframes caBorder {
           0% {
             background-position: 0% 50%;
           }
@@ -542,186 +342,317 @@ export default function SignupPopup({
           }
         }
 
-        .auth-header {
+        /* Outer ambient glow */
+        .ca-outer-glow {
+          position: absolute;
+          inset: -18px;
+          border-radius: 38px;
+          background: linear-gradient(
+            135deg,
+            rgba(15, 130, 140, 0.16),
+            rgba(120, 185, 181, 0.1),
+            rgba(50, 10, 107, 0.12)
+          );
+          filter: blur(26px);
+        }
+
+        /* Card */
+        .ca-card {
+          position: relative;
+          overflow: hidden;
+          border-radius: 26px;
+          /* Light mode */
+          background: #ffffff;
+          color: #0f172a;
+        }
+
+        .dark .ca-card {
+          background: linear-gradient(
+            155deg,
+            #07101f 0%,
+            #050d1a 55%,
+            #040910 100%
+          );
+          color: #eef2ff;
+        }
+
+        /* Top colour accent bar */
+        .ca-top-bar {
+          height: 3px;
+          width: 100%;
+          background: linear-gradient(90deg, #0f828c, #78b9b5, #320a6b);
+          background-size: 200% 100%;
+          animation: caBorder 4s linear infinite;
+        }
+
+        /* Background atmosphere */
+        .ca-bg {
+          pointer-events: none;
+          position: absolute;
+          inset: 0;
+        }
+
+        .ca-blob {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(56px);
+        }
+
+        .ca-blob-1 {
+          left: -20%;
+          top: -20%;
+          width: 420px;
+          height: 420px;
+          background: radial-gradient(
+            circle,
+            rgba(15, 130, 140, 0.13),
+            transparent 70%
+          );
+        }
+
+        .ca-blob-2 {
+          right: -20%;
+          top: 0;
+          width: 360px;
+          height: 360px;
+          background: radial-gradient(
+            circle,
+            rgba(120, 185, 181, 0.09),
+            transparent 70%
+          );
+        }
+
+        .ca-blob-3 {
+          bottom: -20%;
+          left: 35%;
+          width: 320px;
+          height: 320px;
+          background: radial-gradient(
+            circle,
+            rgba(50, 10, 107, 0.09),
+            transparent 70%
+          );
+        }
+
+        .ca-grid {
+          position: absolute;
+          inset: 0;
+          opacity: 0.022;
+          background-image: linear-gradient(
+              rgba(15, 23, 42, 0.15) 1px,
+              transparent 1px
+            ),
+            linear-gradient(90deg, rgba(15, 23, 42, 0.15) 1px, transparent 1px);
+          background-size: 50px 50px;
+        }
+
+        .dark .ca-grid {
+          opacity: 0.012;
+          background-image: linear-gradient(
+              rgba(255, 255, 255, 0.35) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.35) 1px,
+              transparent 1px
+            );
+        }
+
+        /* Floating particles */
+        .ca-particles {
+          pointer-events: none;
+          position: absolute;
+          inset: 0;
+        }
+
+        .ca-particle {
+          position: absolute;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: rgba(15, 130, 140, 0.32);
+          animation: caFloat ease-in-out infinite;
+        }
+
+        @keyframes caFloat {
+          0%,
+          100% {
+            transform: translateY(0) scale(1);
+            opacity: 0.22;
+          }
+          50% {
+            transform: translateY(-13px) scale(1.2);
+            opacity: 0.5;
+          }
+        }
+
+        /* ── Header ── */
+        .ca-header {
           position: relative;
           display: flex;
           align-items: flex-start;
           justify-content: space-between;
           gap: 16px;
-          padding: 24px 24px 20px;
-          border-bottom: 1px solid rgba(120, 185, 181, 0.15);
+          padding: 26px 26px 20px;
         }
 
-        .auth-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 12px;
-          margin-bottom: 12px;
-          border-radius: 12px;
-          border: 1px solid rgba(15, 130, 140, 0.3);
-          background: rgba(15, 130, 140, 0.1);
+        .ca-kicker {
           font-size: 11px;
           font-weight: 700;
+          letter-spacing: 0.15em;
           text-transform: uppercase;
-          letter-spacing: 0.1em;
-          color: #0f828c;
-        }
-
-        .auth-badge-icon {
-          width: 14px;
-          height: 14px;
-          animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.5;
-          }
-        }
-
-        .auth-kicker {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.12em;
-          color: rgba(51, 65, 85, 0.8);
+          color: rgba(71, 85, 105, 0.65);
           margin-bottom: 6px;
         }
 
-        .dark .auth-kicker {
-          color: rgba(226, 232, 240, 0.75);
+        .dark .ca-kicker {
+          color: rgba(148, 170, 195, 0.65);
         }
 
-        .auth-header h2 {
-          font-size: 24px;
+        .ca-title {
+          font-size: 26px;
           font-weight: 800;
-          background: linear-gradient(135deg, #0f172a, #1e293b);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+          letter-spacing: -0.02em;
+          line-height: 1.15;
+          color: #0f172a;
         }
 
-        .dark .auth-header h2 {
-          background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+        .dark .ca-title {
+          color: #eef2ff;
         }
 
-        .auth-close {
+        .ca-close {
           display: grid;
           place-items: center;
           width: 40px;
           height: 40px;
-          border-radius: 14px;
-          border: 1px solid rgba(120, 185, 181, 0.2);
+          border-radius: 13px;
+          border: 1px solid rgba(15, 130, 140, 0.2);
           background: rgba(248, 250, 252, 0.9);
-          color: #334155;
-          transition: all 0.2s ease;
-        }
-
-        .dark .auth-close {
-          background: rgba(15, 23, 42, 0.6);
-          color: #e2e8f0;
-        }
-
-        .auth-close:hover {
-          background: rgba(15, 130, 140, 0.2);
-          border-color: rgba(15, 130, 140, 0.4);
-          color: #78b9b5;
-        }
-
-        .auth-form {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-          padding: 24px;
-        }
-
-        .grid-2 {
-          display: grid;
-          gap: 16px;
-          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        }
-
-        .auth-form label {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .label-text {
-          font-size: 13px;
-          font-weight: 600;
-          color: rgba(30, 41, 59, 0.9);
-          letter-spacing: 0.01em;
-        }
-
-        .dark .label-text {
-          color: rgba(226, 232, 240, 0.9);
-        }
-
-        .input-wrapper {
-          position: relative;
-        }
-
-        .input-glow {
-          position: absolute;
-          inset: -1px;
-          border-radius: 16px;
-          background: linear-gradient(135deg, #0f828c, #78b9b5);
-          opacity: 0;
-          blur: 8px;
-          transition: opacity 0.3s ease;
-        }
-
-        .input-wrapper:focus-within .input-glow {
-          opacity: 0.3;
-        }
-
-        .input {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 14px 16px;
-          border-radius: 16px;
-          background: rgba(255, 255, 255, 0.9);
-          border: 1px solid rgba(120, 185, 181, 0.45);
-          transition: all 0.3s ease;
-        }
-
-        .input:focus-within {
-          background: rgba(248, 250, 252, 1);
-          border-color: rgba(15, 130, 140, 0.5);
-        }
-
-        .dark .input {
-          background: rgba(2, 6, 23, 0.75);
-          border: 1px solid rgba(120, 185, 181, 0.35);
-        }
-
-        .dark .input:focus-within {
-          background: rgba(15, 23, 42, 0.9);
-        }
-
-        .input-wrapper.error .input {
-          border-color: rgba(248, 113, 113, 0.6);
-        }
-
-        .input-icon {
-          color: rgba(120, 185, 181, 0.7);
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.2s;
           flex-shrink: 0;
         }
 
-        .input input {
+        .dark .ca-close {
+          background: rgba(255, 255, 255, 0.06);
+          border-color: rgba(120, 185, 181, 0.18);
+          color: rgba(180, 200, 225, 0.75);
+        }
+
+        .ca-close:hover {
+          background: rgba(15, 130, 140, 0.1);
+          border-color: rgba(15, 130, 140, 0.4);
+          color: #0f828c;
+        }
+
+        .dark .ca-close:hover {
+          background: rgba(15, 130, 140, 0.15);
+          color: #78b9b5;
+        }
+
+        /* Separator */
+        .ca-sep {
+          height: 1px;
+          margin: 0 26px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(15, 130, 140, 0.18),
+            rgba(120, 185, 181, 0.14),
+            transparent
+          );
+        }
+
+        /* ── Form ── */
+        .ca-form {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          padding: 22px 26px 26px;
+        }
+
+        .ca-field {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .ca-label {
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          color: rgba(30, 41, 59, 0.88);
+        }
+
+        .dark .ca-label {
+          color: rgba(205, 220, 240, 0.88);
+        }
+
+        /* Input wrapper */
+        .ca-input-wrap {
+          position: relative;
+        }
+
+        .ca-input-glow {
+          position: absolute;
+          inset: -1px;
+          border-radius: 14px;
+          background: linear-gradient(135deg, #0f828c, #78b9b5);
+          opacity: 0;
+          filter: blur(6px);
+          transition: opacity 0.3s;
+          pointer-events: none;
+        }
+
+        .ca-input-wrap:focus-within .ca-input-glow {
+          opacity: 0.22;
+        }
+
+        .ca-input-box {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 13px 15px;
+          border-radius: 13px;
+          background: rgba(255, 255, 255, 0.92);
+          border: 1.5px solid rgba(120, 185, 181, 0.38);
+          transition: all 0.25s;
+        }
+
+        .ca-input-box:focus-within {
+          background: #ffffff;
+          border-color: #0f828c;
+          box-shadow: 0 0 0 3px rgba(15, 130, 140, 0.09);
+        }
+
+        .dark .ca-input-box {
+          background: rgba(6, 14, 28, 0.88);
+          border-color: rgba(120, 185, 181, 0.22);
+        }
+
+        .dark .ca-input-box:focus-within {
+          background: rgba(8, 18, 36, 0.96);
+          border-color: rgba(15, 130, 140, 0.55);
+          box-shadow: 0 0 0 3px rgba(15, 130, 140, 0.1);
+        }
+
+        .ca-input-wrap.is-error .ca-input-box {
+          border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .ca-icon {
+          color: rgba(15, 130, 140, 0.55);
+          flex-shrink: 0;
+        }
+
+        .ca-input {
           flex: 1;
+          min-width: 0;
           background: transparent;
           border: none;
           outline: none;
@@ -729,82 +660,87 @@ export default function SignupPopup({
           font-size: 14px;
         }
 
-        .input input::placeholder {
-          color: rgba(100, 116, 139, 0.7);
+        .ca-input::placeholder {
+          color: rgba(100, 116, 139, 0.5);
         }
 
-        .dark .input input {
-          color: #f8fafc;
+        .dark .ca-input {
+          color: #e4ecff;
         }
 
-        .dark .input input::placeholder {
-          color: rgba(226, 232, 240, 0.45);
+        .dark .ca-input::placeholder {
+          color: rgba(148, 170, 200, 0.38);
         }
 
-        .input-action {
-          background: transparent;
+        .ca-eye {
+          background: none;
           border: none;
-          color: rgba(120, 185, 181, 0.7);
-          padding: 0;
+          color: rgba(15, 130, 140, 0.5);
           cursor: pointer;
-          transition: color 0.2s ease;
+          padding: 0;
+          transition: color 0.2s;
+          flex-shrink: 0;
         }
 
-        .input-action:hover {
+        .ca-eye:hover {
+          color: #0f828c;
+        }
+
+        .dark .ca-eye:hover {
           color: #78b9b5;
         }
 
-        .error-text {
+        .ca-err {
           font-size: 12px;
           font-weight: 500;
-          color: #f87171;
-          margin-top: -4px;
+          color: #ef4444;
         }
 
-        .auth-popup .checkbox-label {
+        .ca-err-inline {
+          margin-left: 8px;
+        }
+
+        /* Confirm password checkbox row */
+        .ca-confirm-row {
+          display: flex;
+          align-items: center;
+          gap: 0;
+          flex-wrap: wrap;
+        }
+
+        .ca-confirm-label {
           display: inline-flex;
-          flex-direction: row;
           align-items: center;
           gap: 10px;
-          font-size: 13px;
-          font-weight: 500;
-          color: rgba(30, 41, 59, 0.85);
           cursor: pointer;
-          margin-top: -4px;
-          white-space: nowrap;
-          flex-shrink: 0;
-          line-height: 1;
         }
 
-        .dark .auth-popup .checkbox-label {
-          color: rgba(226, 232, 240, 0.9);
-        }
-
-        .auth-popup .checkbox-label input {
+        .ca-check-native {
           display: none;
         }
 
-        .auth-popup .checkbox {
+        .ca-check-box {
           width: 18px;
           height: 18px;
-          border-radius: 5px;
-          border: 1.5px solid rgba(120, 185, 181, 0.4);
-          background: rgba(248, 250, 252, 0.9);
-          transition: all 0.2s ease;
+          border-radius: 6px;
+          border: 1.5px solid rgba(120, 185, 181, 0.45);
+          background: rgba(255, 255, 255, 0.9);
+          transition: all 0.2s;
           position: relative;
           flex-shrink: 0;
         }
 
-        .dark .auth-popup .checkbox {
-          background: rgba(15, 23, 42, 0.8);
+        .dark .ca-check-box {
+          background: rgba(6, 14, 28, 0.85);
+          border-color: rgba(120, 185, 181, 0.3);
         }
 
-        .auth-popup .checkbox-label input:checked + .checkbox {
+        .ca-check-native:checked + .ca-check-box {
           background: linear-gradient(135deg, #0f828c, #78b9b5);
           border-color: #0f828c;
         }
 
-        .auth-popup .checkbox-label input:checked + .checkbox::after {
+        .ca-check-native:checked + .ca-check-box::after {
           content: "✓";
           position: absolute;
           inset: 0;
@@ -812,85 +748,89 @@ export default function SignupPopup({
           place-items: center;
           color: white;
           font-size: 12px;
-          font-weight: 700;
+          font-weight: 800;
         }
 
-        .auth-popup .checkbox-text {
-          display: inline-flex !important;
-          align-items: center;
-          white-space: nowrap;
+        .ca-confirm-text {
+          font-size: 14px;
+          font-weight: 600;
+          color: rgba(30, 41, 59, 0.85);
         }
 
-        .submit-button {
+        .dark .ca-confirm-text {
+          color: rgba(205, 220, 240, 0.88);
+        }
+
+        /* Submit button */
+        .ca-submit {
           position: relative;
           height: 52px;
-          border-radius: 16px;
+          border-radius: 14px;
           border: none;
-          background: linear-gradient(135deg, #0f828c, #78b9b5);
+          background: linear-gradient(135deg, #0f828c 0%, #78b9b5 100%);
           color: white;
           font-size: 15px;
           font-weight: 700;
-          display: inline-flex;
+          cursor: pointer;
+          overflow: hidden;
+          transition: all 0.3s;
+          box-shadow: 0 6px 20px rgba(15, 130, 140, 0.3);
+          display: flex;
           align-items: center;
           justify-content: center;
-          gap: 10px;
-          margin-top: 8px;
-          overflow: hidden;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          box-shadow: 0 8px 24px rgba(15, 130, 140, 0.25);
+          gap: 8px;
+          margin-top: 4px;
         }
 
-        .submit-button:hover:not(:disabled) {
+        .ca-submit:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(15, 130, 140, 0.35);
+          box-shadow: 0 10px 28px rgba(15, 130, 140, 0.42);
         }
 
-        .submit-button:active:not(:disabled) {
+        .ca-submit:active:not(:disabled) {
           transform: translateY(0);
         }
 
-        .submit-button:disabled {
-          opacity: 0.6;
+        .ca-submit:disabled {
+          opacity: 0.5;
           cursor: not-allowed;
         }
 
-        .button-shimmer {
+        .ca-shimmer {
           position: absolute;
           inset: 0;
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.3),
+            rgba(255, 255, 255, 0.26),
             transparent
           );
           transform: translateX(-100%);
-          animation: shimmer 3s infinite;
+          animation: caShimmer 3s infinite;
         }
 
-        @keyframes shimmer {
+        @keyframes caShimmer {
           to {
             transform: translateX(100%);
           }
         }
 
-        .divider {
+        /* OR divider */
+        .ca-or {
           position: relative;
           text-align: center;
           font-size: 11px;
-          font-weight: 600;
-          color: rgba(71, 85, 105, 0.7);
-          text-transform: uppercase;
-          letter-spacing: 0.1em;
-          margin: 8px 0;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: rgba(71, 85, 105, 0.55);
         }
 
-        .dark .divider {
-          color: rgba(226, 232, 240, 0.65);
+        .dark .ca-or {
+          color: rgba(148, 170, 200, 0.48);
         }
 
-        .divider::before,
-        .divider::after {
+        .ca-or::before,
+        .ca-or::after {
           content: "";
           position: absolute;
           top: 50%;
@@ -899,115 +839,82 @@ export default function SignupPopup({
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(120, 185, 181, 0.3),
+            rgba(120, 185, 181, 0.22),
             transparent
           );
         }
 
-        .divider::before {
+        .ca-or::before {
           left: 0;
         }
-        .divider::after {
+
+        .ca-or::after {
           right: 0;
         }
 
-        .alt-action {
+        /* Alt action rows */
+        .ca-alt-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          font-size: 13px;
-          color: rgba(51, 65, 85, 0.85);
-          padding: 10px 14px;
+          padding: 11px 14px;
           border-radius: 12px;
-          background: rgba(255, 255, 255, 0.75);
-          border: 1px solid rgba(120, 185, 181, 0.18);
-        }
-
-        .dark .alt-action {
-          color: rgba(226, 232, 240, 0.75);
-          background: rgba(15, 23, 42, 0.4);
-          border: 1px solid rgba(120, 185, 181, 0.1);
-        }
-
-        .alt-button {
-          border: none;
-          background: none;
-          color: #78b9b5;
-          font-weight: 700;
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(120, 185, 181, 0.16);
           font-size: 13px;
-          cursor: pointer;
-          transition: color 0.2s ease;
+          color: rgba(51, 65, 85, 0.78);
         }
 
-        .alt-button:hover {
+        .dark .ca-alt-row {
+          background: rgba(6, 14, 28, 0.5);
+          border-color: rgba(120, 185, 181, 0.1);
+          color: rgba(190, 210, 235, 0.68);
+        }
+
+        .ca-alt-btn {
+          background: none;
+          border: none;
+          font-size: 13px;
+          font-weight: 700;
           color: #0f828c;
+          cursor: pointer;
+          transition: color 0.2s;
         }
 
-        @media (min-width: 1024px) and (max-width: 1279px) {
-          .auth-header {
-            padding: 20px 20px 16px;
-            gap: 12px;
-          }
-
-          .auth-header h2 {
-            font-size: 22px;
-          }
-
-          .auth-form {
-            padding: 20px;
-            gap: 16px;
-          }
-
-          .grid-2 {
-            gap: 12px;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-
-          .input {
-            padding: 12px 14px;
-          }
-
-          .submit-button {
-            height: 48px;
-            font-size: 14px;
-          }
-
-          .alt-action {
-            padding: 9px 12px;
-            font-size: 12px;
-          }
+        .ca-alt-btn:hover {
+          color: #0a6b75;
         }
 
-        @media (min-width: 1920px) {
-          .auth-header {
-            padding: 28px 28px 22px;
-          }
-
-          .auth-form {
-            padding: 28px;
-          }
+        .dark .ca-alt-btn {
+          color: #78b9b5;
         }
 
-        .spinner {
+        .dark .ca-alt-btn:hover {
+          color: #9ecfcc;
+        }
+
+        /* Spinner */
+        .ca-spinner {
           width: 18px;
           height: 18px;
           border: 2.5px solid rgba(255, 255, 255, 0.3);
           border-top-color: white;
           border-radius: 50%;
-          animation: spin 0.7s linear infinite;
+          animation: caSpin 0.7s linear infinite;
         }
 
-        .shake {
-          animation: shake 0.4s ease;
-        }
-
-        @keyframes spin {
+        @keyframes caSpin {
           to {
             transform: rotate(360deg);
           }
         }
 
-        @keyframes shake {
+        /* Shake */
+        .ca-shake {
+          animation: caShake 0.4s ease;
+        }
+
+        @keyframes caShake {
           0% {
             transform: translateX(0);
           }
@@ -1022,6 +929,40 @@ export default function SignupPopup({
           }
           100% {
             transform: translateX(0);
+          }
+        }
+
+        /* Responsive */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+          .ca-header {
+            padding: 20px 20px 16px;
+          }
+          .ca-title {
+            font-size: 22px;
+          }
+          .ca-form {
+            padding: 18px 20px 22px;
+            gap: 13px;
+          }
+          .ca-input-box {
+            padding: 11px 13px;
+          }
+          .ca-submit {
+            height: 47px;
+            font-size: 14px;
+          }
+          .ca-alt-row {
+            padding: 9px 12px;
+            font-size: 12px;
+          }
+        }
+
+        @media (min-width: 1920px) {
+          .ca-header {
+            padding: 30px 30px 22px;
+          }
+          .ca-form {
+            padding: 24px 30px 30px;
           }
         }
       `}</style>

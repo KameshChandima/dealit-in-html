@@ -1,11 +1,10 @@
 "use client";
 
-import { setLoggedIn } from "@/lib/api";
-import { Eye, EyeOff, Lock, Phone, X, } from "lucide-react";
-import { useMemo, useState } from "react";
 import { useClickOutside } from "@/hooks/useClickOutside";
+import { setLoggedIn } from "@/lib/api";
+import { Eye, EyeOff, Lock, Phone, X } from "lucide-react";
+import { useMemo, useState } from "react";
 
-const REMEMBER_KEY = "remembered-mobile";
 const DEMO_ACCOUNTS = [
   { mobile: "0712345678", password: "Dealit@123" },
   { mobile: "0778889900", password: "Auction@456" },
@@ -17,6 +16,7 @@ type LoginPopupProps = {
   onSuccessAction: () => void;
   onSwitchSignupAction?: () => void;
   onSwitchQuickAction?: () => void;
+  onForgotPasswordAction?: () => void;
 };
 
 export default function LoginPopup({
@@ -24,6 +24,7 @@ export default function LoginPopup({
   onSuccessAction,
   onSwitchSignupAction,
   onSwitchQuickAction,
+  onForgotPasswordAction,
 }: LoginPopupProps) {
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
@@ -54,13 +55,11 @@ export default function LoginPopup({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setTouched({ mobile: true, password: true });
-
     if (!formValid) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
       return;
     }
-
     const normalizedMobile = mobile.replace(/\D/g, "");
     const match = DEMO_ACCOUNTS.some(
       (acct) =>
@@ -71,13 +70,6 @@ export default function LoginPopup({
       setTimeout(() => setShake(false), 450);
       return;
     }
-
-    if (remember) {
-      localStorage.setItem(REMEMBER_KEY, mobile);
-    } else {
-      localStorage.removeItem(REMEMBER_KEY);
-    }
-
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -91,50 +83,32 @@ export default function LoginPopup({
   return (
     <div
       ref={popupRef}
-      className="auth-popup"
+      className="ap"
       onClick={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
     >
-      {/* Animated gradient border */}
-      <div
-        className="auth-gradient-border"
-        style={{
-          backgroundSize: "300% 100%",
-          animation: "gradientShift 8s linear infinite",
-        }}
-      />
+      <div className="ap-border" />
+      <div className="ap-glow" />
 
-      {/* Outer glow */}
-      <div className="auth-outer-glow" />
+      <div className="ap-card">
+        <div className="ap-top-bar" />
 
-      {/* Main content */}
-      <div className="auth-content">
-        {/* Animated top accent */}
-        <div
-          className="auth-top-accent"
-          style={{
-            backgroundSize: "200% 100%",
-            animation: "gradientShift 4s linear infinite",
-          }}
-        />
-
-        {/* Background effects */}
-        <div className="auth-bg-effects">
-          <div className="auth-glow auth-glow-1" />
-          <div className="auth-glow auth-glow-2" />
-          <div className="auth-grid" />
+        <div className="ap-bg">
+          <div className="ap-blob ap-blob-1" />
+          <div className="ap-blob ap-blob-2" />
+          <div className="ap-blob ap-blob-3" />
+          <div className="ap-grid-overlay" />
         </div>
 
-        {/* Floating particles */}
-        <div className="auth-particles">
+        <div className="ap-particles">
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="particle"
+              className="ap-dot"
               style={{
                 left: `${15 + i * 25}%`,
                 top: `${20 + (i % 2) * 40}%`,
-                animation: `float ${4 + i * 0.5}s ease-in-out infinite`,
+                animationDuration: `${4 + i * 0.5}s`,
                 animationDelay: `${i * 0.5}s`,
               }}
             />
@@ -142,302 +116,161 @@ export default function LoginPopup({
         </div>
 
         {/* Header */}
-        <div className="auth-header">
+        <div className="ap-header">
           <div>
-            <p className="auth-kicker">Welcome back</p>
-            <h2>Sign in to continue</h2>
+            <p className="ap-kicker">WELCOME BACK</p>
+            <h2 className="ap-title">Sign in to continue</h2>
           </div>
           <button
             type="button"
             onClick={onCloseAction}
-            className="auth-close"
+            className="ap-close"
             aria-label="Close"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
+        <div className="ap-sep" />
 
         {/* Form */}
         <form
-          className={`auth-form ${shake ? "shake" : ""}`}
+          className={`ap-form ${shake ? "ap-shake" : ""}`}
           onSubmit={handleSubmit}
         >
-          <label>
-            <span className="label-text">Mobile Number</span>
-            <div className={`input-wrapper ${mobileError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Phone size={18} className="input-icon" />
+          <label className="ap-field">
+            <span className="ap-field-label">Mobile Number</span>
+            <div className={`ap-input-wrap ${mobileError ? "is-error" : ""}`}>
+              <div className="ap-input-glow" />
+              <div className="ap-input-box">
+                <Phone size={16} className="ap-icon" />
                 <input
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, mobile: true }))}
                   placeholder="Enter your mobile number"
                   inputMode="numeric"
+                  className="ap-input"
                 />
               </div>
             </div>
-            {mobileError && <span className="error-text">{mobileError}</span>}
+            {mobileError && <span className="ap-err">{mobileError}</span>}
           </label>
 
-          <label>
-            <span className="label-text">Password</span>
-            <div className={`input-wrapper ${passwordError ? "error" : ""}`}>
-              <div className="input-glow" />
-              <div className="input">
-                <Lock size={18} className="input-icon" />
+          <label className="ap-field">
+            <span className="ap-field-label">Password</span>
+            <div className={`ap-input-wrap ${passwordError ? "is-error" : ""}`}>
+              <div className="ap-input-glow" />
+              <div className="ap-input-box">
+                <Lock size={16} className="ap-icon" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, password: true }))}
                   placeholder="Enter your password"
+                  className="ap-input"
                 />
                 <button
                   type="button"
-                  className="input-action"
+                  className="ap-eye"
                   onClick={() => setShowPassword((p) => !p)}
-                  aria-label="Toggle password visibility"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
-            {passwordError && (
-              <span className="error-text">{passwordError}</span>
-            )}
+            {passwordError && <span className="ap-err">{passwordError}</span>}
           </label>
 
-          <div className="row">
-            <label className="checkbox-label">
+          <div className="ap-row">
+            <label className="ap-check-label">
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
+                className="ap-check-native"
               />
-              <span className="checkbox" />
-              <span className="checkbox-text">Remember me</span>
+              <span className="ap-check-box" />
+              <span>Remember me</span>
             </label>
-            <button type="button" className="link-button">
+            <button
+              type="button"
+              className="ap-link"
+              onClick={onForgotPasswordAction}
+            >
               Forgot password?
             </button>
           </div>
 
           <button
-            className="submit-button"
+            className="ap-submit"
             type="submit"
             disabled={!formValid || loading}
           >
-            <div className="button-shimmer" />
-            {loading ? <span className="spinner" /> : "Sign In"}
+            <span className="ap-shimmer" />
+            {loading ? <span className="ap-spinner" /> : "Sign In"}
           </button>
 
-          <div className="divider">
+          <div className="ap-or">
             <span>OR</span>
           </div>
 
-          <div className="alt-action">
+          <div className="ap-alt-row">
             <span>Don&apos;t have an account?</span>
             <button
               type="button"
               onClick={onSwitchSignupAction}
-              className="alt-button"
+              className="ap-alt-link"
             >
-              Sign Up
+              Sign Up →
             </button>
           </div>
-          <div className="alt-action">
+          <div className="ap-alt-row">
             <span>Need it faster?</span>
             <button
               type="button"
               onClick={onSwitchQuickAction}
-              className="alt-button"
+              className="ap-alt-link"
             >
-              Quick Register
+              Quick Register →
             </button>
-          </div>
-
-          {/* Demo accounts */}
-          <div className="demo-box">
-            <div className="demo-title">Demo Accounts for Testing</div>
-            <div className="demo-list">
-              {DEMO_ACCOUNTS.map((acct, idx) => (
-                <div key={acct.mobile} className="demo-item">
-                  <span className="demo-number">{idx + 1}</span>
-                  <div className="demo-info">
-                    <span className="demo-mobile">{acct.mobile}</span>
-                    <span className="demo-password">{acct.password}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </form>
       </div>
 
       <style jsx global>{`
-        .auth-popup {
+        /* ─────────────────────────────────────────
+           Shared auth system — prefix: ap-
+           Used by: Login, Signup, QuickRegister, ForgotPassword
+           Light + Dark theme aware
+        ───────────────────────────────────────── */
+
+        .ap {
           position: relative;
           width: 100%;
+          max-width: 420px;
+          margin-left: auto;
+          margin-right: auto;
         }
 
-        .auth-gradient-border {
+        /* Animated gradient border */
+        .ap-border {
           position: absolute;
           inset: -2px;
           border-radius: 28px;
-          background: linear-gradient(135deg, #0f828c, #78b9b5, #320a6b);
-          opacity: 0.6;
-        }
-
-        .auth-outer-glow {
-          position: absolute;
-          inset: -16px;
-          border-radius: 36px;
           background: linear-gradient(
             135deg,
-            rgba(15, 130, 140, 0.2),
-            rgba(120, 185, 181, 0.2),
-            rgba(50, 10, 107, 0.2)
+            #0f828c,
+            #78b9b5,
+            #320a6b,
+            #0f828c
           );
-          filter: blur(24px);
+          background-size: 300% 300%;
+          animation: apBorder 8s linear infinite;
+          opacity: 0.65;
         }
 
-        .auth-content {
-          position: relative;
-          overflow: hidden;
-          border-radius: 26px;
-          background: linear-gradient(
-            135deg,
-            #ffffff 0%,
-            #f8fafc 50%,
-            #f1f5f9 100%
-          );
-          color: #0f172a;
-        }
-
-        .dark .auth-content {
-          background: linear-gradient(
-            135deg,
-            #0a0f18 0%,
-            #080c14 50%,
-            #060910 100%
-          );
-          color: #f8fafc;
-        }
-
-        .auth-top-accent {
-          height: 3px;
-          width: 100%;
-          background: linear-gradient(90deg, #0f828c, #78b9b5, #320a6b);
-        }
-
-        .auth-bg-effects {
-          pointer-events: none;
-          position: absolute;
-          inset: 0;
-        }
-
-        .auth-glow-1 {
-          position: absolute;
-          left: -25%;
-          top: -25%;
-          width: 500px;
-          height: 500px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(15, 130, 140, 0.12),
-            transparent 70%
-          );
-          filter: blur(60px);
-        }
-
-        .auth-glow-2 {
-          position: absolute;
-          right: -25%;
-          top: 0;
-          width: 400px;
-          height: 400px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(120, 185, 181, 0.08),
-            transparent 70%
-          );
-          filter: blur(50px);
-        }
-
-        .auth-glow-3 {
-          position: absolute;
-          bottom: -25%;
-          left: 33%;
-          width: 350px;
-          height: 350px;
-          border-radius: 50%;
-          background: radial-gradient(
-            circle,
-            rgba(50, 10, 107, 0.1),
-            transparent 70%
-          );
-          filter: blur(50px);
-        }
-
-        .auth-grid {
-          position: absolute;
-          inset: 0;
-          opacity: 0.02;
-          background-image: linear-gradient(
-              rgba(15, 23, 42, 0.12) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(15, 23, 42, 0.12) 1px,
-              transparent 1px
-            );
-          background-size: 50px 50px;
-        }
-
-        .dark .auth-grid {
-          opacity: 0.01;
-          background-image: linear-gradient(
-              rgba(255, 255, 255, 0.5) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(255, 255, 255, 0.5) 1px,
-              transparent 1px
-            );
-        }
-
-        .auth-particles {
-          pointer-events: none;
-          position: absolute;
-          inset: 0;
-        }
-
-        .particle {
-          position: absolute;
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: rgba(15, 130, 140, 0.4);
-        }
-
-        @keyframes float {
-          0%,
-          100% {
-            transform: translateY(0) scale(1);
-            opacity: 0.3;
-          }
-          50% {
-            transform: translateY(-15px) scale(1.2);
-            opacity: 0.6;
-          }
-        }
-
-        @keyframes gradientShift {
+        @keyframes apBorder {
           0% {
             background-position: 0% 50%;
           }
@@ -449,180 +282,317 @@ export default function LoginPopup({
           }
         }
 
-        .auth-header {
+        /* Outer ambient glow */
+        .ap-glow {
+          position: absolute;
+          inset: -18px;
+          border-radius: 38px;
+          background: linear-gradient(
+            135deg,
+            rgba(15, 130, 140, 0.16),
+            rgba(120, 185, 181, 0.1),
+            rgba(50, 10, 107, 0.12)
+          );
+          filter: blur(26px);
+        }
+
+        /* Card */
+        .ap-card {
+          position: relative;
+          overflow: hidden;
+          border-radius: 26px;
+          /* Light mode */
+          background: #ffffff;
+          color: #0f172a;
+        }
+
+        .dark .ap-card {
+          background: linear-gradient(
+            155deg,
+            #07101f 0%,
+            #050d1a 55%,
+            #040910 100%
+          );
+          color: #eef2ff;
+        }
+
+        /* Top colour accent bar */
+        .ap-top-bar {
+          height: 3px;
+          width: 100%;
+          background: linear-gradient(90deg, #0f828c, #78b9b5, #320a6b);
+          background-size: 200% 100%;
+          animation: apBorder 4s linear infinite;
+        }
+
+        /* Background atmosphere */
+        .ap-bg {
+          pointer-events: none;
+          position: absolute;
+          inset: 0;
+        }
+
+        .ap-blob {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(56px);
+        }
+
+        .ap-blob-1 {
+          left: -20%;
+          top: -20%;
+          width: 420px;
+          height: 420px;
+          background: radial-gradient(
+            circle,
+            rgba(15, 130, 140, 0.13),
+            transparent 70%
+          );
+        }
+
+        .ap-blob-2 {
+          right: -20%;
+          top: 0;
+          width: 360px;
+          height: 360px;
+          background: radial-gradient(
+            circle,
+            rgba(120, 185, 181, 0.09),
+            transparent 70%
+          );
+        }
+
+        .ap-blob-3 {
+          bottom: -20%;
+          left: 35%;
+          width: 320px;
+          height: 320px;
+          background: radial-gradient(
+            circle,
+            rgba(50, 10, 107, 0.09),
+            transparent 70%
+          );
+        }
+
+        .ap-grid-overlay {
+          position: absolute;
+          inset: 0;
+          opacity: 0.022;
+          background-image: linear-gradient(
+              rgba(15, 23, 42, 0.15) 1px,
+              transparent 1px
+            ),
+            linear-gradient(90deg, rgba(15, 23, 42, 0.15) 1px, transparent 1px);
+          background-size: 50px 50px;
+        }
+
+        .dark .ap-grid-overlay {
+          opacity: 0.012;
+          background-image: linear-gradient(
+              rgba(255, 255, 255, 0.35) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(255, 255, 255, 0.35) 1px,
+              transparent 1px
+            );
+        }
+
+        /* Floating dots */
+        .ap-particles {
+          pointer-events: none;
+          position: absolute;
+          inset: 0;
+        }
+
+        .ap-dot {
+          position: absolute;
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: rgba(15, 130, 140, 0.32);
+          animation: apFloat ease-in-out infinite;
+        }
+
+        @keyframes apFloat {
+          0%,
+          100% {
+            transform: translateY(0) scale(1);
+            opacity: 0.22;
+          }
+          50% {
+            transform: translateY(-13px) scale(1.2);
+            opacity: 0.5;
+          }
+        }
+
+        /* Header */
+        .ap-header {
           position: relative;
           display: flex;
           align-items: flex-start;
           justify-content: space-between;
           gap: 16px;
-          padding: 24px 24px 20px;
-          border-bottom: 1px solid rgba(120, 185, 181, 0.25);
+          padding: 26px 26px 20px;
         }
 
-        .auth-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 6px 12px;
-          margin-bottom: 12px;
-          border-radius: 12px;
-          border: 1px solid rgba(15, 130, 140, 0.3);
-          background: rgba(15, 130, 140, 0.1);
+        .ap-kicker {
           font-size: 11px;
           font-weight: 700;
+          letter-spacing: 0.15em;
           text-transform: uppercase;
-          letter-spacing: 0.1em;
-          color: #0f828c;
-        }
-
-        .auth-badge-icon {
-          width: 14px;
-          height: 14px;
-          animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-          0%,
-          100% {
-            opacity: 1;
-          }
-          50% {
-            opacity: 0.5;
-          }
-        }
-
-        .auth-kicker {
-          font-size: 12px;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.12em;
-          color: rgba(51, 65, 85, 0.8);
+          color: rgba(71, 85, 105, 0.65);
           margin-bottom: 6px;
         }
 
-        .dark .auth-kicker {
-          color: rgba(226, 232, 240, 0.75);
+        .dark .ap-kicker {
+          color: rgba(148, 170, 195, 0.65);
         }
 
-        .auth-header h2 {
+        .ap-title {
           font-size: 24px;
           font-weight: 800;
-          background: linear-gradient(135deg, #0f172a, #1e293b);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+          letter-spacing: -0.02em;
+          line-height: 1.15;
+          color: #0f172a;
         }
 
-        .dark .auth-header h2 {
-          background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+        .dark .ap-title {
+          color: #eef2ff;
         }
 
-        .auth-close {
+        .ap-close {
           display: grid;
           place-items: center;
-          width: 40px;
-          height: 40px;
-          border-radius: 14px;
-          border: 1px solid rgba(120, 185, 181, 0.2);
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          border: 1px solid rgba(15, 130, 140, 0.2);
           background: rgba(248, 250, 252, 0.9);
-          color: #334155;
-          transition: all 0.2s ease;
-        }
-
-        .dark .auth-close {
-          background: rgba(15, 23, 42, 0.6);
-          color: #e2e8f0;
-        }
-
-        .auth-close:hover {
-          background: rgba(15, 130, 140, 0.2);
-          border-color: rgba(15, 130, 140, 0.4);
-          color: #78b9b5;
-        }
-
-        .auth-form {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-          padding: 24px;
-        }
-
-        .auth-form label {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .label-text {
-          font-size: 13px;
-          font-weight: 600;
-          color: rgba(30, 41, 59, 0.9);
-          letter-spacing: 0.01em;
-        }
-
-        .dark .label-text {
-          color: rgba(226, 232, 240, 0.9);
-        }
-
-        .input-wrapper {
-          position: relative;
-        }
-
-        .input-glow {
-          position: absolute;
-          inset: -1px;
-          border-radius: 16px;
-          background: linear-gradient(135deg, #0f828c, #78b9b5);
-          opacity: 0;
-          blur: 8px;
-          transition: opacity 0.3s ease;
-        }
-
-        .input-wrapper:focus-within .input-glow {
-          opacity: 0.3;
-        }
-
-        .input {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 14px 16px;
-          border-radius: 16px;
-          background: rgba(255, 255, 255, 0.9);
-          border: 1px solid rgba(120, 185, 181, 0.45);
-          transition: all 0.3s ease;
-        }
-
-        .input:focus-within {
-          background: rgba(248, 250, 252, 1);
-          border-color: rgba(15, 130, 140, 0.5);
-        }
-
-        .dark .input {
-          background: rgba(2, 6, 23, 0.75);
-          border: 1px solid rgba(120, 185, 181, 0.35);
-        }
-
-        .dark .input:focus-within {
-          background: rgba(15, 23, 42, 0.9);
-        }
-
-        .input-wrapper.error .input {
-          border-color: rgba(248, 113, 113, 0.6);
-        }
-
-        .input-icon {
-          color: rgba(120, 185, 181, 0.7);
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.2s;
           flex-shrink: 0;
         }
 
-        .input input {
+        .dark .ap-close {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: rgba(120, 185, 181, 0.18);
+          color: rgba(180, 200, 225, 0.75);
+        }
+
+        .ap-close:hover {
+          background: rgba(15, 130, 140, 0.1);
+          border-color: rgba(15, 130, 140, 0.4);
+          color: #0f828c;
+        }
+
+        .dark .ap-close:hover {
+          background: rgba(15, 130, 140, 0.15);
+          color: #78b9b5;
+        }
+
+        /* Separator */
+        .ap-sep {
+          height: 1px;
+          margin: 0 26px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(15, 130, 140, 0.18),
+            rgba(120, 185, 181, 0.14),
+            transparent
+          );
+        }
+
+        /* Form */
+        .ap-form {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+          padding: 22px 26px 26px;
+        }
+
+        .ap-field {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .ap-field-label {
+          font-size: 13px;
+          font-weight: 600;
+          letter-spacing: 0.01em;
+          color: rgba(30, 41, 59, 0.88);
+        }
+
+        .dark .ap-field-label {
+          color: rgba(205, 220, 240, 0.88);
+        }
+
+        /* Input */
+        .ap-input-wrap {
+          position: relative;
+        }
+
+        .ap-input-glow {
+          position: absolute;
+          inset: -1px;
+          border-radius: 14px;
+          background: linear-gradient(135deg, #0f828c, #78b9b5);
+          opacity: 0;
+          filter: blur(6px);
+          transition: opacity 0.3s;
+          pointer-events: none;
+        }
+
+        .ap-input-wrap:focus-within .ap-input-glow {
+          opacity: 0.22;
+        }
+
+        .ap-input-box {
+          position: relative;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 13px 15px;
+          border-radius: 13px;
+          background: rgba(255, 255, 255, 0.92);
+          border: 1.5px solid rgba(120, 185, 181, 0.38);
+          transition: all 0.25s;
+        }
+
+        .ap-input-box:focus-within {
+          background: #ffffff;
+          border-color: #0f828c;
+          box-shadow: 0 0 0 3px rgba(15, 130, 140, 0.09);
+        }
+
+        .dark .ap-input-box {
+          background: rgba(6, 14, 28, 0.88);
+          border-color: rgba(120, 185, 181, 0.22);
+        }
+
+        .dark .ap-input-box:focus-within {
+          background: rgba(8, 18, 36, 0.96);
+          border-color: rgba(15, 130, 140, 0.55);
+          box-shadow: 0 0 0 3px rgba(15, 130, 140, 0.1);
+        }
+
+        .ap-input-wrap.is-error .ap-input-box {
+          border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .ap-icon {
+          color: rgba(15, 130, 140, 0.55);
+          flex-shrink: 0;
+        }
+
+        .ap-input {
           flex: 1;
+          min-width: 0;
           background: transparent;
           border: none;
           outline: none;
@@ -630,195 +600,187 @@ export default function LoginPopup({
           font-size: 14px;
         }
 
-        .input input::placeholder {
-          color: rgba(100, 116, 139, 0.7);
+        .ap-input::placeholder {
+          color: rgba(100, 116, 139, 0.5);
+        }
+        .dark .ap-input {
+          color: #e4ecff;
+        }
+        .dark .ap-input::placeholder {
+          color: rgba(148, 170, 200, 0.38);
         }
 
-        .dark .input input {
-          color: #f8fafc;
-        }
-
-        .dark .input input::placeholder {
-          color: rgba(226, 232, 240, 0.45);
-        }
-
-        .input-action {
-          background: transparent;
+        .ap-eye {
+          background: none;
           border: none;
-          color: rgba(120, 185, 181, 0.7);
-          padding: 0;
+          color: rgba(15, 130, 140, 0.5);
           cursor: pointer;
-          transition: color 0.2s ease;
+          padding: 0;
+          transition: color 0.2s;
+          flex-shrink: 0;
         }
 
-        .input-action:hover {
+        .ap-eye:hover {
+          color: #0f828c;
+        }
+        .dark .ap-eye:hover {
           color: #78b9b5;
         }
 
-        .error-text {
+        .ap-err {
           font-size: 12px;
           font-weight: 500;
-          color: #f87171;
-          margin-top: -4px;
+          color: #ef4444;
         }
 
-        .row {
+        /* Row */
+        .ap-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
           gap: 12px;
-          margin-top: -6px;
-          flex-wrap: nowrap;
         }
 
-        .auth-popup .checkbox-label {
+        .ap-check-label {
           display: inline-flex;
-          flex-direction: row;
           align-items: center;
-          gap: 10px;
+          gap: 8px;
           font-size: 13px;
           font-weight: 500;
-          color: rgba(30, 41, 59, 0.85);
+          color: rgba(30, 41, 59, 0.78);
           cursor: pointer;
           white-space: nowrap;
-          flex-shrink: 0;
-          line-height: 1;
         }
 
-        .dark .auth-popup .checkbox-label {
-          color: rgba(226, 232, 240, 0.9);
+        .dark .ap-check-label {
+          color: rgba(195, 215, 235, 0.78);
         }
 
-        .auth-popup .checkbox-label input {
+        .ap-check-native {
           display: none;
         }
 
-        .auth-popup .checkbox {
-          width: 18px;
-          height: 18px;
+        .ap-check-box {
+          width: 17px;
+          height: 17px;
           border-radius: 5px;
           border: 1.5px solid rgba(120, 185, 181, 0.4);
-          background: rgba(248, 250, 252, 0.9);
-          transition: all 0.2s ease;
+          background: rgba(255, 255, 255, 0.9);
+          transition: all 0.2s;
           position: relative;
           flex-shrink: 0;
         }
 
-        .dark .auth-popup .checkbox {
-          background: rgba(15, 23, 42, 0.8);
+        .dark .ap-check-box {
+          background: rgba(6, 14, 28, 0.8);
+          border-color: rgba(120, 185, 181, 0.28);
         }
 
-        .auth-popup .checkbox-label input:checked + .checkbox {
+        .ap-check-native:checked + .ap-check-box {
           background: linear-gradient(135deg, #0f828c, #78b9b5);
           border-color: #0f828c;
         }
 
-        .auth-popup .checkbox-label input:checked + .checkbox::after {
+        .ap-check-native:checked + .ap-check-box::after {
           content: "✓";
           position: absolute;
           inset: 0;
           display: grid;
           place-items: center;
           color: white;
-          font-size: 12px;
-          font-weight: 700;
+          font-size: 11px;
+          font-weight: 800;
         }
 
-        .auth-popup .checkbox-text {
-          display: inline-flex !important;
-          align-items: center;
-          gap: 6px;
-          white-space: nowrap;
-        }
-
-        .auth-popup .checkbox-label input:checked ~ .checkbox-text {
-          color: #14b8a6;
-        }
-
-        .link-button {
+        .ap-link {
           background: none;
           border: none;
-          color: #78b9b5;
           font-size: 13px;
           font-weight: 600;
+          color: rgba(15, 130, 140, 0.78);
           cursor: pointer;
-          transition: color 0.2s ease;
+          transition: color 0.2s;
         }
 
-        .link-button:hover {
+        .ap-link:hover {
           color: #0f828c;
         }
+        .dark .ap-link {
+          color: rgba(120, 185, 181, 0.78);
+        }
+        .dark .ap-link:hover {
+          color: #78b9b5;
+        }
 
-        .submit-button {
+        /* Submit */
+        .ap-submit {
           position: relative;
-          height: 52px;
-          border-radius: 16px;
+          height: 50px;
+          border-radius: 13px;
           border: none;
-          background: linear-gradient(135deg, #0f828c, #78b9b5);
+          background: linear-gradient(135deg, #0f828c 0%, #78b9b5 100%);
           color: white;
           font-size: 15px;
           font-weight: 700;
-          display: inline-flex;
+          cursor: pointer;
+          overflow: hidden;
+          transition: all 0.3s;
+          box-shadow: 0 6px 20px rgba(15, 130, 140, 0.3);
+          display: flex;
           align-items: center;
           justify-content: center;
-          gap: 10px;
-          margin-top: 8px;
-          overflow: hidden;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          box-shadow: 0 8px 24px rgba(15, 130, 140, 0.25);
+          gap: 8px;
+          margin-top: 2px;
         }
 
-        .submit-button:hover:not(:disabled) {
+        .ap-submit:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 12px 32px rgba(15, 130, 140, 0.35);
+          box-shadow: 0 10px 28px rgba(15, 130, 140, 0.4);
         }
 
-        .submit-button:active:not(:disabled) {
+        .ap-submit:active:not(:disabled) {
           transform: translateY(0);
         }
-
-        .submit-button:disabled {
-          opacity: 0.6;
+        .ap-submit:disabled {
+          opacity: 0.5;
           cursor: not-allowed;
         }
 
-        .button-shimmer {
+        .ap-shimmer {
           position: absolute;
           inset: 0;
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.3),
+            rgba(255, 255, 255, 0.26),
             transparent
           );
           transform: translateX(-100%);
-          animation: shimmer 3s infinite;
+          animation: apShimmer 3s infinite;
         }
 
-        @keyframes shimmer {
+        @keyframes apShimmer {
           to {
             transform: translateX(100%);
           }
         }
 
-        .divider {
+        /* OR */
+        .ap-or {
           position: relative;
           text-align: center;
           font-size: 11px;
-          font-weight: 600;
-          color: rgba(71, 85, 105, 0.7);
-          text-transform: uppercase;
-          letter-spacing: 0.1em;
-          margin: 8px 0;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: rgba(71, 85, 105, 0.55);
         }
 
-        .dark .divider {
-          color: rgba(226, 232, 240, 0.65);
+        .dark .ap-or {
+          color: rgba(148, 170, 200, 0.48);
         }
 
-        .divider::before,
-        .divider::after {
+        .ap-or::before,
+        .ap-or::after {
           content: "";
           position: absolute;
           top: 50%;
@@ -827,199 +789,79 @@ export default function LoginPopup({
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(120, 185, 181, 0.3),
+            rgba(120, 185, 181, 0.22),
             transparent
           );
         }
 
-        .divider::before {
+        .ap-or::before {
           left: 0;
         }
-        .divider::after {
+        .ap-or::after {
           right: 0;
         }
 
-        .alt-action {
+        /* Alt action rows */
+        .ap-alt-row {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          font-size: 13px;
-          color: rgba(51, 65, 85, 0.85);
-          padding: 10px 14px;
+          padding: 11px 14px;
           border-radius: 12px;
-          background: rgba(255, 255, 255, 0.75);
-          border: 1px solid rgba(120, 185, 181, 0.18);
+          background: rgba(255, 255, 255, 0.72);
+          border: 1px solid rgba(120, 185, 181, 0.16);
+          font-size: 13px;
+          color: rgba(51, 65, 85, 0.78);
         }
 
-        .dark .alt-action {
-          color: rgba(226, 232, 240, 0.75);
-          background: rgba(15, 23, 42, 0.4);
-          border: 1px solid rgba(120, 185, 181, 0.1);
+        .dark .ap-alt-row {
+          background: rgba(6, 14, 28, 0.5);
+          border-color: rgba(120, 185, 181, 0.1);
+          color: rgba(190, 210, 235, 0.68);
         }
 
-        .alt-button {
-          border: none;
+        .ap-alt-link {
           background: none;
-          color: #78b9b5;
-          font-weight: 700;
+          border: none;
           font-size: 13px;
-          cursor: pointer;
-          transition: color 0.2s ease;
-        }
-
-        .alt-button:hover {
+          font-weight: 700;
           color: #0f828c;
+          cursor: pointer;
+          transition: color 0.2s;
         }
 
-        .demo-box {
-          margin-top: 12px;
-          padding: 16px;
-          border-radius: 16px;
-          border: 1px solid rgba(120, 185, 181, 0.2);
-          background: rgba(255, 255, 255, 0.7);
+        .ap-alt-link:hover {
+          color: #0a6b75;
+        }
+        .dark .ap-alt-link {
+          color: #78b9b5;
+        }
+        .dark .ap-alt-link:hover {
+          color: #9ecfcc;
         }
 
-        .dark .demo-box {
-          background: rgba(15, 23, 42, 0.5);
-        }
-
-        .demo-title {
-          font-size: 12px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          margin-bottom: 12px;
-          color: rgba(120, 185, 181, 0.9);
-        }
-
-        .demo-list {
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .demo-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          background: rgba(248, 250, 252, 0.9);
-          border: 1px solid rgba(120, 185, 181, 0.15);
-        }
-
-        .dark .demo-item {
-          background: rgba(15, 23, 42, 0.6);
-        }
-
-        .demo-number {
-          display: grid;
-          place-items: center;
-          width: 24px;
-          height: 24px;
-          border-radius: 6px;
-          background: linear-gradient(135deg, #0f828c, #78b9b5);
-          color: white;
-          font-size: 11px;
-          font-weight: 700;
-          flex-shrink: 0;
-        }
-
-        .demo-info {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          flex: 1;
-          min-width: 0;
-        }
-
-        .demo-mobile {
-          font-size: 13px;
-          font-weight: 600;
-          color: rgba(15, 23, 42, 0.9);
-          font-family: "Courier New", monospace;
-        }
-
-        .dark .demo-mobile {
-          color: rgba(226, 232, 240, 0.9);
-        }
-
-        .demo-password {
-          font-size: 12px;
-          font-weight: 500;
-          color: rgba(51, 65, 85, 0.75);
-          font-family: "Courier New", monospace;
-        }
-
-        .dark .demo-password {
-          color: rgba(226, 232, 240, 0.65);
-        }
-
-        @media (min-width: 1024px) and (max-width: 1279px) {
-          .auth-header {
-            padding: 20px 20px 16px;
-            gap: 12px;
-          }
-
-          .auth-header h2 {
-            font-size: 22px;
-          }
-
-          .auth-form {
-            padding: 20px;
-            gap: 16px;
-          }
-
-          .input {
-            padding: 12px 14px;
-          }
-
-          .row {
-            flex-wrap: wrap;
-            row-gap: 8px;
-          }
-
-          .submit-button {
-            height: 48px;
-            font-size: 14px;
-          }
-
-          .demo-item {
-            padding: 9px 10px;
-            gap: 10px;
-          }
-        }
-
-        @media (min-width: 1920px) {
-          .auth-header {
-            padding: 28px 28px 22px;
-          }
-
-          .auth-form {
-            padding: 28px;
-          }
-        }
-
-        .spinner {
+        /* Spinner */
+        .ap-spinner {
           width: 18px;
           height: 18px;
           border: 2.5px solid rgba(255, 255, 255, 0.3);
           border-top-color: white;
           border-radius: 50%;
-          animation: spin 0.7s linear infinite;
+          animation: apSpin 0.7s linear infinite;
         }
 
-        .shake {
-          animation: shake 0.4s ease;
-        }
-
-        @keyframes spin {
+        @keyframes apSpin {
           to {
             transform: rotate(360deg);
           }
         }
 
-        @keyframes shake {
+        /* Shake */
+        .ap-shake {
+          animation: apShake 0.4s ease;
+        }
+
+        @keyframes apShake {
           0% {
             transform: translateX(0);
           }
@@ -1034,6 +876,40 @@ export default function LoginPopup({
           }
           100% {
             transform: translateX(0);
+          }
+        }
+
+        /* Responsive */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+          .ap-header {
+            padding: 20px 20px 16px;
+          }
+          .ap-title {
+            font-size: 21px;
+          }
+          .ap-form {
+            padding: 18px 20px 22px;
+            gap: 14px;
+          }
+          .ap-input-box {
+            padding: 11px 13px;
+          }
+          .ap-submit {
+            height: 46px;
+            font-size: 14px;
+          }
+          .ap-alt-row {
+            padding: 9px 12px;
+            font-size: 12px;
+          }
+        }
+
+        @media (min-width: 1920px) {
+          .ap-header {
+            padding: 30px 30px 22px;
+          }
+          .ap-form {
+            padding: 24px 30px 30px;
           }
         }
       `}</style>

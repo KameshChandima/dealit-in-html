@@ -308,7 +308,7 @@ function NotificationPanel({
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onClose?.();
     };
     const handleTab = (e: KeyboardEvent) => {
       trapTabKey(e, panelRef.current);
@@ -514,7 +514,7 @@ function ProfileDropdown({
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onClose?.();
     };
     const handleTab = (e: KeyboardEvent) => {
       trapTabKey(e, panelRef.current);
@@ -838,15 +838,17 @@ function SimpleModal({
   ctaLabel,
   onCtaClick,
   panelClassName,
+  showCloseButton = true,
 }: {
   isOpen: boolean;
   title: string;
   subtitle?: string;
-  onClose: () => void;
+  onClose?: () => void;
   children: ReactNode;
   ctaLabel?: string;
   onCtaClick?: () => void;
   panelClassName?: string;
+  showCloseButton?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -855,11 +857,11 @@ function SimpleModal({
     if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose();
+        onClose?.();
       }
     };
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onClose?.();
     };
     const handleTab = (e: KeyboardEvent) => {
       trapTabKey(e, panelRef.current);
@@ -883,7 +885,7 @@ function SimpleModal({
     <div className="fixed inset-0 z-[300] flex items-center justify-center px-4 py-8">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
-        onClick={onClose}
+        onClick={() => onClose?.()}
       />
       <div
         ref={panelRef}
@@ -910,13 +912,15 @@ function SimpleModal({
               </p>
             )}
           </div>
-          <button
-            onClick={onClose}
-            className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
-            aria-label="Close modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          {showCloseButton && onClose && (
+            <button
+              onClick={onClose}
+              className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+              aria-label="Close modal"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="p-4 sm:p-5 lg:p-6">{children}</div>
         {ctaLabel && onCtaClick && (
@@ -2165,27 +2169,28 @@ export default function AppNavbar() {
       <SimpleModal
         isOpen={logoutConfirmOpen}
         onClose={() => setLogoutConfirmOpen(false)}
-        title="Sign out of your account?"
-        subtitle="You can sign in again at any time."
+        title="Log out?"
+        showCloseButton={false}
       >
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
-            This will end your current session and return guest access.
-          </div>
+          <p className="text-sm text-slate-700 dark:text-white/70">
+            Your current session will end. Any unsaved changes may be lost.
+          </p>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setLogoutConfirmOpen(false)}
-              className="rounded-xl border border-slate-200 bg-white py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/80 dark:hover:bg-white/[0.06]"
+              onClick={handleLogout}
+              className="rounded-xl border border-[#D63B3B] bg-transparent py-3 text-sm font-semibold text-[#D63B3B] transition hover:bg-[#D63B3B]/10 dark:border-[#D63B3B] dark:text-[#D63B3B] dark:hover:bg-[#D63B3B]/20"
             >
-              Cancel
+              Log Out
             </button>
             <button
               type="button"
-              onClick={handleLogout}
-              className="rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(244,63,94,0.28)] transition hover:opacity-90"
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
+              autoFocus
             >
-              Log Out
+              Cancel
             </button>
           </div>
         </div>

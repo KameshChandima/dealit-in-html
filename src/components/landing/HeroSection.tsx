@@ -143,8 +143,8 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
 function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
   const [mounted, setMounted] = useState(false);
   const [now, setNow] = useState(0);
+  const [initialRemaining, setInitialRemaining] = useState<number | null>(null);
   const lastTickRef = useRef(0);
-  const initialRemainingRef = useRef<number | null>(null);
   const endMs = useMemo(() => {
     if (!endAt) return null;
     const d = endAt instanceof Date ? endAt : new Date(endAt);
@@ -158,8 +158,8 @@ function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
       if (!endMs) return;
       const current = Date.now();
       setNow(current);
-      if (initialRemainingRef.current === null) {
-        initialRemainingRef.current = Math.max(0, endMs - current);
+      if (initialRemaining === null) {
+        setInitialRemaining(Math.max(0, endMs - current));
       }
     }, 0);
     if (!endMs) return () => window.clearTimeout(tick);
@@ -171,8 +171,8 @@ function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
         if (current - lastTickRef.current < 10_000) return;
       }
       lastTickRef.current = current;
-      if (initialRemainingRef.current === null) {
-        initialRemainingRef.current = Math.max(0, endMs - current);
+      if (initialRemaining === null) {
+        setInitialRemaining(Math.max(0, endMs - current));
       }
       setNow(current);
     }, 1000);
@@ -180,7 +180,7 @@ function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
       window.clearInterval(id);
       window.clearTimeout(tick);
     };
-  }, [endMs]);
+  }, [endMs, initialRemaining]);
 
   if (!mounted || !endMs) return null;
 
@@ -199,10 +199,9 @@ function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
     ? "bg-amber-500"
     : "bg-emerald-500";
 
-  const initialRemaining = initialRemainingRef.current ?? left;
   const progress =
-    initialRemaining > 0
-      ? Math.min(100, Math.max(0, (1 - left / initialRemaining) * 100))
+    (initialRemaining ?? left) > 0
+      ? Math.min(100, Math.max(0, (1 - left / (initialRemaining ?? left)) * 100))
       : 100;
 
   return (
@@ -223,7 +222,6 @@ function QuickBidInput({
   onInputChange,
   onSubmit,
   inlineError,
-  helperText,
   warningText,
   tokensLeft,
   tokenCostPerBid,
@@ -232,7 +230,6 @@ function QuickBidInput({
   onInputChange: (value: string) => void;
   onSubmit: () => void;
   inlineError: string;
-  helperText: string;
   warningText: string;
   tokensLeft: number;
   tokenCostPerBid: number;
@@ -315,10 +312,6 @@ function QuickBidInput({
         <span className="rounded-full border border-slate-300/70 bg-slate-200/70 px-2.5 py-1 font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-white/60">
           {tokenCostPerBid} tokens per bid
         </span>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-white/50">
-        <span>{helperText}</span>
       </div>
 
       {warningText && (
@@ -638,11 +631,6 @@ export default function HeroSection({
     return () => window.clearTimeout(id);
   }, [existingBids, inputAmount, isDuplicateBid, validateAmount]);
 
-  const highestBid = useMemo(() => {
-    if (!existingBids.length) return 0;
-    return Math.max(...existingBids);
-  }, [existingBids]);
-
   return (
     <>
       <section
@@ -749,7 +737,6 @@ export default function HeroSection({
                         onInputChange={setInputAmount}
                         onSubmit={handleSubmitBid}
                         inlineError={inlineError}
-                        helperText={`Min bid: LKR 1.00 • Highest bid: LKR ${highestBid.toFixed(2)}`}
                         warningText={duplicateWarning}
                         tokensLeft={tokensLeft}
                         tokenCostPerBid={tokenCostPerBid}

@@ -37,6 +37,10 @@ const QuickRegisterPopup = dynamic(() => import("./QuickRegisterPopup"), {
     ssr: false,
     loading: () => <div className="h-[440px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
 });
+const ForgotPasswordPopup = dynamic(() => import("./ForgetPasswordPopup"), {
+    ssr: false,
+    loading: () => <div className="h-[420px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
+});
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 const WATCH_PNG_IMAGES = [
@@ -222,7 +226,7 @@ export default function LandingMain() {
         { ...FALLBACK_ITEM, endAt: undefined },
     ]);
     const [authModal, setAuthModal] = useState<
-        "login" | "signup" | "quick" | null
+        "login" | "signup" | "quick" | "forgot" | null
     >(null);
 
     useEffect(() => {
@@ -243,7 +247,12 @@ export default function LandingMain() {
         const openFromQuery = () => {
             const params = new URLSearchParams(window.location.search);
             const mode = params.get("auth");
-            if (mode === "login" || mode === "signup" || mode === "quick") {
+            if (
+                mode === "login" ||
+                mode === "signup" ||
+                mode === "quick" ||
+                mode === "forgot"
+            ) {
                 setAuthModal(mode);
                 history.replaceState(null, "", "/landing");
             }
@@ -254,7 +263,12 @@ export default function LandingMain() {
                 | { mode?: string }
                 | undefined;
             const mode = detail?.mode;
-            if (mode === "login" || mode === "signup" || mode === "quick") {
+            if (
+                mode === "login" ||
+                mode === "signup" ||
+                mode === "quick" ||
+                mode === "forgot"
+            ) {
                 setAuthModal(mode);
             } else {
                 setAuthModal("login");
@@ -338,6 +352,8 @@ export default function LandingMain() {
             ? "max-w-[640px] lg:max-w-[760px] xl:max-w-[860px] 2xl:max-w-[920px]"
             : authModal === "quick"
             ? "max-w-[420px] lg:max-w-[520px] xl:max-w-[560px]"
+            : authModal === "forgot"
+            ? "max-w-[420px] lg:max-w-[520px] xl:max-w-[560px]"
             : "max-w-[390px] lg:max-w-[470px] xl:max-w-[520px]";
 
     return (
@@ -402,7 +418,7 @@ export default function LandingMain() {
 
             {authModal &&
                 createPortal(
-                    <div className="fixed inset-0 z-[9999]">
+                    <div className="fixed inset-0 z-[10020]">
                         <div
                             aria-hidden="true"
                             className="absolute inset-0 backdrop-blur-md"
@@ -432,6 +448,7 @@ export default function LandingMain() {
                                         onSuccessAction={() => setAuthModal(null)}
                                         onSwitchSignupAction={() => setAuthModal("signup")}
                                         onSwitchQuickAction={() => setAuthModal("quick")}
+                                        onForgotPasswordAction={() => setAuthModal("forgot")}
                                     />
                                 ) : authModal === "signup" ? (
                                     <SignupPopup
@@ -439,6 +456,12 @@ export default function LandingMain() {
                                         onSuccessAction={() => setAuthModal(null)}
                                         onSwitchLoginAction={() => setAuthModal("login")}
                                         onSwitchQuickAction={() => setAuthModal("quick")}
+                                    />
+                                ) : authModal === "forgot" ? (
+                                    <ForgotPasswordPopup
+                                        onCloseAction={() => setAuthModal(null)}
+                                        onSuccessAction={() => setAuthModal(null)}
+                                        onSwitchLoginAction={() => setAuthModal("login")}
                                     />
                                 ) : (
                                     <QuickRegisterPopup
