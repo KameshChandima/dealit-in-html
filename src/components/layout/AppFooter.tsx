@@ -224,9 +224,9 @@ export default function AppFooter() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="border-t border-slate-200 py-6 dark:border-white/10">
-                    <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                        <div className="flex items-center gap-1 text-sm text-slate-500 dark:text-white/40">
+                <div className="border-t items-center border-slate-200 py-6 dark:border-white/10">
+                    <div className="flex items-center justify-center text-center">
+                        <div className="text-sm text-slate-500 dark:text-white/40">
                             © {new Date().getFullYear()} Deal It. Powered by Syntaurix.
                         </div>
                     </div>

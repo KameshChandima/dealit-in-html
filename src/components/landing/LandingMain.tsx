@@ -209,7 +209,7 @@ function Section({
         <section
             className={[
                 "relative px-4 sm:px-6 lg:px-8",
-                "py-4 sm:py-6 lg:py-8",
+                "py-2 sm:py-3 lg:py-4",
                 "scroll-mt-24 sm:scroll-mt-28 lg:scroll-mt-32",
                 className,
             ].join(" ")}
@@ -338,7 +338,7 @@ export default function LandingMain() {
     }, [authModal]);
 
     const heroEndAt = useMemo(
-        () => Date.now() + 6 * 60 * 60 * 1000,
+        () => Date.now() + 15 * 60 * 1000,
         [],
     );
     const heroItem = useMemo(
@@ -360,7 +360,7 @@ export default function LandingMain() {
         <>
             <div className="relative">
                 {/* Consistent vertical spacing between blocks */}
-                <div className="space-y-4 sm:space-y-6 lg:space-y-8 pb-6 sm:pb-8">
+                <div className="space-y-2 sm:space-y-3 lg:space-y-4 pb-3 sm:pb-4">
                     {/* Hero keeps its own internal padding; do not wrap in Section */}
                     <HeroSection
                         current={current}

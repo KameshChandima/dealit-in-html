@@ -5,7 +5,6 @@ import { isLoggedIn } from "@/lib/api";
 import {
   ChevronLeft,
   ChevronRight,
-  Gavel,
   Users,
   TrendingUp,
   Eye,
@@ -21,6 +20,7 @@ import React, {
   useRef,
 } from "react";
 import { createPortal } from "react-dom";
+import BidButton from "./BidButton";
 
 export type Item = LotItem;
 
@@ -57,10 +57,6 @@ function LiveCountdown({ endAt }: { endAt?: string | number | Date }) {
     lastTickRef.current = Date.now();
     const id = window.setInterval(() => {
       const current = Date.now();
-      const remaining = endMs - current;
-      if (remaining > 60 * 60 * 1000) {
-        if (current - lastTickRef.current < 10_000) return;
-      }
       lastTickRef.current = current;
       setNow(current);
     }, 1000);
@@ -166,10 +162,6 @@ function CountdownSeekbar({ endAt }: { endAt?: string | number | Date }) {
     lastTickRef.current = Date.now();
     const id = window.setInterval(() => {
       const current = Date.now();
-      const remaining = endMs - current;
-      if (remaining > 60 * 60 * 1000) {
-        if (current - lastTickRef.current < 10_000) return;
-      }
       lastTickRef.current = current;
       if (initialRemaining === null) {
         setInitialRemaining(Math.max(0, endMs - current));
@@ -276,15 +268,11 @@ function QuickBidInput({
           />
         </div>
 
-        <button
-          type="button"
+        <BidButton
           onClick={onSubmit}
-          className="group relative inline-flex h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#0F828C] to-[#3AD7C6] px-6 font-bold text-white shadow-[0_12px_30px_rgba(15,130,140,0.35)] transition-all hover:shadow-[0_18px_40px_rgba(15,130,140,0.45)] active:scale-[0.98] sm:h-14 sm:w-[200px]"
-        >
-          <Gavel className="h-5 w-5 transition-transform group-hover:rotate-[-12deg]" />
-          <span>Bid</span>
-          <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-        </button>
+          className="h-12 w-full px-6 text-sm sm:h-14 sm:w-[200px]"
+          iconClassName="h-5 w-5 transition-transform group-hover:rotate-[-12deg]"
+        />
 
         <div ref={infoRef} className="relative">
           <button
@@ -385,6 +373,8 @@ export default function HeroSection({
   const [imageError, setImageError] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [now, setNow] = useState(0);
+  const preloadedImagesRef = useRef<Set<string>>(new Set());
 
   const hasMounted = useRef(false);
 
@@ -396,9 +386,21 @@ export default function HeroSection({
     return Number.isFinite(t) ? t : undefined;
   }, [current.endAt]);
 
-  const heroImage = useMemo(() => {
+  useEffect(() => {
+    if (!endAt) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [endAt]);
+
+  const isEnded = useMemo(() => {
+    if (!endAt) return false;
+    return endAt <= now;
+  }, [endAt, now]);
+
+  const normalizeHeroImage = useCallback((src: string) => {
     try {
-      const url = new URL(current.image);
+      const url = new URL(src);
       if (url.hostname.includes("unsplash.com")) {
         url.searchParams.set("fm", "png");
         url.searchParams.set("q", "80");
@@ -407,14 +409,44 @@ export default function HeroSection({
     } catch {
       // ignore invalid URLs; fall back to original
     }
-    return current.image;
-  }, [current.image]);
+    return src;
+  }, []);
+
+  const heroImages = useMemo(() => {
+    const list = current.images?.length ? current.images : [current.image];
+    return list.map(normalizeHeroImage).filter(Boolean);
+  }, [current.image, current.images, normalizeHeroImage]);
+
+  const [imageIndex, setImageIndex] = useState(0);
+
+  const heroImage = useMemo(
+    () => heroImages[imageIndex] ?? normalizeHeroImage(current.image),
+    [heroImages, imageIndex, current.image, normalizeHeroImage],
+  );
+
+  const handlePrevImage = useCallback(() => {
+    if (heroImages.length > 1) {
+      setImageIndex(
+        (prev) => (prev - 1 + heroImages.length) % heroImages.length,
+      );
+      return;
+    }
+    onPrevAction();
+  }, [heroImages.length, onPrevAction]);
+
+  const handleNextImage = useCallback(() => {
+    if (heroImages.length > 1) {
+      setImageIndex((prev) => (prev + 1) % heroImages.length);
+      return;
+    }
+    onNextAction();
+  }, [heroImages.length, onNextAction]);
 
   useEffect(() => {
     if (detailsOpen || isInteracting) return;
-    const id = window.setInterval(() => onNextAction(), 6000);
+    const id = window.setInterval(() => handleNextImage(), 6000);
     return () => window.clearInterval(id);
-  }, [detailsOpen, isInteracting, onNextAction]);
+  }, [detailsOpen, isInteracting, handleNextImage]);
 
   useEffect(() => {
     if (!hasMounted.current) {
@@ -435,6 +467,25 @@ export default function HeroSection({
       window.clearTimeout(transitionId);
     };
   }, [current.id]);
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [current.id, heroImages.length]);
+
+  useEffect(() => {
+    setImageLoaded(false);
+    setImageError(false);
+  }, [heroImage]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    heroImages.forEach((src) => {
+      if (!src || preloadedImagesRef.current.has(src)) return;
+      const img = new window.Image();
+      img.src = src;
+      preloadedImagesRef.current.add(src);
+    });
+  }, [heroImages]);
 
   const bidders = useMemo(() => {
     const seed = Array.from(current.id).reduce(
@@ -687,12 +738,20 @@ export default function HeroSection({
                   {/* Live badge — fixed height container prevents layout shift */}
                   <div className="mb-3 h-9 flex items-center">
                     <span
-                      className={`inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300 transition-all duration-700 ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] transition-all duration-700 ${
                         isTransitioning ? "opacity-0" : "opacity-100"
+                      } ${
+                        isEnded
+                          ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
+                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                       }`}
                     >
-                      <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-                      Premium Hot Deal
+                      {isEnded ? (
+                        <Eye className="h-3.5 w-3.5" />
+                      ) : (
+                        <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                      )}
+                      {isEnded ? "Auction Ended" : "Premium Hot Deal"}
                     </span>
                   </div>
 
@@ -708,7 +767,7 @@ export default function HeroSection({
 
                   {/* Description — fixed height container */}
                   <p
-                    className={`mt-3 line-clamp-2 max-w-lg text-base leading-relaxed text-slate-600 dark:text-white/60 transition-all duration-700 delay-200 sm:text-lg lg:text-2xl lg:leading-relaxed ${
+                    className={`mt-3 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-white/60 transition-all duration-700 delay-200 sm:text-lg lg:text-2xl lg:leading-relaxed ${
                       isTransitioning ? "opacity-0" : "opacity-100"
                     }`}
                   >
@@ -804,7 +863,7 @@ export default function HeroSection({
                             }`}
                           >
                             <Image
-                              key={current.id}
+                              key={`${current.id}-${imageIndex}`}
                               src={heroImage}
                               alt={current.title}
                               fill
@@ -833,7 +892,7 @@ export default function HeroSection({
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation();
-                          onPrevAction();
+                          handlePrevImage();
                         }}
                         className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white opacity-0 transition-opacity duration-200 hover:bg-black/55 group-hover:opacity-100"
                         aria-label="Previous image"
@@ -844,21 +903,74 @@ export default function HeroSection({
                         type="button"
                         onClick={(event) => {
                           event.stopPropagation();
-                          onNextAction();
+                          handleNextImage();
                         }}
                         className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white opacity-0 transition-opacity duration-200 hover:bg-black/55 group-hover:opacity-100"
                         aria-label="Next image"
                       >
                         <ChevronRight className="h-5 w-5" />
                       </button>
+
+                      {isEnded && (
+                        <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-20" />
+                      )}
+
+                      {isEnded && (
+                        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+                          {/* First strip */}
+                          <div className="absolute w-[160%] rotate-12 bg-yellow-400/90 py-1.5 shadow-xl">
+                            <div
+                              className="absolute inset-0 opacity-50"
+                              style={{
+                                backgroundImage:
+                                  "repeating-linear-gradient(45deg, black 0px, black 10px, transparent 10px, transparent 20px)",
+                              }}
+                            />
+                            <div className="relative flex justify-center gap-6">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <span
+                                  key={`top-${i}`}
+                                  className="text-xs sm:text-sm font-black tracking-widest text-black"
+                                >
+                                  ENDED
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Second strip */}
+                          <div className="absolute w-[160%] -rotate-12 bg-yellow-400/90 py-1.5 shadow-xl">
+                            <div
+                              className="absolute inset-0 opacity-50"
+                              style={{
+                                backgroundImage:
+                                  "repeating-linear-gradient(45deg, black 0px, black 10px, transparent 10px, transparent 20px)",
+                              }}
+                            />
+                            <div className="relative flex justify-center gap-6">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <span
+                                  key={`bottom-${i}`}
+                                  className="text-xs sm:text-sm font-black tracking-widest text-black"
+                                >
+                                  ENDED
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-2 flex items-center justify-center gap-2">
-                      {Array.from({ length: total }).map((_, index) => (
+                      {Array.from({
+                        length: heroImages.length > 1 ? heroImages.length : total,
+                      }).map((_, index) => (
                         <span
                           key={`dot-${index}`}
                           className={`h-2 w-2 rounded-full transition-all duration-300 ${
-                            index === active
+                            index ===
+                            (heroImages.length > 1 ? imageIndex : active)
                               ? "bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.25)]"
                               : "bg-white/25"
                           }`}

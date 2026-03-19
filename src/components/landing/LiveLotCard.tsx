@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { type MouseEvent, useEffect, useMemo, useState } from "react";
-import { Eye, TrendingUp, Flame, Users, Timer, Heart, Gavel } from "lucide-react";
+import { Eye, TrendingUp, Flame, Users, Timer, Heart } from "lucide-react";
 import type { LotItem as Item } from "./LotDetailModal";
 import { isLoggedIn } from "@/lib/api";
+import BidButton from "./BidButton";
 
 type Props = {
   item: Item;
@@ -385,15 +386,13 @@ export default function LiveLotCard({
               inputMode="numeric"
               aria-label={`Enter bid amount for ${item.title}`}
             />
-            <button
-              type="button"
+            <BidButton
               data-quick-bid
               onClick={handleQuickBid}
-              className="inline-flex h-10 items-center gap-1 rounded-xl bg-gradient-to-r from-[#0F828C] to-[#78B9B5] px-3 text-xs font-bold text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
-            >
-              <Gavel className="h-3.5 w-3.5" />
-              Bid
-            </button>
+              className="h-10 px-3 text-xs"
+              iconClassName="h-3.5 w-3.5"
+              labelClassName="text-xs"
+            />
           </div>
           {bidError && (
             <div className="text-[11px] font-semibold text-rose-500">

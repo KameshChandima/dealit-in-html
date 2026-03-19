@@ -1229,14 +1229,14 @@ export default function AppNavbar() {
     const handleOpenLandingCoupons = () => {
       setLandingPopup(null);
       if (pathname !== "/landing") {
-        router.push("/landing#coupon-packages");
+        router.push("/landing?scroll=coupon-packages");
         return;
       }
       window.setTimeout(() => {
-        document
-          .getElementById("coupon-packages")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 180);
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        handleScrollToSection("coupon-packages", "/landing");
+      }, 80);
     };
     window.addEventListener("wallet-open-landing-coupons", handleOpenLandingCoupons);
     return () =>
@@ -2148,7 +2148,7 @@ export default function AppNavbar() {
           }
         >
           {landingPopup === "wallet" ? (
-            <WalletCouponPanel />
+            <WalletCouponPanel onCloseAction={() => setLandingPopup(null)} />
           ) : (
             <div className="space-y-3">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">

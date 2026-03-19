@@ -25,26 +25,27 @@ export default function LandingPage() {
         }
         const params = new URLSearchParams(window.location.search);
         const targetId = params.get("scroll");
+        if (!targetId) return;
         const html = document.documentElement;
         const prevBehavior = html.style.scrollBehavior;
         html.style.scrollBehavior = "auto";
-        window.scrollTo({ top: 0, behavior: "auto" });
-        document.body.scrollTop = 0;
-        html.scrollTop = 0;
         const id = window.setTimeout(() => {
-            window.scrollTo({ top: 0, behavior: "auto" });
-            document.body.scrollTop = 0;
-            html.scrollTop = 0;
             html.style.scrollBehavior = prevBehavior;
-            if (targetId) {
-                scrollToSectionById(targetId);
-                history.replaceState(null, "", "/landing");
-            }
+            scrollToSectionById(targetId);
+            history.replaceState(null, "", "/landing");
         }, 0);
         return () => {
             html.style.scrollBehavior = prevBehavior;
             clearTimeout(id);
         };
+    }, []);
+
+    useEffect(() => {
+        if (typeof document === "undefined") return;
+        document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.touchAction = "";
     }, []);
 
     useEffect(() => {

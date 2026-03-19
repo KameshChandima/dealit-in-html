@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  ArrowRight,
   Timer,
   Flame,
   Heart,
@@ -20,6 +19,7 @@ import {
 import Image from "next/image";
 import { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
+import BidButton from "./BidButton";
 
 // ============================================================
 // Inline LiveCountdown Component (to avoid import issues)
@@ -145,7 +145,7 @@ function parseLkr(value: string) {
 }
 
 function formatLkr(n: number) {
-  return `LKR ${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
+  return `${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
 }
 
 // ============================================================
@@ -546,19 +546,11 @@ export default function LotDetailModal({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
+                    <BidButton
                       onClick={placeBid}
-                      className="group relative w-full overflow-hidden rounded-xl py-4 font-bold text-white shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-r from-[#065084] via-[#0F828C] to-[#78B9B5]" />
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-                      <span className="relative flex items-center justify-center gap-2">
-                        
-                Bid
-                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                      </span>
-                    </button>
+                      className="w-full py-4 text-base sm:h-14 sm:w-full"
+                      labelClassName="text-base"
+                    />
 
                     <div className="grid grid-cols-2 gap-3">
                       <button
