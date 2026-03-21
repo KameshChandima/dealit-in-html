@@ -778,19 +778,6 @@ export default function HeroSection({
                   {/* QuickBid — keep near the bottom but above the shared stats row */}
                   <div className="mt-auto pt-4">
                     <div className="w-full">
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-white/50">
-                        {/* <div className="flex items-center gap-2">
-                          <span className="uppercase tracking-[0.2em] text-[10px] text-slate-400 dark:text-white/40">
-                            Market Price
-                          </span>
-                          <span className="text-sm font-bold text-slate-800 dark:text-white">
-                            {current.price}
-                          </span>
-                        </div> */}
-                        {/* <span className="rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-amber-600 transition-colors duration-300 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300">
-                          {bidders} Bids
-                        </span> */}
-                      </div>
                       <QuickBidInput
                         inputAmount={inputAmount}
                         onInputChange={setInputAmount}
@@ -916,47 +903,15 @@ export default function HeroSection({
                       )}
 
                       {isEnded && (
-                        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
-                          {/* First strip */}
-                          <div className="absolute w-[160%] rotate-12 bg-yellow-400/90 py-1.5 shadow-xl">
-                            <div
-                              className="absolute inset-0 opacity-50"
-                              style={{
-                                backgroundImage:
-                                  "repeating-linear-gradient(45deg, black 0px, black 10px, transparent 10px, transparent 20px)",
-                              }}
-                            />
-                            <div className="relative flex justify-center gap-6">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <span
-                                  key={`top-${i}`}
-                                  className="text-xs sm:text-sm font-black tracking-widest text-black"
-                                >
-                                  ENDED
-                                </span>
-                              ))}
+                        <div className="pointer-events-none absolute inset-0 z-30">
+                          {/* Folded corner ribbon (compact, classic) */}
+                          <div className="absolute right-0 top-0 h-16 w-16 overflow-hidden">
+                            <div className="absolute right-[-34px] top-[6px] w-[120px] -rotate-45 bg-rose-600 text-white shadow-md">
+                              <div className="flex h-7 items-center justify-center text-[9px] font-black tracking-[0.22em]">
+                                ENDED
+                              </div>
                             </div>
-                          </div>
-
-                          {/* Second strip */}
-                          <div className="absolute w-[160%] -rotate-12 bg-yellow-400/90 py-1.5 shadow-xl">
-                            <div
-                              className="absolute inset-0 opacity-50"
-                              style={{
-                                backgroundImage:
-                                  "repeating-linear-gradient(45deg, black 0px, black 10px, transparent 10px, transparent 20px)",
-                              }}
-                            />
-                            <div className="relative flex justify-center gap-6">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <span
-                                  key={`bottom-${i}`}
-                                  className="text-xs sm:text-sm font-black tracking-widest text-black"
-                                >
-                                  ENDED
-                                </span>
-                              ))}
-                            </div>
+                            <div className="absolute right-0 top-0 h-0 w-0 border-l-[14px] border-l-transparent border-b-[14px] border-b-rose-800/70" />
                           </div>
                         </div>
                       )}
@@ -989,7 +944,7 @@ export default function HeroSection({
                   isTransitioning ? "opacity-0" : "opacity-100"
                 }`}
               >
-                <div className="grid grid-cols-3 items-stretch gap-3">
+                <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">
                   <div className="flex min-h-[72px] min-w-0 items-center gap-3 rounded-2xl border border-slate-300 bg-slate-200/90 px-4 py-3 transition-colors duration-300 dark:border-white/10 dark:bg-black/50 dark:backdrop-blur-md">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
                       <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-300" />

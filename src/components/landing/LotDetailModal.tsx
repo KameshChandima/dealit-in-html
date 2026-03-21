@@ -17,7 +17,7 @@ import {
   Lock,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import BidButton from "./BidButton";
 
@@ -167,6 +167,7 @@ export default function LotDetailModal({
   const [toast, setToast] = useState<string | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const preloadedImagesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -326,12 +327,36 @@ export default function LotDetailModal({
     return withDefaults.length ? withDefaults : defaults;
   }, [item.fullDetails, item.brand, item.category]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
+  const normalizeImage = useCallback((src: string) => {
+    try {
+      const url = new URL(src);
+      if (url.hostname.includes("unsplash.com")) {
+        url.searchParams.set("fm", "png");
+        url.searchParams.set("q", "80");
+        return url.toString();
+      }
+    } catch {
+      // ignore invalid URLs; fall back to original
+    }
+    return src;
+  }, []);
+
   const imageList = useMemo(() => {
-    const list = (item.images?.length ? item.images : [item.image]).filter(
-      (image): image is string => Boolean(image),
-    );
+    const list = (item.images?.length ? item.images : [item.image])
+      .filter((image): image is string => Boolean(image))
+      .map(normalizeImage);
     return list.length ? list : ["https://placehold.co/900x700?text=No+Image"];
-  }, [item.image, item.images]);
+  }, [item.image, item.images, normalizeImage]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    imageList.forEach((src) => {
+      if (!src || preloadedImagesRef.current.has(src)) return;
+      const img = new window.Image();
+      img.src = src;
+      preloadedImagesRef.current.add(src);
+    });
+  }, [imageList]);
 
   const handlePrevImage = () => {
     setActiveImageIndex((prev) =>
@@ -427,7 +452,7 @@ export default function LotDetailModal({
               <div className="relative overflow-hidden rounded-2xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex flex-col">
                 <div className="relative p-5 flex-1 flex flex-col min-h-0">
                   {/* Image fills available space */}
-                  <div className="relative flex-1 min-h-0 overflow-hidden rounded-2xl">
+                  <div className="relative overflow-hidden rounded-2xl aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-0">
                     <div className="pointer-events-none absolute inset-0">
                       <div className="absolute left-[20%] top-[20%] h-40 w-40 rounded-full bg-[#0F828C]/20 blur-3xl" />
                       <div className="absolute right-[20%] bottom-[20%] h-40 w-40 rounded-full bg-[#78B9B5]/15 blur-3xl" />
@@ -436,6 +461,7 @@ export default function LotDetailModal({
                       <div className="absolute inset-0 animate-pulse bg-gray-100 dark:bg-slate-700 rounded-2xl" />
                     )}
                     <Image
+                      key={imageList[activeImageIndex]}
                       src={imageList[activeImageIndex]}
                       alt={item.title}
                       fill
@@ -445,7 +471,8 @@ export default function LotDetailModal({
                           ? "opacity-100 scale-100"
                           : "opacity-0 scale-95"
                       }`}
-                      onLoad={() => setImageLoaded(true)}
+                      onLoadingComplete={() => setImageLoaded(true)}
+                      onError={() => setImageLoaded(true)}
                     />
 
                     {imageList.length > 1 && (

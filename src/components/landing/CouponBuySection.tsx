@@ -22,7 +22,10 @@ export default function CouponBuySection() {
     const clamped = Math.max(0, Math.min(COUPON_PACKAGES.length - 1, idx));
     const card = el.children.item(clamped) as HTMLElement | null;
     if (!card) return;
-    card.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const targetLeft = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
+    const maxLeft = el.scrollWidth - el.clientWidth;
+    const nextLeft = Math.max(0, Math.min(maxLeft, targetLeft));
+    el.scrollTo({ left: nextLeft, behavior: "smooth" });
     setActiveIndex(clamped);
   };
 
@@ -181,6 +184,7 @@ export default function CouponBuySection() {
           gap: 14px;
           overflow-x: auto;
           scroll-snap-type: x mandatory;
+          overscroll-behavior-x: contain;
           scroll-padding-left: 11%;
           scroll-padding-right: 11%;
           padding: 2px 11%;

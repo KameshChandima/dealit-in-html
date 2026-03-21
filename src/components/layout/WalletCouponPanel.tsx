@@ -2,14 +2,10 @@
 
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import {
-  ArrowDownLeft,
   ArrowRight,
-  Bell,
   CheckCircle2,
   Hand,
   Send,
-  X,
-  XCircle,
 } from "lucide-react";
 import { COUPON_PACKAGES, type CouponTone } from "@/data/couponPackages";
 
@@ -68,7 +64,7 @@ type UserAction =
   | { type: "ACCEPT_TOKEN_REQUEST"; userPhone: string; notificationId: string; createdAt: string }
   | { type: "DECLINE_TOKEN_REQUEST"; userPhone: string; notificationId: string; createdAt: string }
   | { type: "CREDIT_TOKENS"; userPhone: string; amount: number }
-  | { type: "MARK_ALL_READ"; userPhone: string };
+  ;
 
 const CURRENT_USER_PHONE = "+94771234567";
 const TOKEN_RATE_LKR = 1000;
@@ -132,16 +128,6 @@ function formatShortDate(value: string) {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(value));
-}
-
-function timeAgo(value: string) {
-  const diffMs = Date.now() - new Date(value).getTime();
-  const minutes = Math.max(1, Math.floor(diffMs / 60000));
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hr ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
 }
 
 function tokenToLkr(tokens: number) {
@@ -322,12 +308,6 @@ function usersReducer(state: User[], action: UserAction): User[] {
       );
       return nextState;
     }
-    case "MARK_ALL_READ": {
-      return updateUser(action.userPhone, (user) => ({
-        ...user,
-        notifications: user.notifications.map((note) => ({ ...note, read: true })),
-      }));
-    }
     case "CREDIT_TOKENS": {
       return updateUser(action.userPhone, (user) => ({
         ...user,
@@ -350,7 +330,6 @@ export default function WalletCouponPanel({
   const [history, setHistory] = useState<Tx[]>(PRELOADED_HISTORY);
   const [redeemInput, setRedeemInput] = useState("");
   const [toast, setToast] = useState<{ kind: "success" | "error"; message: string } | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [sendPhone, setSendPhone] = useState("");
   const [sendAmount, setSendAmount] = useState("");
   const [sendSuccess, setSendSuccess] = useState(false);
@@ -404,11 +383,6 @@ export default function WalletCouponPanel({
   }, []);
 
   useEffect(() => {
-    if (!drawerOpen) return;
-    dispatch({ type: "MARK_ALL_READ", userPhone: currentUser.phoneNumber });
-  }, [drawerOpen, currentUser.phoneNumber]);
-
-  useEffect(() => {
     if (!sendSuccess) return;
     const timer = setTimeout(() => setSendSuccess(false), 2400);
     return () => clearTimeout(timer);
@@ -441,9 +415,12 @@ export default function WalletCouponPanel({
     ? currentUser.tokenBalance - sendAmountValue
     : currentUser.tokenBalance;
 
-  const unreadCount = currentUser.notifications.filter((note) => !note.read).length;
-  const notifications = [...currentUser.notifications].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  const pendingTokenRequests = useMemo(
+    () =>
+      currentUser.notifications
+        .filter((note) => note.type === "TOKEN_REQUEST" && note.status === "PENDING")
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
+    [currentUser.notifications],
   );
 
   function addTx(tx: Tx) {
@@ -547,18 +524,6 @@ export default function WalletCouponPanel({
     setRequestMessage("");
   }
 
-  function acceptIncomingTransfer(note: Notification) {
-    const nowIso = new Date().toISOString();
-    dispatch({ type: "ACCEPT_INCOMING_TRANSFER", userPhone: currentUser.phoneNumber, notificationId: note.id, createdAt: nowIso });
-    addTx({ id: makeId("t"), label: `Transfer received from ${resolveName(note.fromPhone, users)}`, kind: "credit", at: nowIso, tokenChange: note.amount });
-  }
-
-  function declineIncomingTransfer(note: Notification) {
-    const nowIso = new Date().toISOString();
-    dispatch({ type: "DECLINE_INCOMING_TRANSFER", userPhone: currentUser.phoneNumber, notificationId: note.id, createdAt: nowIso });
-    addTx({ id: makeId("t"), label: `Transfer declined • refund to ${resolveName(note.fromPhone, users)}`, kind: "transfer", at: nowIso, tokenChange: 0 });
-  }
-
   function acceptTokenRequest(note: Notification) {
     if (note.amount > currentUser.tokenBalance) {
       setToast({ kind: "error", message: "Not enough balance to approve this request." });
@@ -609,17 +574,14 @@ export default function WalletCouponPanel({
         "--ticket-lkr": "#cbd5f5",
         "--row-bg": "#161b22",
         "--input-bg": "#161b22",
-        "--drawer-bg": "#0b1220",
-        "--drawer-border": "#21262d",
-        "--drawer-text": "#e6edf3",
-        "--drawer-muted": "#9aa4b2",
-        "--drawer-card": "#111827",
-        "--drawer-card-border": "#1f2937",
-        "--drawer-accent": "#3fb950",
-        "--drawer-accept-bg": "#0f2f1e",
-        "--drawer-accept-border": "#238636",
-        "--drawer-decline-bg": "#2a0f12",
-        "--drawer-decline-border": "#7f1d1d",
+        "--notice-bg": "rgba(63, 185, 80, 0.08)",
+        "--notice-border": "rgba(63, 185, 80, 0.35)",
+        "--notice-text": "#e6edf3",
+        "--notice-muted": "#9aa4b2",
+        "--notice-accept-bg": "#0f2f1e",
+        "--notice-accept-border": "#238636",
+        "--notice-decline-bg": "#2a0f12",
+        "--notice-decline-border": "#7f1d1d",
       }
     : {
         "--bg": "#ffffff",
@@ -651,117 +613,49 @@ export default function WalletCouponPanel({
         "--ticket-lkr": "#334155",
         "--row-bg": "#f6f8fa",
         "--input-bg": "#ffffff",
-        "--drawer-bg": "#ffffff",
-        "--drawer-border": "#d0d7de",
-        "--drawer-text": "#1c2128",
-        "--drawer-muted": "#57606a",
-        "--drawer-card": "#f6f8fa",
-        "--drawer-card-border": "#d0d7de",
-        "--drawer-accent": "#1a7f37",
-        "--drawer-accept-bg": "#e6f4ea",
-        "--drawer-accept-border": "#1a7f37",
-        "--drawer-decline-bg": "#fee2e2",
-        "--drawer-decline-border": "#b91c1c",
+        "--notice-bg": "#f0fdf4",
+        "--notice-border": "#a7f3d0",
+        "--notice-text": "#1c2128",
+        "--notice-muted": "#57606a",
+        "--notice-accept-bg": "#e6f4ea",
+        "--notice-accept-border": "#1a7f37",
+        "--notice-decline-bg": "#fee2e2",
+        "--notice-decline-border": "#b91c1c",
       }) as CSSProperties;
 
   return (
-    <div className={drawerOpen ? "wallet-shell drawer-open" : "wallet-shell"} style={themeVars}>
-      {drawerOpen && (
-        <aside className="wallet-drawer open">
-          <div className="wallet-drawer-inner">
-          <div className="wallet-drawer-head">
-            <div>
-              <p className="wallet-drawer-title">Notifications</p>
-              <p className="wallet-drawer-sub">Latest transfer activity</p>
-            </div>
-            <button className="wallet-drawer-close" type="button" onClick={() => setDrawerOpen(false)} aria-label="Close notifications">
-              <X size={18} />
-            </button>
-            <span className="wallet-drawer-chev">▶</span>
-          </div>
-
-          <div className="wallet-drawer-body">
-            {notifications.length === 0 && <p className="wallet-subtle">No notifications yet.</p>}
-            {notifications.map((note, index) => {
-              const isIncoming = note.type === "INCOMING_TRANSFER";
-              const isRequest = note.type === "TOKEN_REQUEST";
-              const isAccepted = note.type === "REQUEST_ACCEPTED";
-              const isDeclined = note.type === "REQUEST_DECLINED";
-              const name = resolveName(note.fromPhone, users);
-              return (
-                <article
-                  key={note.id}
-                  className={`wallet-note-card ${note.status.toLowerCase()}`}
-                  style={{ animationDelay: `${index * 80}ms` }}
-                >
-                  <div className="wallet-note-icon">
-                    {isIncoming && <ArrowDownLeft size={18} />}
-                    {isRequest && <Hand size={18} />}
-                    {isAccepted && <CheckCircle2 size={18} />}
-                    {isDeclined && <XCircle size={18} />}
-                  </div>
-                  <div className="wallet-note-body">
-                    <div className="wallet-note-top">
-                      <p className="wallet-note-title">
-                        {isIncoming && `${name} sent you tokens`}
-                        {isRequest && `${name} is requesting tokens`}
-                        {isAccepted && `Request accepted by ${name}`}
-                        {isDeclined && `Request declined by ${name}`}
-                      </p>
-                      <span className={`wallet-note-status ${note.status.toLowerCase()}`}>{note.status}</span>
-                    </div>
-                    <p className="wallet-note-meta">
-                      {note.amount.toLocaleString("en-US")} TOKENS • {note.fromPhone}
-                    </p>
-                    {note.message && <p className="wallet-note-message">“{note.message}”</p>}
-                    <p className="wallet-note-time">{timeAgo(note.createdAt)}</p>
-
-                    {isIncoming && note.status === "PENDING" && (
-                      <div className="wallet-note-actions">
-                        <button type="button" className="wallet-note-accept" onClick={() => acceptIncomingTransfer(note)}>
-                          Add to Balance ✓
-                        </button>
-                        <button type="button" className="wallet-note-decline" onClick={() => declineIncomingTransfer(note)}>
-                          Decline ✗
-                        </button>
-                      </div>
-                    )}
-
-                    {isRequest && note.status === "PENDING" && (
-                      <div className="wallet-note-actions">
-                        <button type="button" className="wallet-note-accept" onClick={() => acceptTokenRequest(note)}>
-                          Send Tokens ✓
-                        </button>
-                        <button type="button" className="wallet-note-decline" onClick={() => declineTokenRequest(note)}>
-                          Decline ✗
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          </div>
-        </aside>
-      )}
-
+    <div className="wallet-shell" style={themeVars}>
       <div className="wallet-modal">
-        <button
-          type="button"
-          className="wallet-bell"
-          onClick={() => setDrawerOpen((prev) => !prev)}
-          aria-label="Toggle notifications"
-        >
-          <Bell size={18} />
-          {unreadCount > 0 && <span className="wallet-bell-badge">{unreadCount}</span>}
-        </button>
-
         <div className="wallet-panel-root">
           <div className="wallet-panel-header">
             <p className="wallet-kicker">WALLET</p>
             <p className="wallet-sub">Token transfers, requests, and coupons in one place</p>
           </div>
+
+          {pendingTokenRequests.length > 0 && (
+            <section className="wallet-request-banner">
+              <div className="wallet-request-head">
+                <div className="wallet-request-icon">
+                  <Hand size={18} />
+                </div>
+                <div>
+                  <p className="wallet-request-title">Token request received</p>
+                  <p className="wallet-request-meta">
+                    {resolveName(pendingTokenRequests[0].fromPhone, users)} is requesting{" "}
+                    {pendingTokenRequests[0].amount.toLocaleString("en-US")} tokens
+                  </p>
+                </div>
+              </div>
+              <div className="wallet-request-actions">
+                <button type="button" className="wallet-request-accept" onClick={() => acceptTokenRequest(pendingTokenRequests[0])}>
+                  Accept
+                </button>
+                <button type="button" className="wallet-request-decline" onClick={() => declineTokenRequest(pendingTokenRequests[0])}>
+                  Decline
+                </button>
+              </div>
+            </section>
+          )}
 
           <section className="wallet-balance-card">
             <div>
@@ -1013,11 +907,11 @@ export default function WalletCouponPanel({
                   const signed = tx.tokenChange > 0 ? `+${tx.tokenChange}` : `${tx.tokenChange}`;
                   return (
                     <div key={tx.id} className="wallet-history-row wallet-mono">
-                      <span className="wallet-label-text">{tx.label}</span>
-                      <span>{dt.date}</span>
-                      <span>{dt.time}</span>
-                      <span style={{ color: tokenColor }}>{signed}</span>
-                      <span>{typeof tx.lkrAmount === "number" ? formatLkr(tx.lkrAmount) : "—"}</span>
+                      <span className="wallet-label-text" data-label="Label">{tx.label}</span>
+                      <span data-label="Date">{dt.date}</span>
+                      <span data-label="Time">{dt.time}</span>
+                      <span data-label="Tokens" style={{ color: tokenColor }}>{signed}</span>
+                      <span data-label="LKR">{typeof tx.lkrAmount === "number" ? formatLkr(tx.lkrAmount) : "—"}</span>
                     </div>
                   );
                 })}
@@ -1032,205 +926,70 @@ export default function WalletCouponPanel({
 
             .wallet-shell {
               position: relative;
-              padding-left: 0;
-              transition: padding-left 300ms ease;
             }
-            .wallet-shell.drawer-open {
-              padding-left: 318px;
+            .wallet-modal {
+              width: 100%;
+              max-width: 1100px;
+              margin: 0 auto;
             }
 
-            .wallet-drawer {
-              position: absolute;
-              top: 0;
-              left: 0;
-              z-index: 2;
-              pointer-events: none;
-              opacity: 0;
-              transition: opacity 200ms ease;
-            }
-            .wallet-drawer.open {
-              pointer-events: auto;
-              opacity: 1;
-            }
-            .wallet-drawer-inner {
-              width: 300px;
-              transform: translateX(-100%);
-              opacity: 0;
-              transition: transform 300ms ease, opacity 300ms ease;
-              border: 1px solid var(--drawer-border);
-              background: var(--drawer-bg);
-              color: var(--drawer-text);
-              border-radius: 18px;
-              padding: 18px;
-              position: relative;
-            }
-            .wallet-drawer.open .wallet-drawer-inner {
-              transform: translateX(0);
-              opacity: 1;
-            }
-            .wallet-drawer-head {
+            .wallet-request-banner {
+              border: 1px solid var(--notice-border);
+              background: var(--notice-bg);
+              color: var(--notice-text);
+              border-radius: 14px;
+              padding: 14px 16px;
               display: flex;
               align-items: center;
               justify-content: space-between;
-              gap: 10px;
-              position: relative;
+              gap: 14px;
+              margin-bottom: 18px;
             }
-            .wallet-drawer-title {
-              margin: 0;
-              font-size: 1rem;
-              font-weight: 700;
-            }
-            .wallet-drawer-sub {
-              margin: 4px 0 0;
-              font-size: 0.78rem;
-              color: var(--drawer-muted);
-            }
-            .wallet-drawer-close {
-              border: 1px solid var(--drawer-border);
-              background: var(--drawer-card);
-              color: var(--drawer-text);
-              border-radius: 10px;
-              width: 32px;
-              height: 32px;
-              display: grid;
-              place-items: center;
-              cursor: pointer;
-            }
-            .wallet-drawer-chev {
-              position: absolute;
-              right: -14px;
-              top: 8px;
-              font-size: 1.1rem;
-              color: var(--drawer-accent);
-            }
-            .wallet-drawer-body {
-              margin-top: 16px;
-              display: grid;
+            .wallet-request-head {
+              display: flex;
+              align-items: center;
               gap: 12px;
             }
-
-            .wallet-note-card {
-              display: grid;
-              grid-template-columns: 36px 1fr;
-              gap: 10px;
-              padding: 12px;
-              border-radius: 14px;
-              background: var(--drawer-card);
-              border: 1px solid var(--drawer-card-border);
-              animation: fadeUp 400ms ease both;
-            }
-            .wallet-note-card.accepted {
-              border-color: rgba(63, 185, 80, 0.4);
-            }
-            .wallet-note-card.declined {
-              border-color: rgba(229, 83, 75, 0.4);
-            }
-            .wallet-note-icon {
-              width: 32px;
-              height: 32px;
-              display: grid;
-              place-items: center;
-              border-radius: 10px;
-              background: rgba(31, 41, 55, 0.4);
-              color: var(--drawer-accent);
-            }
-            .wallet-note-title {
-              margin: 0;
-              font-size: 0.85rem;
-              font-weight: 600;
-            }
-            .wallet-note-meta {
-              margin: 4px 0 0;
-              font-size: 0.72rem;
-              color: var(--drawer-muted);
-            }
-            .wallet-note-message {
-              margin: 6px 0 0;
-              font-size: 0.76rem;
-              color: var(--drawer-text);
-            }
-            .wallet-note-time {
-              margin: 6px 0 0;
-              font-size: 0.7rem;
-              color: var(--drawer-muted);
-            }
-            .wallet-note-top {
-              display: flex;
-              align-items: flex-start;
-              justify-content: space-between;
-              gap: 8px;
-            }
-            .wallet-note-status {
-              font-size: 0.62rem;
-              font-weight: 700;
-              padding: 3px 6px;
-              border-radius: 999px;
-              background: rgba(15, 23, 42, 0.2);
-              color: var(--drawer-muted);
-            }
-            .wallet-note-status.accepted {
-              background: rgba(63, 185, 80, 0.12);
-              color: var(--drawer-accent);
-            }
-            .wallet-note-status.declined {
-              background: rgba(229, 83, 75, 0.15);
-              color: var(--danger);
-            }
-            .wallet-note-actions {
-              margin-top: 10px;
-              display: flex;
-              gap: 8px;
-            }
-            .wallet-note-accept,
-            .wallet-note-decline {
-              border-radius: 10px;
-              padding: 6px 10px;
-              font-size: 0.72rem;
-              font-weight: 600;
-              cursor: pointer;
-            }
-            .wallet-note-accept {
-              border: 1px solid var(--drawer-accept-border);
-              background: var(--drawer-accept-bg);
-              color: var(--drawer-accent);
-            }
-            .wallet-note-decline {
-              border: 1px solid var(--drawer-decline-border);
-              background: var(--drawer-decline-bg);
-              color: var(--danger);
-            }
-
-            .wallet-modal {
-              position: relative;
-              z-index: 1;
-            }
-            .wallet-bell {
-              position: absolute;
-              top: -12px;
-              left: -12px;
-              border: 1px solid var(--line);
-              background: var(--surface-soft);
-              width: 40px;
-              height: 40px;
+            .wallet-request-icon {
+              width: 36px;
+              height: 36px;
               border-radius: 12px;
               display: grid;
               place-items: center;
-              cursor: pointer;
-              color: var(--text);
+              background: rgba(63, 185, 80, 0.15);
+              color: var(--action);
             }
-            .wallet-bell-badge {
-              position: absolute;
-              top: -6px;
-              right: -6px;
-              width: 18px;
-              height: 18px;
-              border-radius: 50%;
-              background: var(--danger);
-              color: #fff;
-              font-size: 0.65rem;
-              display: grid;
-              place-items: center;
+            .wallet-request-title {
+              margin: 0;
+              font-size: 0.9rem;
               font-weight: 700;
+            }
+            .wallet-request-meta {
+              margin: 4px 0 0;
+              font-size: 0.78rem;
+              color: var(--notice-muted);
+            }
+            .wallet-request-actions {
+              display: inline-flex;
+              gap: 8px;
+            }
+            .wallet-request-accept,
+            .wallet-request-decline {
+              border-radius: 10px;
+              padding: 8px 12px;
+              font-size: 0.78rem;
+              font-weight: 700;
+              cursor: pointer;
+            }
+            .wallet-request-accept {
+              border: 1px solid var(--notice-accept-border);
+              background: var(--notice-accept-bg);
+              color: var(--action);
+            }
+            .wallet-request-decline {
+              border: 1px solid var(--notice-decline-border);
+              background: var(--notice-decline-bg);
+              color: var(--danger);
             }
 
             .wallet-panel-root {
@@ -1702,7 +1461,19 @@ export default function WalletCouponPanel({
               .wallet-ticket-value-col { background: #fff; }
               .wallet-redeem-row { grid-template-columns: 1fr; }
               .wallet-history-head { display: none; }
-              .wallet-history-row { grid-template-columns: 1fr; gap: 4px; }
+              .wallet-history-row { grid-template-columns: 1fr; gap: 6px; }
+              .wallet-history-row span {
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+              }
+              .wallet-history-row span::before {
+                content: attr(data-label);
+                font-size: 0.68rem;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--muted);
+              }
               .wallet-form-grid { grid-template-columns: 1fr; }
               .wallet-preview { flex-direction: column; align-items: flex-start; }
             }
@@ -1714,6 +1485,30 @@ export default function WalletCouponPanel({
               .wallet-balance-card,
               .wallet-ticket-info,
               .wallet-ticket-value-col { padding: 16px; }
+            }
+            @media (max-width: 640px) {
+              .wallet-shell { padding: 0 8px; }
+              .wallet-request-banner {
+                flex-direction: column;
+                align-items: flex-start;
+              }
+              .wallet-request-actions {
+                width: 100%;
+                justify-content: flex-start;
+              }
+              .wallet-request-accept,
+              .wallet-request-decline {
+                flex: 1;
+                text-align: center;
+              }
+              .wallet-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+              }
+              .wallet-tabs::-webkit-scrollbar { display: none; }
+              .wallet-tab { white-space: nowrap; }
+              .wallet-preview-balance { text-align: left; }
             }
           `}</style>
         </div>

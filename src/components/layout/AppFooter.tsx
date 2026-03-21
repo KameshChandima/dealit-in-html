@@ -119,7 +119,7 @@ export default function AppFooter() {
                     </div>
 
                     {/* Right: Links */}
-                    <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
                             <h4 className="text-sm font-bold text-slate-900 dark:text-white">Auctions</h4>
                             <ul className="mt-4 space-y-3">
