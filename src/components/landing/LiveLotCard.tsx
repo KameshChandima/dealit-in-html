@@ -161,15 +161,21 @@ export default function LiveLotCard({
 
   useEffect(() => {
     if (!endMs) return;
-    setNow(Date.now());
+    const tick = window.setTimeout(() => setNow(Date.now()), 0);
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(tick);
+    };
   }, [endMs]);
 
   const isEnded = useMemo(() => {
     if (!endMs) return false;
     return endMs <= now;
   }, [endMs, now]);
+  const isStatusEnded =
+    (item as Item & { status?: string }).status?.toLowerCase() === "ended";
+  const isEndedOverall = isEnded || isStatusEnded;
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -189,6 +195,7 @@ export default function LiveLotCard({
 
   const handleQuickBid = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    if (isEndedOverall) return;
     const bidAmount = Number(bidInput);
 
     if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
@@ -262,41 +269,88 @@ export default function LiveLotCard({
           </div>
         </div>
 
-        <div className={`mt-3 flex flex-wrap gap-1.5 ${mobileCompact ? "hidden sm:flex" : ""}`}>
-          {stats.isTrending && (
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#78B9B5]/20 px-2 py-1 text-[10px] font-semibold text-[#0F828C] dark:text-cyan-400">
-              <TrendingUp className="h-3 w-3" />
-              Trending
-            </span>
-          )}
-          <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60">
-            {item.brand}
-          </span>
-          <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60">
-            {item.category}
-          </span>
-          {showHotChip && (
-            <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-gradient-to-r from-amber-400/25 to-yellow-400/25 px-2 py-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-              <Flame className="h-3 w-3" />
-              Hot
-            </span>
-          )}
-          {item.tag && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${
-                isHotTag
-                  ? "bg-gradient-to-r from-amber-400/25 to-yellow-400/25 border border-amber-400/40 text-amber-600 dark:text-amber-400"
-                  : "bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 text-[#0F828C] dark:text-emerald-400"
-              }`}
-            >
-              {isHotTag && <Flame className="h-3 w-3" />}
-              {item.tag}
-            </span>
-          )}
+        <div
+          className={`lot-tags-row mt-3 flex gap-1.5 ${
+            mobileCompact ? "hidden sm:flex" : ""
+          }`}
+        >
+          {(() => {
+            const tags: Array<{
+              key: string;
+              label: string;
+              className: string;
+              icon?: React.ReactNode;
+            }> = [];
+
+            if (stats.isTrending) {
+              tags.push({
+                key: "trending",
+                label: "Trending",
+                className:
+                  "inline-flex items-center gap-1 rounded-lg bg-[#78B9B5]/20 px-2 py-1 text-[10px] font-semibold text-[#0F828C] dark:text-cyan-400",
+                icon: <TrendingUp className="h-3 w-3" />,
+              });
+            }
+
+            tags.push({
+              key: "brand",
+              label: item.brand,
+              className:
+                "rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60",
+            });
+            tags.push({
+              key: "category",
+              label: item.category,
+              className:
+                "rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600 dark:bg-white/10 dark:text-white/60",
+            });
+
+            if (showHotChip) {
+              tags.push({
+                key: "hot-chip",
+                label: "Hot",
+                className:
+                  "inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-gradient-to-r from-amber-400/25 to-yellow-400/25 px-2 py-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400",
+                icon: <Flame className="h-3 w-3" />,
+              });
+            }
+
+            if (item.tag) {
+              tags.push({
+                key: "tag",
+                label: item.tag,
+                className: `inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${
+                  isHotTag
+                    ? "bg-gradient-to-r from-amber-400/25 to-yellow-400/25 border border-amber-400/40 text-amber-600 dark:text-amber-400"
+                    : "bg-gradient-to-r from-[#0F828C]/20 to-[#78B9B5]/20 border border-[#0F828C]/30 text-[#0F828C] dark:text-emerald-400"
+                }`,
+                icon: isHotTag ? <Flame className="h-3 w-3" /> : undefined,
+              });
+            }
+
+            const visible = tags.slice(0, 3);
+            const hiddenCount = Math.max(0, tags.length - visible.length);
+
+            return (
+              <>
+                {visible.map((tag) => (
+                  <span key={tag.key} className={tag.className}>
+                    {tag.icon}
+                    {tag.label}
+                  </span>
+                ))}
+                {hiddenCount > 0 && (
+                  <span className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-white/60">
+                    +{hiddenCount}
+                  </span>
+                )}
+              </>
+            );
+          })()}
         </div>
 
         <div
-          className={`relative w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] ${
+          className={`lot-image-wrap relative w-full overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-white dark:border-white/10 dark:from-[#0b1220] dark:via-[#0a0f1b] dark:to-[#0a0d16] ${
             mobileCompact
               ? "mt-3 h-36"
               : "mt-4 h-44 lg:h-48 xl:h-52"
@@ -312,15 +366,22 @@ export default function LiveLotCard({
             fill
             className="object-contain p-4 drop-shadow-[0_15px_40px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:scale-105"
           />
-          {isEnded && (
-            <div className="pointer-events-none absolute inset-0 z-30">
-              <div className="absolute right-0 top-0 h-[86px] w-[86px] overflow-hidden">
-                <div className="absolute right-[-28px] top-[20px] w-[120px] rotate-45 bg-rose-600 py-1.5 text-center text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-md">
+          {isEnded || isStatusEnded ? (
+            <>
+              <div className="lot-ended-pill pointer-events-none absolute inset-0 z-30 hidden items-center justify-center">
+                <span className="rounded-full border border-white/20 bg-black/55 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
                   Ended
+                </span>
+              </div>
+              <div className="lot-ended-ribbon pointer-events-none absolute inset-0 z-30">
+                <div className="absolute right-0 top-0 h-[86px] w-[86px] overflow-hidden">
+                  <div className="absolute right-[-28px] top-[20px] w-[120px] rotate-45 bg-rose-600 py-1.5 text-center text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-md">
+                    Ended
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            </>
+          ) : null}
           <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/40 group-hover:opacity-100">
             <span className="rounded-xl bg-white/10 border border-white/20 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm">
               View Details
@@ -337,7 +398,7 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 leading-tight">
+              <div className="mt-0.5 flex items-baseline gap-2 leading-tight">
                 <div className="text-base font-black text-slate-900 dark:text-white">
                   {priceParts.currency}
                 </div>
@@ -353,7 +414,7 @@ export default function LiveLotCard({
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-white/40">
                 Market Price
               </div>
-              <div className="mt-0.5 leading-tight">
+              <div className="mt-0.5 flex items-baseline gap-2 leading-tight">
                 <div className="text-lg font-black text-slate-900 dark:text-white">
                   {priceParts.currency}
                 </div>
@@ -393,34 +454,43 @@ export default function LiveLotCard({
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
           <div className="flex items-center gap-2">
-            <input
-              value={bidInput}
-              onChange={(e) => {
-                setBidInput(e.target.value.replace(/[^\d]/g, ""));
-                if (bidError) setBidError(null);
-              }}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  const btn = e.currentTarget
-                    .parentElement
-                    ?.querySelector<HTMLButtonElement>("[data-quick-bid]");
-                  btn?.click();
-                }
-              }}
-              className={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 dark:border-white/10 dark:bg-[#0f1627] dark:text-white ${mobileCompact ? "text-xs" : ""}`}
-              placeholder="Enter amount"
-              inputMode="numeric"
-              aria-label={`Enter bid amount for ${item.title}`}
-            />
+            <div className="relative flex-1">
+              <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-semibold text-slate-500">
+                LKR
+                <span className="h-4 w-px bg-slate-300/80 dark:bg-white/20" />
+              </span>
+              <input
+                value={bidInput}
+                onChange={(e) => {
+                  setBidInput(e.target.value.replace(/[^\d]/g, ""));
+                  if (bidError) setBidError(null);
+                }}
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  e.stopPropagation();
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    const btn = e.currentTarget
+                      .parentElement
+                      ?.querySelector<HTMLButtonElement>("[data-quick-bid]");
+                    btn?.click();
+                  }
+                }}
+                className={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 pl-14 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-white/10 dark:bg-[#0f1627] dark:text-white dark:disabled:bg-white/5 dark:disabled:text-white/40 ${mobileCompact ? "text-xs" : ""}`}
+                placeholder="Enter LKR amount"
+                inputMode="numeric"
+                aria-label={`Enter bid amount for ${item.title}`}
+                disabled={isEndedOverall}
+              />
+            </div>
             <BidButton
               data-quick-bid
               onClick={handleQuickBid}
               className="h-10 px-3 text-xs"
               iconClassName="h-3.5 w-3.5"
               labelClassName="text-xs"
+              label={isEndedOverall ? "Ended" : "Bid"}
+              disabled={isEndedOverall}
             />
           </div>
           {bidError && (
@@ -430,6 +500,28 @@ export default function LiveLotCard({
           )}
         </div>
       </div>
+      <style jsx>{`
+        @media (max-width: 480px) {
+          .lot-tags-row {
+            flex-wrap: nowrap;
+            overflow: hidden;
+            height: 26px;
+          }
+
+          .lot-image-wrap {
+            height: 160px !important;
+            flex-shrink: 0;
+          }
+
+          .lot-ended-ribbon {
+            display: none;
+          }
+
+          .lot-ended-pill {
+            display: flex;
+          }
+        }
+      `}</style>
     </div>
   );
 }

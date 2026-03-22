@@ -1,16 +1,7 @@
 "use client";
 
 import { COUPON_PACKAGES, type CouponTone } from "@/data/couponPackages";
-import {
-  ArrowRight,
-  CheckCircle2,
-  Hand,
-  Send,
-  History,
-  Tag,
-  TrendingUp,
-  Zap,
-} from "lucide-react";
+import { CheckCircle2, Gift, History, Tag, Ticket } from "lucide-react";
 import {
   useEffect,
   useMemo,
@@ -20,7 +11,8 @@ import {
   type CSSProperties,
 } from "react";
 
-type WalletTab = "send" | "request" | "redeem" | "history";
+type WalletTab = "coupons" | "history";
+type CouponAction = "redeem" | "gift" | null;
 type Coupon = {
   id: string;
   code: string;
@@ -29,82 +21,22 @@ type Coupon = {
   tone: CouponTone;
   lkr: number;
   tokens: number;
-  status: "Active" | "Used";
+  status: "Active" | "Used" | "Gifted";
   createdAt: string;
   redeemedAt?: string;
+  giftedAt?: string;
+  giftedTo?: string;
 };
 type Tx = {
   id: string;
   label: string;
-  kind: "purchase" | "redeem" | "debit" | "credit" | "transfer";
+  kind: "purchase" | "redeem" | "debit" | "credit" | "transfer" | "gift";
   at: string;
   tokenChange: number;
   lkrAmount?: number;
 };
-type NotificationType =
-  | "INCOMING_TRANSFER"
-  | "TOKEN_REQUEST"
-  | "REQUEST_ACCEPTED"
-  | "REQUEST_DECLINED";
-type NotificationStatus = "PENDING" | "ACCEPTED" | "DECLINED";
-type Notification = {
-  id: string;
-  type: NotificationType;
-  fromPhone: string;
-  toPhone: string;
-  amount: number;
-  message?: string;
-  status: NotificationStatus;
-  createdAt: string;
-  read: boolean;
-};
-type User = {
-  phoneNumber: string;
-  name: string;
-  tokenBalance: number;
-  notifications: Notification[];
-};
-type UserAction =
-  | {
-      type: "SEND_TOKENS";
-      fromPhone: string;
-      toPhone: string;
-      amount: number;
-      createdAt: string;
-    }
-  | {
-      type: "REQUEST_TOKENS";
-      fromPhone: string;
-      toPhone: string;
-      amount: number;
-      message?: string;
-      createdAt: string;
-    }
-  | {
-      type: "ACCEPT_INCOMING_TRANSFER";
-      userPhone: string;
-      notificationId: string;
-      createdAt: string;
-    }
-  | {
-      type: "DECLINE_INCOMING_TRANSFER";
-      userPhone: string;
-      notificationId: string;
-      createdAt: string;
-    }
-  | {
-      type: "ACCEPT_TOKEN_REQUEST";
-      userPhone: string;
-      notificationId: string;
-      createdAt: string;
-    }
-  | {
-      type: "DECLINE_TOKEN_REQUEST";
-      userPhone: string;
-      notificationId: string;
-      createdAt: string;
-    }
-  | { type: "CREDIT_TOKENS"; userPhone: string; amount: number };
+type User = { phoneNumber: string; name: string; tokenBalance: number };
+type UserAction = { type: "CREDIT_TOKENS"; userPhone: string; amount: number };
 
 const CURRENT_USER_PHONE = "+94771234567";
 const TOKEN_RATE_LKR = 1000;
@@ -133,6 +65,28 @@ const PRELOADED_COUPONS: Coupon[] = [
     status: "Used",
     createdAt: "2026-02-17T08:30:00.000Z",
     redeemedAt: "2026-02-17T08:45:00.000Z",
+  },
+  {
+    id: "c-3",
+    code: "BRZ-X7TQ-9P2K",
+    packageName: "Bronze Starter",
+    prefix: "BRZ",
+    tone: "bronze",
+    lkr: 1000,
+    tokens: 300,
+    status: "Active",
+    createdAt: "2026-03-01T11:00:00.000Z",
+  },
+  {
+    id: "c-4",
+    code: "DMD-KQ8R-3NV1",
+    packageName: "Diamond Elite",
+    prefix: "DMD",
+    tone: "diamond",
+    lkr: 12000,
+    tokens: 4500,
+    status: "Active",
+    createdAt: "2026-03-10T08:00:00.000Z",
   },
 ];
 const PRELOADED_HISTORY: Tx[] = [
@@ -168,30 +122,10 @@ const PRELOADED_HISTORY: Tx[] = [
   },
 ];
 const INITIAL_USERS: User[] = [
-  {
-    phoneNumber: "+94771234567",
-    name: "Asel Perera",
-    tokenBalance: 1915,
-    notifications: [],
-  },
-  {
-    phoneNumber: "+94779876543",
-    name: "Kasun P.",
-    tokenBalance: 3200,
-    notifications: [],
-  },
-  {
-    phoneNumber: "+94712345678",
-    name: "Nimal S.",
-    tokenBalance: 800,
-    notifications: [],
-  },
-  {
-    phoneNumber: "+94756789012",
-    name: "Dilani R.",
-    tokenBalance: 5000,
-    notifications: [],
-  },
+  { phoneNumber: "+94771234567", name: "Asel Perera", tokenBalance: 1915 },
+  { phoneNumber: "+94779876543", name: "Kasun P.", tokenBalance: 3200 },
+  { phoneNumber: "+94712345678", name: "Nimal S.", tokenBalance: 800 },
+  { phoneNumber: "+94756789012", name: "Dilani R.", tokenBalance: 5000 },
 ];
 
 function formatLkr(v: number) {
@@ -233,144 +167,6 @@ function usersReducer(state: User[], action: UserAction): User[] {
   const upd = (phone: string, fn: (u: User) => User) =>
     state.map((u) => (u.phoneNumber === phone ? fn(u) : u));
   switch (action.type) {
-    case "SEND_TOKENS": {
-      const note: Notification = {
-        id: makeId("n"),
-        type: "INCOMING_TRANSFER",
-        fromPhone: action.fromPhone,
-        toPhone: action.toPhone,
-        amount: action.amount,
-        status: "PENDING",
-        createdAt: action.createdAt,
-        read: false,
-      };
-      return upd(action.fromPhone, (u) => ({
-        ...u,
-        tokenBalance: u.tokenBalance - action.amount,
-      })).map((u) =>
-        u.phoneNumber === action.toPhone
-          ? { ...u, notifications: [note, ...u.notifications] }
-          : u,
-      );
-    }
-    case "REQUEST_TOKENS": {
-      const note: Notification = {
-        id: makeId("n"),
-        type: "TOKEN_REQUEST",
-        fromPhone: action.fromPhone,
-        toPhone: action.toPhone,
-        amount: action.amount,
-        message: action.message,
-        status: "PENDING",
-        createdAt: action.createdAt,
-        read: false,
-      };
-      return upd(action.toPhone, (u) => ({
-        ...u,
-        notifications: [note, ...u.notifications],
-      }));
-    }
-    case "ACCEPT_INCOMING_TRANSFER": {
-      const note = state
-        .find((u) => u.phoneNumber === action.userPhone)
-        ?.notifications.find((n) => n.id === action.notificationId);
-      if (!note) return state;
-      return upd(action.userPhone, (u) => ({
-        ...u,
-        tokenBalance: u.tokenBalance + note.amount,
-        notifications: u.notifications.map((n) =>
-          n.id === action.notificationId
-            ? { ...n, status: "ACCEPTED", read: true }
-            : n,
-        ),
-      }));
-    }
-    case "DECLINE_INCOMING_TRANSFER": {
-      const note = state
-        .find((u) => u.phoneNumber === action.userPhone)
-        ?.notifications.find((n) => n.id === action.notificationId);
-      if (!note) return state;
-      return upd(action.userPhone, (u) => ({
-        ...u,
-        notifications: u.notifications.map((n) =>
-          n.id === action.notificationId
-            ? { ...n, status: "DECLINED", read: true }
-            : n,
-        ),
-      })).map((u) =>
-        u.phoneNumber === note.fromPhone
-          ? { ...u, tokenBalance: u.tokenBalance + note.amount }
-          : u,
-      );
-    }
-    case "ACCEPT_TOKEN_REQUEST": {
-      const note = state
-        .find((u) => u.phoneNumber === action.userPhone)
-        ?.notifications.find((n) => n.id === action.notificationId);
-      if (!note) return state;
-      return upd(action.userPhone, (u) => ({
-        ...u,
-        tokenBalance: u.tokenBalance - note.amount,
-        notifications: u.notifications.map((n) =>
-          n.id === action.notificationId
-            ? { ...n, status: "ACCEPTED", read: true }
-            : n,
-        ),
-      })).map((u) =>
-        u.phoneNumber === note.fromPhone
-          ? {
-              ...u,
-              tokenBalance: u.tokenBalance + note.amount,
-              notifications: [
-                {
-                  id: makeId("n"),
-                  type: "REQUEST_ACCEPTED",
-                  fromPhone: action.userPhone,
-                  toPhone: note.fromPhone,
-                  amount: note.amount,
-                  status: "ACCEPTED",
-                  createdAt: action.createdAt,
-                  read: false,
-                },
-                ...u.notifications,
-              ],
-            }
-          : u,
-      );
-    }
-    case "DECLINE_TOKEN_REQUEST": {
-      const note = state
-        .find((u) => u.phoneNumber === action.userPhone)
-        ?.notifications.find((n) => n.id === action.notificationId);
-      if (!note) return state;
-      return upd(action.userPhone, (u) => ({
-        ...u,
-        notifications: u.notifications.map((n) =>
-          n.id === action.notificationId
-            ? { ...n, status: "DECLINED", read: true }
-            : n,
-        ),
-      })).map((u) =>
-        u.phoneNumber === note.fromPhone
-          ? {
-              ...u,
-              notifications: [
-                {
-                  id: makeId("n"),
-                  type: "REQUEST_DECLINED",
-                  fromPhone: action.userPhone,
-                  toPhone: note.fromPhone,
-                  amount: note.amount,
-                  status: "DECLINED",
-                  createdAt: action.createdAt,
-                  read: false,
-                },
-                ...u.notifications,
-              ],
-            }
-          : u,
-      );
-    }
     case "CREDIT_TOKENS":
       return upd(action.userPhone, (u) => ({
         ...u,
@@ -381,60 +177,44 @@ function usersReducer(state: User[], action: UserAction): User[] {
   }
 }
 
-const NAV_ITEMS: {
-  id: WalletTab;
-  label: string;
-  icon: React.ReactNode;
-  desc: string;
-}[] = [
-  {
-    id: "send",
-    label: "Send",
-    icon: <Send size={16} />,
-    desc: "Transfer tokens",
-  },
-  {
-    id: "request",
-    label: "Request",
-    icon: <Hand size={16} />,
-    desc: "Ask for tokens",
-  },
-  {
-    id: "redeem",
-    label: "Redeem",
-    icon: <Tag size={16} />,
-    desc: "Use a coupon",
-  },
-  {
-    id: "history",
-    label: "History",
-    icon: <History size={16} />,
-    desc: "All transactions",
-  },
-];
-
 const TONE_CONFIG: Record<
   string,
-  { bg: string; text: string; badge: string; label: string }
+  { badge: string; glow: string; label: string; gradient: string }
 > = {
-  bronze: { bg: "#fef3c7", text: "#92400e", badge: "#f59e0b", label: "Bronze" },
-  silver: { bg: "#f1f5f9", text: "#475569", badge: "#94a3b8", label: "Silver" },
-  gold: { bg: "#fffbeb", text: "#78350f", badge: "#f59e0b", label: "Gold" },
+  bronze: {
+    badge: "#cd7f32",
+    glow: "rgba(205,127,50,0.25)",
+    label: "Bronze",
+    gradient: "linear-gradient(135deg, #3d2a10, #1e1407)",
+  },
+  silver: {
+    badge: "#a8b8c8",
+    glow: "rgba(168,184,200,0.2)",
+    label: "Silver",
+    gradient: "linear-gradient(135deg, #1e2530, #111820)",
+  },
+  gold: {
+    badge: "#f0c040",
+    glow: "rgba(240,192,64,0.25)",
+    label: "Gold",
+    gradient: "linear-gradient(135deg, #3a2c08, #1c1504)",
+  },
   diamond: {
-    bg: "#eff6ff",
-    text: "#1e3a5f",
-    badge: "#3b82f6",
+    badge: "#60c8f0",
+    glow: "rgba(96,200,240,0.25)",
     label: "Diamond",
+    gradient: "linear-gradient(135deg, #0a1e30, #040e18)",
   },
 };
 
 const KIND_META: Record<string, { color: string; bg: string; symbol: string }> =
   {
-    purchase: { color: "#7c3aed", bg: "#f5f3ff", symbol: "↓" },
-    redeem: { color: "#059669", bg: "#ecfdf5", symbol: "+" },
-    debit: { color: "#dc2626", bg: "#fef2f2", symbol: "−" },
-    credit: { color: "#059669", bg: "#ecfdf5", symbol: "+" },
-    transfer: { color: "#0369a1", bg: "#eff6ff", symbol: "→" },
+    purchase: { color: "#a78bfa", bg: "rgba(167,139,250,0.12)", symbol: "↓" },
+    redeem: { color: "#34d399", bg: "rgba(52,211,153,0.12)", symbol: "+" },
+    debit: { color: "#f87171", bg: "rgba(248,113,113,0.12)", symbol: "−" },
+    credit: { color: "#34d399", bg: "rgba(52,211,153,0.12)", symbol: "+" },
+    transfer: { color: "#60a5fa", bg: "rgba(96,165,250,0.12)", symbol: "→" },
+    gift: { color: "#f472b6", bg: "rgba(244,114,182,0.12)", symbol: "🎁" },
   };
 
 export default function WalletCouponPanel({
@@ -442,24 +222,21 @@ export default function WalletCouponPanel({
 }: {
   onCloseAction?: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<WalletTab>("send");
+  const [activeTab, setActiveTab] = useState<WalletTab>("coupons");
   const [users, dispatch] = useReducer(usersReducer, INITIAL_USERS);
   const [coupons, setCoupons] = useState<Coupon[]>(PRELOADED_COUPONS);
   const [history, setHistory] = useState<Tx[]>(PRELOADED_HISTORY);
-  const [redeemInput, setRedeemInput] = useState("");
+
+  const [actionCoupon, setActionCoupon] = useState<Coupon | null>(null);
+  const [couponAction, setCouponAction] = useState<CouponAction>(null);
+  const [giftPhone, setGiftPhone] = useState("");
+  const [giftNote, setGiftNote] = useState("");
+  const [giftSuccess, setGiftSuccess] = useState(false);
+  const [giftError, setGiftError] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     kind: "success" | "error";
     message: string;
   } | null>(null);
-  const [sendPhone, setSendPhone] = useState("");
-  const [sendAmount, setSendAmount] = useState("");
-  const [sendSuccess, setSendSuccess] = useState(false);
-  const [sendError, setSendError] = useState<string | null>(null);
-  const [requestPhone, setRequestPhone] = useState("");
-  const [requestAmount, setRequestAmount] = useState("");
-  const [requestMessage, setRequestMessage] = useState("");
-  const [requestSuccess, setRequestSuccess] = useState(false);
-  const [requestError, setRequestError] = useState<string | null>(null);
 
   const currentUser = useMemo(
     () => users.find((u) => u.phoneNumber === CURRENT_USER_PHONE) ?? users[0],
@@ -479,7 +256,7 @@ export default function WalletCouponPanel({
     let t0 = 0;
     const step = (ts: number) => {
       if (!t0) t0 = ts;
-      const p = Math.min((ts - t0) / 500, 1);
+      const p = Math.min((ts - t0) / 600, 1);
       setDisplayBalance(
         Math.round(s + (e - s) * (p < 0.5 ? 2 * p * p : -1 + (4 - 2 * p) * p)),
       );
@@ -489,20 +266,19 @@ export default function WalletCouponPanel({
   }, [currentUser.tokenBalance]);
 
   useEffect(() => {
-    if (!sendSuccess) return;
-    const t = setTimeout(() => setSendSuccess(false), 3000);
-    return () => clearTimeout(t);
-  }, [sendSuccess]);
-  useEffect(() => {
-    if (!requestSuccess) return;
-    const t = setTimeout(() => setRequestSuccess(false), 3000);
-    return () => clearTimeout(t);
-  }, [requestSuccess]);
-  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 3500);
     return () => clearTimeout(t);
   }, [toast]);
+  useEffect(() => {
+    if (!giftSuccess) return;
+    const t = setTimeout(() => {
+      setGiftSuccess(false);
+      setCouponAction(null);
+      setActionCoupon(null);
+    }, 3000);
+    return () => clearTimeout(t);
+  }, [giftSuccess]);
 
   const sortedCoupons = useMemo(
     () =>
@@ -513,673 +289,556 @@ export default function WalletCouponPanel({
     [coupons],
   );
   const activeCoupons = sortedCoupons.filter((c) => c.status === "Active");
+  const usedCoupons = sortedCoupons.filter((c) => c.status !== "Active");
   const packageCount = COUPON_PACKAGES.length;
-  const nSend = normalizePhone(sendPhone),
-    nReq = normalizePhone(requestPhone);
-  const resolvedSend = users.find((u) => u.phoneNumber === nSend);
-  const resolvedReq = users.find((u) => u.phoneNumber === nReq);
-  const sendAmt = Number(sendAmount),
-    reqAmt = Number(requestAmount);
-  const balAfter = Number.isFinite(sendAmt)
-    ? currentUser.tokenBalance - sendAmt
-    : currentUser.tokenBalance;
-  const pendingReqs = useMemo(
-    () =>
-      currentUser.notifications
-        .filter((n) => n.type === "TOKEN_REQUEST" && n.status === "PENDING")
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        ),
-    [currentUser.notifications],
+
+  const nGift = normalizePhone(giftPhone);
+  const resolvedGift = users.find(
+    (u) => u.phoneNumber === nGift && u.phoneNumber !== CURRENT_USER_PHONE,
   );
 
   function addTx(tx: Tx) {
     setHistory((p) => [tx, ...p]);
   }
-  function name(phone: string) {
-    return users.find((u) => u.phoneNumber === phone)?.name ?? phone;
-  }
 
-  function redeemCoupon() {
-    const code = redeemInput.trim().toUpperCase();
-    if (!code) {
-      setToast({ kind: "error", message: "Enter a coupon code." });
-      return;
-    }
-    const t = coupons.find((c) => c.code === code);
-    if (!t) {
-      setToast({ kind: "error", message: "Invalid code." });
-      return;
-    }
-    if (t.status === "Used") {
-      setToast({ kind: "error", message: "Already used." });
+  function handleRedeem(c: Coupon) {
+    if (c.status !== "Active") {
+      setToast({ kind: "error", message: "Coupon is not active." });
       return;
     }
     const now = new Date().toISOString();
     setCoupons((p) =>
-      p.map((c) =>
-        c.code === code ? { ...c, status: "Used", redeemedAt: now } : c,
+      p.map((x) =>
+        x.id === c.id ? { ...x, status: "Used", redeemedAt: now } : x,
       ),
     );
     dispatch({
       type: "CREDIT_TOKENS",
       userPhone: currentUser.phoneNumber,
-      amount: t.tokens,
+      amount: c.tokens,
     });
     addTx({
       id: makeId("t"),
-      label: `Redeemed · ${t.packageName}`,
+      label: `Redeemed · ${c.packageName}`,
       kind: "redeem",
       at: now,
-      tokenChange: t.tokens,
-      lkrAmount: t.lkr,
+      tokenChange: c.tokens,
+      lkrAmount: c.lkr,
     });
-    setRedeemInput("");
     setToast({
       kind: "success",
-      message: `+${t.tokens.toLocaleString()} tokens credited`,
+      message: `+${c.tokens.toLocaleString()} tokens credited`,
     });
+    setCouponAction(null);
+    setActionCoupon(null);
   }
 
-  function handleSend() {
-    setSendError(null);
-    if (!nSend) {
-      setSendError("Enter a phone number.");
+  function handleGift() {
+    setGiftError(null);
+    if (!nGift) {
+      setGiftError("Enter a recipient phone number.");
       return;
     }
-    if (nSend === currentUser.phoneNumber) {
-      setSendError("Can't send to yourself.");
+    if (nGift === CURRENT_USER_PHONE) {
+      setGiftError("Can't gift to yourself.");
       return;
     }
-    if (!resolvedSend) {
-      setSendError("Recipient not found.");
+    if (!resolvedGift) {
+      setGiftError("No user found with this number.");
       return;
     }
-    if (!Number.isFinite(sendAmt) || sendAmt <= 0) {
-      setSendError("Enter a valid amount.");
-      return;
-    }
-    if (sendAmt > currentUser.tokenBalance) {
-      setSendError("Insufficient balance.");
-      return;
-    }
+    if (!actionCoupon) return;
     const now = new Date().toISOString();
-    dispatch({
-      type: "SEND_TOKENS",
-      fromPhone: currentUser.phoneNumber,
-      toPhone: resolvedSend.phoneNumber,
-      amount: sendAmt,
-      createdAt: now,
-    });
+    setCoupons((p) =>
+      p.map((c) =>
+        c.id === actionCoupon.id
+          ? { ...c, status: "Gifted", giftedAt: now, giftedTo: nGift }
+          : c,
+      ),
+    );
     addTx({
       id: makeId("t"),
-      label: `Sent to ${resolvedSend.name}`,
-      kind: "transfer",
-      at: now,
-      tokenChange: -sendAmt,
-    });
-    setSendSuccess(true);
-    setSendPhone("");
-    setSendAmount("");
-  }
-
-  function handleRequest() {
-    setRequestError(null);
-    if (!nReq) {
-      setRequestError("Enter a phone number.");
-      return;
-    }
-    if (nReq === currentUser.phoneNumber) {
-      setRequestError("Can't request from yourself.");
-      return;
-    }
-    if (!resolvedReq) {
-      setRequestError("User not found.");
-      return;
-    }
-    if (!Number.isFinite(reqAmt) || reqAmt <= 0) {
-      setRequestError("Enter a valid amount.");
-      return;
-    }
-    const now = new Date().toISOString();
-    dispatch({
-      type: "REQUEST_TOKENS",
-      fromPhone: currentUser.phoneNumber,
-      toPhone: resolvedReq.phoneNumber,
-      amount: reqAmt,
-      message: requestMessage.trim() || undefined,
-      createdAt: now,
-    });
-    addTx({
-      id: makeId("t"),
-      label: `Request to ${resolvedReq.name}`,
-      kind: "transfer",
+      label: `Coupon Gifted · ${actionCoupon.packageName} → ${resolvedGift.name}`,
+      kind: "gift",
       at: now,
       tokenChange: 0,
+      lkrAmount: actionCoupon.lkr,
     });
-    setRequestSuccess(true);
-    setRequestPhone("");
-    setRequestAmount("");
-    setRequestMessage("");
+    setGiftSuccess(true);
+    setGiftPhone("");
+    setGiftNote("");
   }
 
-  function acceptReq(note: Notification) {
-    if (note.amount > currentUser.tokenBalance) {
-      setToast({ kind: "error", message: "Insufficient balance." });
-      return;
-    }
-    const now = new Date().toISOString();
-    dispatch({
-      type: "ACCEPT_TOKEN_REQUEST",
-      userPhone: currentUser.phoneNumber,
-      notificationId: note.id,
-      createdAt: now,
-    });
-    addTx({
-      id: makeId("t"),
-      label: `Paid · ${name(note.fromPhone)}`,
-      kind: "debit",
-      at: now,
-      tokenChange: -note.amount,
-    });
+  function openAction(c: Coupon, action: CouponAction) {
+    setActionCoupon(c);
+    setCouponAction(action);
+    setGiftPhone("");
+    setGiftNote("");
+    setGiftError(null);
   }
-  function declineReq(note: Notification) {
-    dispatch({
-      type: "DECLINE_TOKEN_REQUEST",
-      userPhone: currentUser.phoneNumber,
-      notificationId: note.id,
-      createdAt: new Date().toISOString(),
-    });
-  }
-
-  const activeNav = NAV_ITEMS.find((n) => n.id === activeTab)!;
 
   return (
     <div className="wp-root">
-      {/* ── Left sidebar (desktop only) ── */}
-      <aside className="wp-sidebar">
-        <div className="wp-account">
-          <div className="wp-avatar">{currentUser.name.charAt(0)}</div>
-          <div className="wp-account-info">
-            <p className="wp-account-name">{currentUser.name}</p>
-            <p className="wp-account-phone">{currentUser.phoneNumber}</p>
-          </div>
-        </div>
-
-        <div className="wp-bal-block">
-          <p className="wp-bal-label">Token Balance</p>
-          <p className="wp-bal-num">{displayBalance.toLocaleString()}</p>
-          <p className="wp-bal-sub">
-            {formatLkr(tokenToLkr(currentUser.tokenBalance))}
-          </p>
-          <div className="wp-bal-pills">
-            <div className="wp-pill green">
-              <Zap size={11} />
-              {activeCoupons.length} active
-            </div>
-            <div className="wp-pill blue">
-              <TrendingUp size={11} />
-              {packageCount} pkgs
-            </div>
-          </div>
-        </div>
-
-        <nav className="wp-nav">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              className={`wp-nav-item${activeTab === item.id ? " active" : ""}`}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-            >
-              <span className="wp-nav-icon">{item.icon}</span>
-              <span className="wp-nav-text">
-                <span className="wp-nav-label">{item.label}</span>
-                <span className="wp-nav-desc">{item.desc}</span>
-              </span>
-              {activeTab === item.id && <span className="wp-nav-arrow">›</span>}
-            </button>
-          ))}
-        </nav>
-
-        <button
-          className="wp-buy-cta"
-          type="button"
-          onClick={() => {
-            onCloseAction?.();
-            if (typeof window !== "undefined")
-              window.dispatchEvent(
-                new CustomEvent("wallet-open-landing-coupons"),
-              );
-          }}
-        >
-          <span className="wp-buy-icon">＋</span>
-          Buy More Tokens
-        </button>
-      </aside>
-
-      {/* ── Mobile header (mobile only) ── */}
-      <div className="wp-mobile-header">
-        <div className="wp-mobile-user">
-          <div className="wp-avatar sm">{currentUser.name.charAt(0)}</div>
+      {/* ── HERO BAR ── */}
+      <div className="wp-hero">
+        <div className="wp-hero-left">
+          <div className="wp-hero-avatar">{currentUser.name.charAt(0)}</div>
           <div>
-            <p className="wp-account-name">{currentUser.name}</p>
-            <p className="wp-account-phone">{currentUser.phoneNumber}</p>
+            <p className="wp-hero-name">{currentUser.name}</p>
+            <p className="wp-hero-phone">{currentUser.phoneNumber}</p>
           </div>
         </div>
-        <div className="wp-mobile-balance">
-          <p className="wp-mobile-bal-num">
-            {displayBalance.toLocaleString()}
-            <span className="wp-mobile-bal-unit"> TKN</span>
-          </p>
-          <p className="wp-mobile-bal-lkr">
-            {formatLkr(tokenToLkr(currentUser.tokenBalance))}
-          </p>
+        <div className="wp-hero-stats">
+          <div className="wp-stat">
+            <p className="wp-stat-label">Token Balance</p>
+            <p className="wp-stat-value">
+              {displayBalance.toLocaleString()}{" "}
+              <span className="wp-stat-unit">TKN</span>
+            </p>
+            <p className="wp-stat-sub">
+              {formatLkr(tokenToLkr(currentUser.tokenBalance))}
+            </p>
+          </div>
+          <div className="wp-stat-div" />
+          <div className="wp-stat">
+            <p className="wp-stat-label">Active Coupons</p>
+            <p className="wp-stat-value">
+              {activeCoupons.length}{" "}
+              <span className="wp-stat-unit">of {coupons.length}</span>
+            </p>
+            <p className="wp-stat-sub">
+              {formatLkr(activeCoupons.reduce((s, c) => s + c.lkr, 0))} value
+            </p>
+          </div>
+          <div className="wp-stat-div" />
+          <div className="wp-stat">
+            <p className="wp-stat-label">Packages</p>
+            <p className="wp-stat-value">
+              {packageCount} <span className="wp-stat-unit">available</span>
+            </p>
+            <p className="wp-stat-sub">From LKR 1,000</p>
+          </div>
+          <button
+            className="wp-hero-buy"
+            type="button"
+            onClick={() => {
+              onCloseAction?.();
+              if (typeof window !== "undefined")
+                window.dispatchEvent(
+                  new CustomEvent("wallet-open-landing-coupons"),
+                );
+            }}
+          >
+            ＋ Buy Tokens
+          </button>
         </div>
-        <button
-          className="wp-mobile-buy"
-          type="button"
-          onClick={() => {
-            onCloseAction?.();
-            if (typeof window !== "undefined")
-              window.dispatchEvent(
-                new CustomEvent("wallet-open-landing-coupons"),
-              );
-          }}
-        >
-          + Buy
-        </button>
       </div>
 
-      {/* ── Main content ── */}
-      <main className="wp-main">
-        {/* Desktop top bar */}
-        <div className="wp-topbar">
-          <div>
-            <p className="wp-topbar-title">{activeNav.label}</p>
-            <p className="wp-topbar-desc">{activeNav.desc}</p>
-          </div>
-          <div className="wp-user-chip">
-            <div className="wp-user-avatar">{currentUser.name.charAt(0)}</div>
-            <div className="wp-user-meta">
-              <p className="wp-user-name">{currentUser.name}</p>
-              <p className="wp-user-phone">{currentUser.phoneNumber}</p>
-            </div>
-          </div>
-          {pendingReqs.length > 0 && (
-            <div className="wp-alert-inline">
-              <div className="wp-alert-pulse" />
-              <span>
-                {name(pendingReqs[0].fromPhone)} wants{" "}
-                <strong>{pendingReqs[0].amount.toLocaleString()} TKN</strong>
-              </span>
-              <button
-                className="wp-inline-accept"
-                onClick={() => acceptReq(pendingReqs[0])}
-                type="button"
-              >
-                Accept
-              </button>
-              <button
-                className="wp-inline-decline"
-                onClick={() => declineReq(pendingReqs[0])}
-                type="button"
-              >
-                Decline
-              </button>
-            </div>
-          )}
+      {/* ── TAB BAR ── */}
+      <div className="wp-tabbar-wrap">
+        <div className="wp-tabs">
+          {(["coupons", "history"] as WalletTab[]).map((tab) => (
+            <button
+              key={tab}
+              className={`wp-tab${activeTab === tab ? " active" : ""}`}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab === "coupons" ? (
+                <>
+                  <Ticket size={14} /> My Coupons
+                </>
+              ) : (
+                <>
+                  <History size={14} /> History
+                </>
+              )}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* Mobile section title */}
-        <div className="wp-mobile-section-title">
-          <span className="wp-mobile-section-icon">{activeNav.icon}</span>
-          <span>{activeNav.label}</span>
-          {pendingReqs.length > 0 && (
-            <div className="wp-mobile-alert">
-              <div className="wp-alert-pulse" />
-              <span>
-                {name(pendingReqs[0].fromPhone)} wants{" "}
-                <strong>{pendingReqs[0].amount.toLocaleString()} TKN</strong>
-              </span>
-              <button
-                className="wp-inline-accept"
-                onClick={() => acceptReq(pendingReqs[0])}
-                type="button"
-              >
-                ✓
-              </button>
-              <button
-                className="wp-inline-decline"
-                onClick={() => declineReq(pendingReqs[0])}
-                type="button"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Panel content */}
-        <div className="wp-content">
-          {/* SEND */}
-          {activeTab === "send" && (
-            <div className="wp-fade wp-form-layout">
-              <div className="wp-form-area">
-                <div className="wp-field-group">
-                  <label className="wp-label">Recipient phone number</label>
-                  <div className="wp-phone-row">
-                    <select className="wp-select">
-                      <option value="+94">🇱🇰 +94</option>
-                    </select>
-                    <input
-                      className="wp-input"
-                      value={sendPhone}
-                      onChange={(e) => setSendPhone(e.target.value)}
-                      placeholder="77 123 4567"
-                    />
-                  </div>
-                  {sendPhone && (
-                    <p className={`wp-resolve ${resolvedSend ? "ok" : "bad"}`}>
-                      {resolvedSend
-                        ? `✓  ${resolvedSend.name}`
-                        : "No user found with this number"}
-                    </p>
-                  )}
+      {/* ── BODY ── */}
+      <div className="wp-body">
+        {/* COUPONS TAB */}
+        {activeTab === "coupons" && (
+          <div className="wp-fade">
+            {/* Action drawer */}
+            {couponAction && actionCoupon && (
+              <div className="wp-drawer">
+                <div className="wp-drawer-head">
+                  <span className="wp-drawer-title">
+                    {couponAction === "redeem" ? (
+                      <>
+                        <Tag size={14} /> Redeem Coupon
+                      </>
+                    ) : (
+                      <>
+                        <Gift size={14} /> Gift Coupon
+                      </>
+                    )}
+                  </span>
+                  <button
+                    className="wp-drawer-close"
+                    type="button"
+                    onClick={() => {
+                      setCouponAction(null);
+                      setActionCoupon(null);
+                    }}
+                  >
+                    ✕
+                  </button>
                 </div>
-                <div className="wp-field-group">
-                  <label className="wp-label">
-                    Amount to send{" "}
-                    <span className="wp-label-hint">
-                      · {currentUser.tokenBalance.toLocaleString()} TKN
-                      available
+                {/* coupon mini preview */}
+                <div
+                  className="wp-dp"
+                  style={
+                    {
+                      "--tc-grad":
+                        TONE_CONFIG[actionCoupon.tone]?.gradient ??
+                        TONE_CONFIG.silver.gradient,
+                      "--tc-badge":
+                        TONE_CONFIG[actionCoupon.tone]?.badge ?? "#a8b8c8",
+                    } as CSSProperties
+                  }
+                >
+                  <div>
+                    <p
+                      className="wp-dp-tier"
+                      style={{ color: TONE_CONFIG[actionCoupon.tone]?.badge }}
+                    >
+                      {TONE_CONFIG[actionCoupon.tone]?.label}
+                    </p>
+                    <p className="wp-dp-name">{actionCoupon.packageName}</p>
+                    <p className="wp-dp-code">{actionCoupon.code}</p>
+                  </div>
+                  <div className="wp-dp-right">
+                    <span
+                      className="wp-dp-tokens"
+                      style={{ color: TONE_CONFIG[actionCoupon.tone]?.badge }}
+                    >
+                      {actionCoupon.tokens.toLocaleString()}
                     </span>
-                  </label>
-                  <input
-                    className="wp-input large mono"
-                    value={sendAmount}
-                    onChange={(e) =>
-                      setSendAmount(e.target.value.replace(/[^0-9]/g, ""))
-                    }
-                    placeholder="0"
-                    inputMode="numeric"
-                  />
-                </div>
-                {sendError && <p className="wp-err">{sendError}</p>}
-                <button
-                  className="wp-action-btn"
-                  type="button"
-                  onClick={handleSend}
-                >
-                  <Send size={15} /> Send Tokens
-                </button>
-                {sendSuccess && (
-                  <div className="wp-success">
-                    <CheckCircle2 size={18} />
-                    Transfer queued — recipient will be notified.
+                    <span className="wp-dp-unit">TKN</span>
+                    <span className="wp-dp-lkr">
+                      {formatLkr(actionCoupon.lkr)}
+                    </span>
                   </div>
-                )}
-              </div>
+                </div>
 
-              <div className="wp-summary-panel">
-                <p className="wp-summary-title">Transfer Summary</p>
-                <div className="wp-summary-rows">
-                  <div className="wp-summary-row">
-                    <span>To</span>
-                    <strong>{resolvedSend?.name ?? "—"}</strong>
-                  </div>
-                  <div className="wp-summary-row">
-                    <span>Sending</span>
-                    <strong className="mono">
-                      {sendAmt > 0 ? sendAmt.toLocaleString() : "—"} TKN
-                    </strong>
-                  </div>
-                  <div className="wp-summary-row">
-                    <span>≈ Value</span>
-                    <strong>
-                      {sendAmt > 0 ? formatLkr(tokenToLkr(sendAmt)) : "—"}
-                    </strong>
-                  </div>
-                  <div className="wp-summary-divider" />
-                  <div className="wp-summary-row total">
-                    <span>Remaining</span>
-                    <strong className="mono">
-                      {balAfter.toLocaleString()} TKN
-                    </strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* REQUEST */}
-          {activeTab === "request" && (
-            <div className="wp-fade wp-form-layout">
-              <div className="wp-form-area">
-                <div className="wp-field-group">
-                  <label className="wp-label">Request from</label>
-                  <div className="wp-phone-row">
-                    <select className="wp-select">
-                      <option value="+94">🇱🇰 +94</option>
-                    </select>
-                    <input
-                      className="wp-input"
-                      value={requestPhone}
-                      onChange={(e) => setRequestPhone(e.target.value)}
-                      placeholder="77 123 4567"
-                    />
-                  </div>
-                  {requestPhone && (
-                    <p className={`wp-resolve ${resolvedReq ? "ok" : "bad"}`}>
-                      {resolvedReq ? `✓  ${resolvedReq.name}` : "No user found"}
-                    </p>
-                  )}
-                </div>
-                <div className="wp-field-group">
-                  <label className="wp-label">Token amount</label>
-                  <input
-                    className="wp-input large mono"
-                    value={requestAmount}
-                    onChange={(e) =>
-                      setRequestAmount(e.target.value.replace(/[^0-9]/g, ""))
-                    }
-                    placeholder="0"
-                    inputMode="numeric"
-                  />
-                </div>
-                <div className="wp-field-group">
-                  <label className="wp-label">
-                    Note <span className="wp-label-hint">· optional</span>
-                  </label>
-                  <input
-                    className="wp-input"
-                    value={requestMessage}
-                    onChange={(e) => setRequestMessage(e.target.value)}
-                    placeholder="e.g. for the auction bid"
-                  />
-                </div>
-                {requestError && <p className="wp-err">{requestError}</p>}
-                <button
-                  className="wp-action-btn"
-                  type="button"
-                  onClick={handleRequest}
-                >
-                  <ArrowRight size={15} /> Send Request
-                </button>
-                {requestSuccess && (
-                  <div className="wp-success">
-                    <CheckCircle2 size={18} />
-                    Request sent — you&apos;ll be notified of their response.
-                  </div>
-                )}
-              </div>
-
-              <div className="wp-summary-panel">
-                <p className="wp-summary-title">Request Preview</p>
-                <div className="wp-summary-rows">
-                  <div className="wp-summary-row">
-                    <span>From</span>
-                    <strong>{resolvedReq?.name ?? "—"}</strong>
-                  </div>
-                  <div className="wp-summary-row">
-                    <span>Requesting</span>
-                    <strong className="mono">
-                      {reqAmt > 0 ? reqAmt.toLocaleString() : "—"} TKN
-                    </strong>
-                  </div>
-                  <div className="wp-summary-row">
-                    <span>≈ Value</span>
-                    <strong>
-                      {reqAmt > 0 ? formatLkr(tokenToLkr(reqAmt)) : "—"}
-                    </strong>
-                  </div>
-                  {requestMessage.trim() && (
+                <div className="wp-drawer-body">
+                  {couponAction === "redeem" && (
                     <>
-                      <div className="wp-summary-divider" />
-                      <div className="wp-summary-row">
-                        <span>Note</span>
-                        <em style={{ color: "#6b7280" }}>{requestMessage}</em>
+                      <p className="wp-drawer-info">
+                        Redeeming will instantly credit{" "}
+                        <strong>
+                          {actionCoupon.tokens.toLocaleString()} TKN
+                        </strong>{" "}
+                        to your wallet. This action cannot be undone.
+                      </p>
+                      <div className="wp-drawer-row">
+                        <button
+                          className="wp-btn-confirm"
+                          type="button"
+                          onClick={() => handleRedeem(actionCoupon)}
+                        >
+                          <Tag size={13} /> Confirm Redeem
+                        </button>
+                        <button
+                          className="wp-btn-ghost"
+                          type="button"
+                          onClick={() => {
+                            setCouponAction(null);
+                            setActionCoupon(null);
+                          }}
+                        >
+                          Cancel
+                        </button>
                       </div>
                     </>
                   )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* REDEEM */}
-          {activeTab === "redeem" && (
-            <div className="wp-fade">
-              <div className="wp-redeem-card">
-                <div className="wp-redeem-icon">
-                  <Tag size={22} />
-                </div>
-                <div className="wp-redeem-body">
-                  <p className="wp-redeem-title">Enter your coupon code</p>
-                  <p className="wp-redeem-hint">Format: XXX-XXXX-XXXX</p>
-                  <div className="wp-redeem-row">
-                    <input
-                      className="wp-input mono"
-                      value={redeemInput}
-                      onChange={(e) =>
-                        setRedeemInput(e.target.value.toUpperCase())
-                      }
-                      placeholder="GLD-XKQP-7R2M"
-                    />
-                    <button
-                      className="wp-redeem-btn"
-                      type="button"
-                      onClick={redeemCoupon}
-                    >
-                      Redeem
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {activeCoupons.length > 0 && (
-                <>
-                  <p className="wp-sub-label">Or tap a coupon to autofill</p>
-                  <div className="wp-autofill-list">
-                    {activeCoupons.map((c) => {
-                      const tc = TONE_CONFIG[c.tone] ?? TONE_CONFIG.silver;
-                      return (
-                        <button
-                          key={c.id}
-                          className="wp-autofill-item"
-                          type="button"
-                          onClick={() => setRedeemInput(c.code)}
-                          style={{ "--tc-badge": tc.badge } as CSSProperties}
-                        >
-                          <span
-                            className="wp-af-dot"
-                            style={{ background: tc.badge }}
+                  {couponAction === "gift" &&
+                    (giftSuccess ? (
+                      <div className="wp-success">
+                        <CheckCircle2 size={18} /> Coupon gifted — recipient
+                        will be notified.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="wp-fg">
+                          <label className="wp-label">
+                            Recipient phone number
+                          </label>
+                          <div className="wp-phone-row">
+                            <select className="wp-select">
+                              <option value="+94">🇱🇰 +94</option>
+                            </select>
+                            <input
+                              className="wp-input"
+                              value={giftPhone}
+                              onChange={(e) => setGiftPhone(e.target.value)}
+                              placeholder="77 123 4567"
+                            />
+                          </div>
+                          {giftPhone && (
+                            <p
+                              className={`wp-resolve ${
+                                resolvedGift ? "ok" : "bad"
+                              }`}
+                            >
+                              {resolvedGift
+                                ? `✓  ${resolvedGift.name}`
+                                : nGift === CURRENT_USER_PHONE
+                                ? "Can't gift to yourself"
+                                : "No user found"}
+                            </p>
+                          )}
+                        </div>
+                        <div className="wp-fg">
+                          <label className="wp-label">
+                            Note{" "}
+                            <span className="wp-label-hint">· optional</span>
+                          </label>
+                          <input
+                            className="wp-input"
+                            value={giftNote}
+                            onChange={(e) => setGiftNote(e.target.value)}
+                            placeholder="e.g. Happy Birthday! 🎉"
                           />
-                          <span className="wp-af-name">{c.packageName}</span>
-                          <span className="wp-af-code mono">{c.code}</span>
-                          <span className="wp-af-val mono">
-                            {c.tokens.toLocaleString()} TKN
-                          </span>
-                          <span className="wp-af-arrow">›</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </>
+                        </div>
+                        {giftError && <p className="wp-err">{giftError}</p>}
+                        <div className="wp-drawer-row">
+                          <button
+                            className="wp-btn-confirm gift"
+                            type="button"
+                            onClick={handleGift}
+                          >
+                            <Gift size={13} /> Send Gift
+                          </button>
+                          <button
+                            className="wp-btn-ghost"
+                            type="button"
+                            onClick={() => {
+                              setCouponAction(null);
+                              setActionCoupon(null);
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* Active coupons */}
+            <div className="wp-section">
+              <div className="wp-sec-head">
+                <span className="wp-sec-title">Active Coupons</span>
+                <span className="wp-badge green">
+                  {activeCoupons.length} available
+                </span>
+              </div>
+              {activeCoupons.length === 0 ? (
+                <div className="wp-empty">
+                  <Ticket size={26} />
+                  <p>No active coupons.</p>
+                  <button
+                    className="wp-buy-link"
+                    type="button"
+                    onClick={() => {
+                      onCloseAction?.();
+                      if (typeof window !== "undefined")
+                        window.dispatchEvent(
+                          new CustomEvent("wallet-open-landing-coupons"),
+                        );
+                    }}
+                  >
+                    Buy coupons →
+                  </button>
+                </div>
+              ) : (
+                <div className="wp-grid">
+                  {activeCoupons.map((c) => {
+                    const tc = TONE_CONFIG[c.tone] ?? TONE_CONFIG.silver;
+                    return (
+                      <div
+                        key={c.id}
+                        className="wp-card"
+                        style={
+                          {
+                            "--tc-grad": tc.gradient,
+                            "--tc-badge": tc.badge,
+                            "--tc-glow": tc.glow,
+                          } as CSSProperties
+                        }
+                      >
+                        <div className="wp-card-top">
+                          <div className="wp-card-tier-row">
+                            <span
+                              className="wp-card-tier"
+                              style={{ color: tc.badge }}
+                            >
+                              {tc.label}
+                            </span>
+                            <span className="wp-card-active-dot" />
+                          </div>
+                          <p className="wp-card-name">{c.packageName}</p>
+                          <p className="wp-card-code">{c.code}</p>
+                        </div>
+                        <div className="wp-card-div" />
+                        <div className="wp-card-bot">
+                          <div>
+                            <p
+                              className="wp-card-tokens"
+                              style={{ color: tc.badge }}
+                            >
+                              {c.tokens.toLocaleString()}{" "}
+                              <span
+                                style={{
+                                  fontSize: "0.65rem",
+                                  color: "var(--wp-text-muted)",
+                                  fontFamily: "Sora, sans-serif",
+                                }}
+                              >
+                                TKN
+                              </span>
+                            </p>
+                            <p className="wp-card-lkr">{formatLkr(c.lkr)}</p>
+                          </div>
+                          <div className="wp-card-btns">
+                            <button
+                              className="wp-cb redeem"
+                              type="button"
+                              onClick={() => openAction(c, "redeem")}
+                            >
+                              <Tag size={11} /> Redeem
+                            </button>
+                            <button
+                              className="wp-cb gift"
+                              type="button"
+                              onClick={() => openAction(c, "gift")}
+                            >
+                              <Gift size={11} /> Gift
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
-          )}
 
-          {/* HISTORY */}
-          {activeTab === "history" && (
-            <div className="wp-fade">
-              {history.length === 0 && (
+            {/* Used / Gifted */}
+            {usedCoupons.length > 0 && (
+              <div className="wp-section">
+                <div className="wp-sec-head">
+                  <span className="wp-sec-title">Used &amp; Gifted</span>
+                  <span className="wp-badge grey">
+                    {usedCoupons.length} coupons
+                  </span>
+                </div>
+                <div className="wp-used-list">
+                  {usedCoupons.map((c) => {
+                    const tc = TONE_CONFIG[c.tone] ?? TONE_CONFIG.silver;
+                    const dt = formatDateTime(
+                      c.status === "Used"
+                        ? c.redeemedAt ?? c.createdAt
+                        : c.giftedAt ?? c.createdAt,
+                    );
+                    return (
+                      <div key={c.id} className="wp-used">
+                        <span
+                          className="wp-used-dot"
+                          style={{ background: tc.badge }}
+                        />
+                        <div className="wp-used-info">
+                          <p className="wp-used-name">{c.packageName}</p>
+                          <p className="wp-used-code">{c.code}</p>
+                        </div>
+                        <div className="wp-used-right">
+                          <span
+                            className={`wp-used-tag ${
+                              c.status === "Used" ? "used" : "gifted"
+                            }`}
+                          >
+                            {c.status}
+                          </span>
+                          <p className="wp-used-date">{dt.date}</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* HISTORY TAB */}
+        {activeTab === "history" && (
+          <div className="wp-fade">
+            <div className="wp-section">
+              <div className="wp-sec-head">
+                <span className="wp-sec-title">Transaction History</span>
+                <span className="wp-badge grey">{history.length} entries</span>
+              </div>
+              {history.length === 0 ? (
                 <div className="wp-empty">
-                  <History size={32} />
+                  <History size={26} />
                   <p>No transactions yet.</p>
                 </div>
-              )}
-              <div className="wp-tx-list">
-                {history.map((tx) => {
-                  const dt = formatDateTime(tx.at);
-                  const km = KIND_META[tx.kind] ?? KIND_META.credit;
-                  const signed =
-                    tx.tokenChange > 0
-                      ? `+${tx.tokenChange.toLocaleString()}`
-                      : tx.tokenChange < 0
-                      ? tx.tokenChange.toLocaleString()
-                      : null;
-                  return (
-                    <div key={tx.id} className="wp-tx">
-                      <div
-                        className="wp-tx-icon"
-                        style={{ background: km.bg, color: km.color }}
-                      >
-                        {km.symbol}
-                      </div>
-                      <div className="wp-tx-info">
-                        <p className="wp-tx-name">{tx.label}</p>
-                        <p className="wp-tx-when">
-                          {dt.date} · {dt.time}
-                        </p>
-                      </div>
-                      <div className="wp-tx-amounts">
-                        {signed && (
-                          <p
-                            className="wp-tx-tok mono"
-                            style={{ color: km.color }}
-                          >
-                            {signed} TKN
+              ) : (
+                <div className="wp-tx-list">
+                  {history.map((tx) => {
+                    const dt = formatDateTime(tx.at);
+                    const km = KIND_META[tx.kind] ?? KIND_META.credit;
+                    const signed =
+                      tx.tokenChange > 0
+                        ? `+${tx.tokenChange.toLocaleString()}`
+                        : tx.tokenChange < 0
+                        ? tx.tokenChange.toLocaleString()
+                        : null;
+                    return (
+                      <div key={tx.id} className="wp-tx">
+                        <div
+                          className="wp-tx-icon"
+                          style={{ background: km.bg, color: km.color }}
+                        >
+                          {km.symbol}
+                        </div>
+                        <div className="wp-tx-info">
+                          <p className="wp-tx-name">{tx.label}</p>
+                          <p className="wp-tx-when">
+                            {dt.date} · {dt.time}
                           </p>
-                        )}
-                        {tx.lkrAmount != null && (
-                          <p className="wp-tx-lkr">{formatLkr(tx.lkrAmount)}</p>
-                        )}
+                        </div>
+                        <div className="wp-tx-amt">
+                          {signed && (
+                            <p
+                              className="wp-tx-tok"
+                              style={{ color: km.color }}
+                            >
+                              {signed} TKN
+                            </p>
+                          )}
+                          {tx.lkrAmount != null && (
+                            <p className="wp-tx-lkr">
+                              {formatLkr(tx.lkrAmount)}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-      </main>
-
-      {/* ── Mobile bottom tab bar ── */}
-      <nav className="wp-bottom-nav">
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            className={`wp-bottom-tab${activeTab === item.id ? " active" : ""}`}
-            type="button"
-            onClick={() => setActiveTab(item.id)}
-          >
-            <span className="wp-bottom-tab-icon">{item.icon}</span>
-            <span className="wp-bottom-tab-label">{item.label}</span>
-          </button>
-        ))}
-      </nav>
+          </div>
+        )}
+      </div>
 
       {/* Toast */}
       {toast && (
@@ -1190,452 +849,271 @@ export default function WalletCouponPanel({
       )}
 
       <style jsx>{`
-        @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap");
+        @import url("https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap");
 
-        /* ─────────────────────────────────────────────────
-           ROOT — desktop two-column, mobile single-column
-        ───────────────────────────────────────────────── */
         .wp-root {
-          display: grid;
-          grid-template-columns: 320px 1fr;
-          grid-template-rows: 1fr;
-          grid-template-areas: "sidebar main";
-          min-height: 600px;
-          background: #fafaf8;
-          border-radius: 18px;
+          --wp-bg: #f6f7fb;
+          --wp-hero-bg: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
+          --wp-hero-glow: radial-gradient(
+            ellipse 55% 90% at 80% -10%,
+            rgba(240, 192, 64, 0.18) 0%,
+            transparent 65%
+          );
+          --wp-surface: rgba(15, 23, 42, 0.04);
+          --wp-surface-2: rgba(15, 23, 42, 0.06);
+          --wp-surface-3: rgba(15, 23, 42, 0.09);
+          --wp-border: rgba(15, 23, 42, 0.12);
+          --wp-border-soft: rgba(15, 23, 42, 0.08);
+          --wp-border-strong: rgba(15, 23, 42, 0.2);
+          --wp-line: rgba(15, 23, 42, 0.08);
+          --wp-text: #0f172a;
+          --wp-text-strong: #0b1220;
+          --wp-text-muted: #64748b;
+          --wp-text-subtle: #94a3b8;
+          --wp-text-dim: #475569;
+          --wp-tab-bg: #e9edf3;
+          --wp-tab-active-bg: #ffffff;
+          --wp-empty: #64748b;
+          --wp-input-bg: #ffffff;
+          --wp-toast-bg: #ffffff;
+          --wp-panel-bg: #ffffff;
+          font-family: "Sora", sans-serif;
+          background: var(--wp-bg);
+          border-radius: 20px;
           overflow: hidden;
-          border: 1px solid #e5e3de;
-          box-shadow: 0 8px 48px rgba(0, 0, 0, 0.08),
-            0 2px 8px rgba(0, 0, 0, 0.04);
-          font-family: "Space Grotesk", sans-serif;
-          color: #1a1916;
-          max-width: 1600px;
+          border: 1px solid var(--wp-border);
+          box-shadow: 0 24px 80px rgba(15, 23, 42, 0.12),
+            inset 0 1px 0 rgba(255, 255, 255, 0.5);
+          color: var(--wp-text);
+          max-width: 960px;
           width: 100%;
           margin: 0 auto;
           position: relative;
         }
 
-        /* ─────────────────────────────────────────────────
-           SIDEBAR (desktop)
-        ───────────────────────────────────────────────── */
-        .wp-sidebar {
-          grid-area: sidebar;
-          background: #fff;
-          border-right: 1px solid #e8e6e1;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
+        :global(.dark) .wp-root {
+          --wp-bg: #0d0f12;
+          --wp-hero-bg: linear-gradient(155deg, #151a22 0%, #0d0f12 100%);
+          --wp-hero-glow: radial-gradient(
+            ellipse 55% 90% at 80% -10%,
+            rgba(240, 192, 64, 0.07) 0%,
+            transparent 65%
+          );
+          --wp-surface: rgba(255, 255, 255, 0.03);
+          --wp-surface-2: rgba(255, 255, 255, 0.05);
+          --wp-surface-3: rgba(255, 255, 255, 0.1);
+          --wp-border: rgba(255, 255, 255, 0.07);
+          --wp-border-soft: rgba(255, 255, 255, 0.06);
+          --wp-border-strong: rgba(255, 255, 255, 0.15);
+          --wp-line: rgba(255, 255, 255, 0.07);
+          --wp-text: #e8eaed;
+          --wp-text-strong: #f0f2f5;
+          --wp-text-muted: #6b7280;
+          --wp-text-subtle: #9ca3af;
+          --wp-text-dim: #4b5563;
+          --wp-tab-bg: #181c24;
+          --wp-tab-active-bg: #0d0f12;
+          --wp-empty: #374151;
+          --wp-input-bg: rgba(255, 255, 255, 0.04);
+          --wp-toast-bg: #13171f;
+          --wp-panel-bg: #13171f;
+          box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6),
+            inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
-        .wp-account {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 20px 20px 16px;
-          border-bottom: 1px solid #f0ede8;
-        }
-        .wp-avatar {
-          width: 42px;
-          height: 42px;
-          border-radius: 12px;
-          background: linear-gradient(135deg, #d4a853, #c49040);
-          color: #fff;
-          font-family: "Fraunces", serif;
-          font-size: 1.1rem;
-          font-weight: 900;
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-          box-shadow: 0 2px 8px rgba(196, 144, 64, 0.35);
-        }
-        .wp-avatar.sm {
-          width: 36px;
-          height: 36px;
-          font-size: 0.95rem;
-          border-radius: 10px;
-        }
-        .wp-account-name {
-          margin: 0;
-          font-size: 0.9rem;
-          font-weight: 600;
-          color: #1a1916;
-        }
-        .wp-account-phone {
-          margin: 2px 0 0;
-          font-size: 0.72rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
-        }
-
-        .wp-bal-block {
-          padding: 20px;
-          border-bottom: 1px solid #f0ede8;
-          background: linear-gradient(160deg, #fffdf7 0%, #faf8f2 100%);
-        }
-        .wp-bal-label {
-          margin: 0;
-          font-size: 0.67rem;
-          font-weight: 600;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: #b5b0a4;
-        }
-        .wp-bal-num {
-          margin: 4px 0 0;
-          font-family: "Fraunces", serif;
-          font-size: 2.4rem;
-          font-weight: 900;
-          color: #1a1916;
-          line-height: 1;
-          letter-spacing: -0.03em;
-          font-variant-numeric: tabular-nums;
-        }
-        .wp-bal-sub {
-          margin: 6px 0 0;
-          font-size: 0.78rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
-        }
-        .wp-bal-pills {
-          display: flex;
-          gap: 6px;
-          margin-top: 12px;
-        }
-        .wp-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 4px;
-          padding: 3px 9px;
-          border-radius: 99px;
-          font-size: 0.68rem;
-          font-weight: 600;
-        }
-        .wp-pill.green {
-          background: #dcfce7;
-          color: #15803d;
-        }
-        .wp-pill.blue {
-          background: #dbeafe;
-          color: #1d4ed8;
-        }
-
-        .wp-nav {
-          flex: 1;
-          padding: 10px;
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          overflow-y: auto;
-        }
-        .wp-nav-item {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          border: none;
-          background: transparent;
-          color: #6b6860;
-          cursor: pointer;
-          text-align: left;
-          transition: all 0.15s;
-          font-family: inherit;
-        }
-        .wp-nav-item:hover {
-          background: #f5f3ee;
-          color: #1a1916;
-        }
-        .wp-nav-item.active {
-          background: #1a1916;
-          color: #fff;
-        }
-        .wp-nav-icon {
-          width: 28px;
-          height: 28px;
-          border-radius: 7px;
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-        }
-        .wp-nav-item:not(.active) .wp-nav-icon {
-          background: #f0ede8;
-          color: #6b6860;
-        }
-        .wp-nav-item.active .wp-nav-icon {
-          background: rgba(255, 255, 255, 0.1);
-        }
-        .wp-nav-text {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          gap: 1px;
-        }
-        .wp-nav-label {
-          font-size: 0.85rem;
-          font-weight: 600;
-          line-height: 1;
-        }
-        .wp-nav-desc {
-          font-size: 0.7rem;
-          opacity: 0.6;
-          line-height: 1;
-          margin-top: 2px;
-        }
-        .wp-nav-arrow {
-          font-size: 1.1rem;
-          opacity: 0.5;
-        }
-
-        .wp-buy-cta {
-          margin: 10px;
-          padding: 12px 16px;
-          border-radius: 10px;
-          background: linear-gradient(135deg, #d4a853, #c49040);
-          color: #fff;
-          border: none;
-          font-family: inherit;
-          font-size: 0.85rem;
-          font-weight: 700;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          transition: opacity 0.18s, transform 0.15s;
-          box-shadow: 0 4px 16px rgba(196, 144, 64, 0.3);
-        }
-        .wp-buy-cta:hover {
-          opacity: 0.9;
-          transform: translateY(-1px);
-        }
-        .wp-buy-icon {
-          font-size: 1.1rem;
-          line-height: 1;
-        }
-
-        /* ─────────────────────────────────────────────────
-           MOBILE HEADER (hidden on desktop)
-        ───────────────────────────────────────────────── */
-        .wp-mobile-header {
-          display: none;
-          grid-area: mheader;
-          align-items: center;
-          gap: 12px;
-          padding: 14px 16px;
-          background: #fff;
-          border-bottom: 1px solid #e8e6e1;
-        }
-        .wp-mobile-user {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          flex: 1;
-          min-width: 0;
-        }
-        .wp-mobile-balance {
-          text-align: right;
-          flex-shrink: 0;
-        }
-        .wp-mobile-bal-num {
-          margin: 0;
-          font-family: "Fraunces", serif;
-          font-size: 1.35rem;
-          font-weight: 900;
-          color: #1a1916;
-          line-height: 1;
-          letter-spacing: -0.02em;
-        }
-        .wp-mobile-bal-unit {
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: #b5b0a4;
-          font-family: "DM Sans", sans-serif;
-        }
-        .wp-mobile-bal-lkr {
-          margin: 2px 0 0;
-          font-size: 0.68rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
-        }
-        .wp-mobile-buy {
-          flex-shrink: 0;
-          padding: 8px 14px;
-          border-radius: 8px;
-          background: linear-gradient(135deg, #d4a853, #c49040);
-          color: #fff;
-          border: none;
-          font-family: "Fraunces", serif;
-          font-size: 0.8rem;
-          font-weight: 700;
-          cursor: pointer;
-          white-space: nowrap;
-          box-shadow: 0 3px 10px rgba(196, 144, 64, 0.3);
-        }
-
-        /* ─────────────────────────────────────────────────
-           MAIN
-        ───────────────────────────────────────────────── */
-        .wp-main {
-          grid-area: main;
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-        }
-
-        .wp-topbar {
+        /* ── HERO ── */
+        .wp-hero {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 22px 28px 18px;
-          border-bottom: 1px solid #e8e6e1;
-          background: #fff;
-          gap: 16px;
+          gap: 20px;
+          padding: 26px 32px 22px;
+          background: var(--wp-hero-bg);
+          border-bottom: 1px solid var(--wp-line);
+          position: relative;
+          overflow: hidden;
           flex-wrap: wrap;
         }
-        .wp-topbar-title {
-          margin: 0;
-          font-family: "Fraunces", serif;
-          font-size: 1.4rem;
-          font-weight: 700;
-          color: #1a1916;
-          letter-spacing: -0.02em;
+        .wp-hero::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: var(--wp-hero-glow);
+          pointer-events: none;
         }
-        .wp-topbar-desc {
-          margin: 3px 0 0;
-          font-size: 0.78rem;
-          color: #9c9889;
-        }
-        .wp-user-chip {
-          display: inline-flex;
+        .wp-hero-left {
+          display: flex;
           align-items: center;
-          gap: 10px;
-          padding: 8px 12px;
-          border-radius: 999px;
-          border: 1px solid #e8e6e1;
-          background: #fff;
+          gap: 14px;
+          flex-shrink: 0;
         }
-        .wp-user-avatar {
-          width: 32px;
-          height: 32px;
-          border-radius: 10px;
-          background: linear-gradient(135deg, #d4a853, #c49040);
+        .wp-hero-avatar {
+          width: 46px;
+          height: 46px;
+          border-radius: 13px;
+          background: linear-gradient(135deg, #d4a853, #a07020);
           color: #fff;
-          font-family: "Fraunces", serif;
+          font-family: "Playfair Display", serif;
+          font-size: 1.25rem;
           font-weight: 900;
           display: grid;
           place-items: center;
-          font-size: 0.9rem;
+          box-shadow: 0 4px 16px rgba(212, 168, 83, 0.35);
+          flex-shrink: 0;
         }
-        .wp-user-meta {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-          line-height: 1.1;
-        }
-        .wp-user-name {
+        .wp-hero-name {
           margin: 0;
+          font-size: 0.95rem;
+          font-weight: 700;
+          color: var(--wp-text-strong);
+          letter-spacing: -0.01em;
+        }
+        .wp-hero-phone {
+          margin: 3px 0 0;
+          font-size: 0.7rem;
+          color: var(--wp-text-muted);
+          font-family: "JetBrains Mono", monospace;
+        }
+
+        .wp-hero-stats {
+          display: flex;
+          align-items: center;
+          gap: 0;
+          background: var(--wp-surface);
+          border: 1px solid var(--wp-border);
+          border-radius: 14px;
+          padding: 0 4px;
+          flex-wrap: wrap;
+        }
+        .wp-stat {
+          padding: 13px 20px;
+          text-align: center;
+        }
+        .wp-stat-label {
+          margin: 0;
+          font-size: 0.6rem;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--wp-text-muted);
+        }
+        .wp-stat-value {
+          margin: 4px 0 0;
+          font-family: "Playfair Display", serif;
+          font-size: 1.45rem;
+          font-weight: 900;
+          color: var(--wp-text-strong);
+          letter-spacing: -0.03em;
+          line-height: 1;
+        }
+        .wp-stat-unit {
+          font-family: "Sora", sans-serif;
+          font-size: 0.67rem;
+          font-weight: 500;
+          color: var(--wp-text-subtle);
+          letter-spacing: 0;
+        }
+        .wp-stat-sub {
+          margin: 4px 0 0;
+          font-size: 0.65rem;
+          color: var(--wp-text-muted);
+          font-family: "JetBrains Mono", monospace;
+        }
+        .wp-stat-div {
+          width: 1px;
+          height: 42px;
+          background: var(--wp-line);
+          flex-shrink: 0;
+        }
+        .wp-hero-buy {
+          margin: 8px;
+          padding: 10px 18px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #d4a853, #a07020);
+          color: #fff;
+          border: none;
+          font-family: "Sora", sans-serif;
           font-size: 0.78rem;
           font-weight: 700;
-          color: #1a1916;
-        }
-        .wp-user-phone {
-          margin: 0;
-          font-size: 0.68rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
-        }
-
-        .wp-alert-inline {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          background: #fffbeb;
-          border: 1px solid #fde68a;
-          border-radius: 10px;
-          padding: 8px 12px;
-          font-size: 0.8rem;
-          color: #78350f;
-          flex-wrap: wrap;
-        }
-        .wp-alert-pulse {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #f59e0b;
-          box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-          flex-shrink: 0;
-          animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-          0%,
-          100% {
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
-          }
-          50% {
-            box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.1);
-          }
-        }
-        .wp-inline-accept,
-        .wp-inline-decline {
-          padding: 4px 10px;
-          border-radius: 6px;
-          font-size: 0.74rem;
-          font-weight: 700;
           cursor: pointer;
-          font-family: inherit;
+          white-space: nowrap;
+          box-shadow: 0 4px 14px rgba(212, 168, 83, 0.3);
+          transition: opacity 0.18s, transform 0.15s;
+          flex-shrink: 0;
         }
-        .wp-inline-accept {
-          background: #15803d;
+        .wp-hero-buy:hover {
+          opacity: 0.85;
+          transform: translateY(-1px);
+        }
+
+        /* ── TAB BAR (reference design) ── */
+        .wp-tabbar-wrap {
+          background: var(--wp-bg);
+          padding: 18px 32px 0;
+        }
+        .wp-tabs {
+          display: inline-flex;
+          background: var(--wp-tab-bg);
+          border-radius: 16px 16px 0 0;
+          padding: 6px 6px 0;
+          gap: 3px;
+        }
+        .wp-tab {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          padding: 11px 26px 14px;
           border: none;
-          color: #fff;
-        }
-        .wp-inline-decline {
           background: transparent;
-          border: 1px solid #fca5a5;
-          color: #dc2626;
+          color: var(--wp-text-dim);
+          font-family: "Sora", sans-serif;
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          border-radius: 10px 10px 0 0;
+          transition: color 0.18s, background 0.18s;
+          white-space: nowrap;
+          letter-spacing: 0.01em;
+          position: relative;
+        }
+        .wp-tab:hover:not(.active) {
+          color: var(--wp-text-subtle);
+          background: var(--wp-surface-2);
+        }
+        .wp-tab.active {
+          background: var(--wp-tab-active-bg);
+          color: #f0c040;
+          box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.4),
+            inset 0 1px 0 rgba(240, 192, 64, 0.12);
+        }
+        /* Corner notches on active tab */
+        .wp-tab.active::before,
+        .wp-tab.active::after {
+          content: "";
+          position: absolute;
+          bottom: 0;
+          width: 14px;
+          height: 14px;
+        }
+        .wp-tab.active::before {
+          left: -14px;
+          box-shadow: 5px 0 0 0 var(--wp-tab-active-bg);
+          border-radius: 0 0 8px 0;
+        }
+        .wp-tab.active::after {
+          right: -14px;
+          box-shadow: -5px 0 0 0 var(--wp-tab-active-bg);
+          border-radius: 0 0 0 8px;
         }
 
-        /* Mobile section title (visible only on mobile) */
-        .wp-mobile-section-title {
-          display: none;
-          align-items: center;
-          gap: 8px;
-          padding: 14px 16px 10px;
-          font-family: "Fraunces", serif;
-          font-size: 1.15rem;
-          font-weight: 700;
-          color: #1a1916;
-          border-bottom: 1px solid #f0ede8;
-          background: #fff;
-          flex-wrap: wrap;
+        /* ── BODY ── */
+        .wp-body {
+          background: var(--wp-bg);
+          padding: 24px 32px 32px;
+          min-height: 380px;
         }
-        .wp-mobile-section-icon {
-          color: #c49040;
-          display: flex;
-          align-items: center;
-        }
-        .wp-mobile-alert {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          width: 100%;
-          background: #fffbeb;
-          border: 1px solid #fde68a;
-          border-radius: 8px;
-          padding: 8px 10px;
-          font-size: 0.75rem;
-          color: #78350f;
-          font-family: "DM Sans", sans-serif;
-          font-weight: 400;
-        }
-
-        .wp-content {
-          flex: 1;
-          padding: 24px 28px;
-          overflow-y: auto;
-        }
-
         .wp-fade {
-          animation: fIn 0.2s ease;
+          animation: fIn 0.22s ease;
         }
         @keyframes fIn {
           from {
@@ -1647,318 +1125,501 @@ export default function WalletCouponPanel({
             transform: translateY(0);
           }
         }
+
+        /* ── SECTIONS ── */
+        .wp-section {
+          margin-bottom: 28px;
+        }
+        .wp-sec-head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 14px;
+        }
+        .wp-sec-title {
+          font-size: 0.67rem;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: var(--wp-text-muted);
+        }
+        .wp-badge {
+          padding: 2px 9px;
+          border-radius: 99px;
+          font-size: 0.62rem;
+          font-weight: 700;
+        }
+        .wp-badge.green {
+          background: rgba(52, 211, 153, 0.1);
+          color: #34d399;
+        }
+        .wp-badge.grey {
+          background: var(--wp-surface-2);
+          color: var(--wp-text-dim);
+        }
         .wp-empty {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 12px;
-          padding: 60px 0;
-          color: #b5b0a4;
+          gap: 10px;
+          padding: 44px 0;
+          color: var(--wp-empty);
           text-align: center;
         }
         .wp-empty p {
           margin: 0;
-          font-size: 0.9rem;
+          font-size: 0.85rem;
+        }
+        .wp-buy-link {
+          background: none;
+          border: none;
+          color: #f0c040;
+          font-family: inherit;
+          font-size: 0.8rem;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0;
         }
 
-        /* ─── Forms ─── */
-        .wp-form-layout {
+        /* ── COUPON GRID ── */
+        .wp-grid {
           display: grid;
-          grid-template-columns: 1fr;
-          gap: 20px;
-          align-items: start;
+          grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+          gap: 12px;
         }
-        .wp-form-area {
+        .wp-card {
+          background: var(--tc-grad, linear-gradient(135deg, #1e2530, #111820));
+          border: 1px solid var(--wp-border-soft);
+          border-radius: 14px;
+          overflow: hidden;
+          transition: transform 0.18s, box-shadow 0.18s;
+          position: relative;
+        }
+        .wp-card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          border-radius: 14px;
+          box-shadow: inset 0 0 0 1px var(--tc-badge, #a8b8c8);
+          opacity: 0.14;
+          pointer-events: none;
+        }
+        .wp-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 36px var(--tc-glow, rgba(168, 184, 200, 0.15));
+        }
+        .wp-card-top {
+          padding: 16px 18px 12px;
+        }
+        .wp-card-tier-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 6px;
+        }
+        .wp-card-tier {
+          font-size: 0.62rem;
+          font-weight: 800;
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+        }
+        .wp-card-active-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #34d399;
+          box-shadow: 0 0 6px rgba(52, 211, 153, 0.6);
+        }
+        .wp-card-name {
+          margin: 0 0 4px;
+          font-size: 1rem;
+          font-weight: 700;
+          color: var(--wp-text-strong);
+          letter-spacing: -0.01em;
+        }
+        .wp-card-code {
+          margin: 0;
+          font-size: 0.68rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
+          letter-spacing: 0.1em;
+        }
+        .wp-card-div {
+          height: 1px;
+          background: var(--wp-line);
+          margin: 0 18px;
+        }
+        .wp-card-bot {
+          padding: 11px 18px 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .wp-card-tokens {
+          margin: 0;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 1rem;
+          font-weight: 600;
+          line-height: 1;
+        }
+        .wp-card-lkr {
+          margin: 3px 0 0;
+          font-size: 0.65rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
+        }
+        .wp-card-btns {
+          display: flex;
+          gap: 6px;
+        }
+        .wp-cb {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          padding: 6px 11px;
+          border-radius: 8px;
+          font-family: "Sora", sans-serif;
+          font-size: 0.7rem;
+          font-weight: 700;
+          cursor: pointer;
+          border: none;
+          transition: opacity 0.15s, transform 0.12s;
+        }
+        .wp-cb:hover {
+          opacity: 0.82;
+          transform: translateY(-1px);
+        }
+        .wp-cb.redeem {
+          background: rgba(240, 192, 64, 0.13);
+          color: #f0c040;
+          border: 1px solid rgba(240, 192, 64, 0.18);
+        }
+        .wp-cb.gift {
+          background: rgba(244, 114, 182, 0.1);
+          color: #f472b6;
+          border: 1px solid rgba(244, 114, 182, 0.18);
+        }
+
+        /* ── USED LIST ── */
+        .wp-used-list {
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          gap: 4px;
         }
-        .wp-field-group {
+        .wp-used {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          background: var(--wp-surface);
+          border: 1px solid var(--wp-border-soft);
+          border-radius: 10px;
+          padding: 11px 16px;
+        }
+        .wp-used-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+          opacity: 0.45;
+        }
+        .wp-used-info {
+          flex: 1;
+          min-width: 0;
+        }
+        .wp-used-name {
+          margin: 0;
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--wp-text-dim);
+        }
+        .wp-used-code {
+          margin: 2px 0 0;
+          font-size: 0.65rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
+          letter-spacing: 0.08em;
+        }
+        .wp-used-right {
+          text-align: right;
+          flex-shrink: 0;
+        }
+        .wp-used-tag {
+          padding: 2px 8px;
+          border-radius: 99px;
+          font-size: 0.58rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+        }
+        .wp-used-tag.used {
+          background: var(--wp-surface-2);
+          color: var(--wp-text-muted);
+        }
+        .wp-used-tag.gifted {
+          background: rgba(244, 114, 182, 0.1);
+          color: #f472b6;
+        }
+        .wp-used-date {
+          margin: 3px 0 0;
+          font-size: 0.62rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
+        }
+
+        /* ── DRAWER ── */
+        .wp-drawer {
+          background: var(--wp-panel-bg);
+          border: 1px solid var(--wp-border);
+          border-radius: 16px;
+          margin-bottom: 24px;
+          overflow: hidden;
+          animation: fIn 0.2s ease;
+        }
+        .wp-drawer-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 13px 18px;
+          border-bottom: 1px solid var(--wp-line);
+        }
+        .wp-drawer-title {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: var(--wp-text);
+        }
+        .wp-drawer-close {
+          background: var(--wp-surface-2);
+          border: none;
+          color: var(--wp-text-muted);
+          width: 25px;
+          height: 25px;
+          border-radius: 7px;
+          display: grid;
+          place-items: center;
+          cursor: pointer;
+          font-size: 0.72rem;
+          transition: background 0.15s;
+        }
+        .wp-drawer-close:hover {
+          background: var(--wp-surface-3);
+        }
+
+        .wp-dp {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 14px 18px;
+          background: var(--tc-grad, linear-gradient(135deg, #1e2530, #111820));
+          border-bottom: 1px solid var(--wp-line);
+        }
+        .wp-dp-tier {
+          margin: 0;
+          font-size: 0.58rem;
+          font-weight: 800;
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+        }
+        .wp-dp-name {
+          margin: 4px 0 3px;
+          font-size: 0.92rem;
+          font-weight: 700;
+          color: var(--wp-text-strong);
+        }
+        .wp-dp-code {
+          margin: 0;
+          font-size: 0.65rem;
+          color: var(--wp-text-muted);
+          font-family: "JetBrains Mono", monospace;
+          letter-spacing: 0.1em;
+        }
+        .wp-dp-right {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+        }
+        .wp-dp-tokens {
+          font-family: "Playfair Display", serif;
+          font-size: 1.7rem;
+          font-weight: 900;
+          line-height: 1;
+          letter-spacing: -0.03em;
+        }
+        .wp-dp-unit {
+          font-size: 0.62rem;
+          font-weight: 600;
+          color: var(--wp-text-muted);
+        }
+        .wp-dp-lkr {
+          font-size: 0.65rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
+        }
+
+        .wp-drawer-body {
+          padding: 16px 18px 18px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .wp-drawer-info {
+          margin: 0;
+          font-size: 0.8rem;
+          color: var(--wp-text-subtle);
+          line-height: 1.55;
+        }
+        .wp-drawer-info strong {
+          color: var(--wp-text-strong);
+        }
+        .wp-drawer-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        .wp-btn-confirm {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          background: rgba(240, 192, 64, 0.13);
+          color: #f0c040;
+          border: 1px solid rgba(240, 192, 64, 0.22);
+          padding: 9px 18px;
+          border-radius: 9px;
+          font-family: "Sora", sans-serif;
+          font-size: 0.8rem;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.15s;
+        }
+        .wp-btn-confirm:hover {
+          background: rgba(240, 192, 64, 0.2);
+        }
+        .wp-btn-confirm.gift {
+          background: rgba(244, 114, 182, 0.1);
+          color: #f472b6;
+          border-color: rgba(244, 114, 182, 0.22);
+        }
+        .wp-btn-confirm.gift:hover {
+          background: rgba(244, 114, 182, 0.18);
+        }
+        .wp-btn-ghost {
+          background: transparent;
+          border: 1px solid var(--wp-border);
+          color: var(--wp-text-dim);
+          padding: 9px 14px;
+          border-radius: 9px;
+          font-family: "Sora", sans-serif;
+          font-size: 0.8rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: border-color 0.15s, color 0.15s;
+        }
+        .wp-btn-ghost:hover {
+          border-color: var(--wp-border-strong);
+          color: var(--wp-text-subtle);
+        }
+
+        /* FORM */
+        .wp-fg {
           display: flex;
           flex-direction: column;
           gap: 6px;
         }
         .wp-label {
-          font-size: 0.78rem;
+          font-size: 0.72rem;
           font-weight: 600;
-          color: #6b6860;
+          color: var(--wp-text-muted);
         }
         .wp-label-hint {
           font-weight: 400;
-          color: #b5b0a4;
+          color: var(--wp-text-dim);
         }
         .wp-phone-row {
           display: grid;
-          grid-template-columns: 100px 1fr;
+          grid-template-columns: 96px 1fr;
           gap: 8px;
         }
         .wp-select,
         .wp-input {
-          background: #fff;
-          border: 1px solid #e0ddd8;
-          color: #1a1916;
+          background: var(--wp-input-bg);
+          border: 1px solid var(--wp-border);
+          color: var(--wp-text);
           border-radius: 9px;
-          padding: 10px 14px;
-          font-family: inherit;
-          font-size: 0.88rem;
+          padding: 9px 13px;
+          font-family: "Sora", sans-serif;
+          font-size: 0.83rem;
           outline: none;
           width: 100%;
           transition: border-color 0.15s, box-shadow 0.15s;
         }
         .wp-select:focus,
         .wp-input:focus {
-          border-color: #c49040;
-          box-shadow: 0 0 0 3px rgba(196, 144, 64, 0.12);
-        }
-        .wp-input.large {
-          font-size: 1.4rem;
-          padding: 12px 16px;
-          font-family: "Fraunces", serif;
-          font-weight: 700;
-        }
-        .wp-input.mono {
-          font-family: "DM Mono", monospace;
-          letter-spacing: 0.06em;
+          border-color: rgba(240, 192, 64, 0.45);
+          box-shadow: 0 0 0 3px rgba(240, 192, 64, 0.07);
         }
         .wp-resolve {
           margin: 0;
-          font-size: 0.74rem;
+          font-size: 0.7rem;
           font-weight: 600;
         }
         .wp-resolve.ok {
-          color: #15803d;
+          color: #34d399;
         }
         .wp-resolve.bad {
-          color: #dc2626;
+          color: #f87171;
         }
         .wp-err {
           margin: 0;
-          font-size: 0.8rem;
-          color: #dc2626;
+          font-size: 0.75rem;
+          color: #f87171;
           font-weight: 600;
-        }
-
-        .wp-action-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: #1a1916;
-          color: #fff;
-          border: none;
-          padding: 12px 22px;
-          border-radius: 10px;
-          font-family: "Fraunces", serif;
-          font-size: 0.95rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background 0.18s, transform 0.15s;
-          align-self: flex-start;
-        }
-        .wp-action-btn:hover {
-          background: #2d2b27;
-          transform: translateY(-1px);
         }
         .wp-success {
           display: flex;
           align-items: center;
           gap: 10px;
-          padding: 12px 16px;
+          padding: 12px 14px;
           border-radius: 9px;
-          background: #f0fdf4;
-          border: 1px solid #bbf7d0;
-          color: #15803d;
-          font-size: 0.82rem;
+          background: rgba(52, 211, 153, 0.07);
+          border: 1px solid rgba(52, 211, 153, 0.18);
+          color: #34d399;
+          font-size: 0.8rem;
           font-weight: 600;
           animation: fIn 0.25s ease;
         }
 
-        .wp-summary-panel {
-          background: #fff;
-          border: 1px solid #e8e6e1;
-          border-radius: 12px;
-          padding: 18px;
-        }
-        .wp-summary-title {
-          margin: 0 0 14px;
-          font-size: 0.95rem;
-          font-weight: 700;
-          color: #1a1916;
-        }
-        .wp-summary-rows {
-          display: flex;
-          flex-direction: column;
-        }
-        .wp-summary-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 9px 0;
-          border-bottom: 1px solid #f0ede8;
-          font-size: 0.82rem;
-        }
-        .wp-summary-row:last-child {
-          border-bottom: none;
-        }
-        .wp-summary-row span {
-          color: #9c9889;
-          font-weight: 500;
-        }
-        .wp-summary-row strong {
-          font-weight: 700;
-          color: #1a1916;
-          font-size: 0.8rem;
-        }
-        .wp-summary-row.total strong {
-          color: #c49040;
-          font-size: 0.9rem;
-        }
-        .wp-summary-divider {
-          height: 1px;
-          background: #e8e6e1;
-          margin: 4px 0;
-        }
-
-        /* ─── Redeem ─── */
-        .wp-redeem-card {
-          background: #fff;
-          border: 1px solid #e8e6e1;
-          border-radius: 14px;
-          padding: 24px;
-          display: flex;
-          align-items: flex-start;
-          gap: 18px;
-          margin-bottom: 20px;
-        }
-        .wp-redeem-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 12px;
-          background: #fffbeb;
-          color: #c49040;
-          display: grid;
-          place-items: center;
-          flex-shrink: 0;
-          border: 1px solid #fde68a;
-        }
-        .wp-redeem-body {
-          flex: 1;
-        }
-        .wp-redeem-title {
-          margin: 0 0 2px;
-          font-family: "Fraunces", serif;
-          font-size: 1rem;
-          font-weight: 700;
-        }
-        .wp-redeem-hint {
-          margin: 0 0 12px;
-          font-size: 0.75rem;
-          color: #9c9889;
-        }
-        .wp-redeem-row {
-          display: grid;
-          grid-template-columns: 1fr auto;
-          gap: 8px;
-        }
-        .wp-redeem-btn {
-          background: #1a1916;
-          color: #fff;
-          border: none;
-          padding: 10px 20px;
-          border-radius: 9px;
-          font-family: "Fraunces", serif;
-          font-size: 0.88rem;
-          font-weight: 700;
-          cursor: pointer;
-          white-space: nowrap;
-          transition: background 0.15s;
-        }
-        .wp-redeem-btn:hover {
-          background: #2d2b27;
-        }
-        .wp-sub-label {
-          margin: 0 0 12px;
-          font-size: 0.68rem;
-          font-weight: 700;
-          letter-spacing: 0.13em;
-          text-transform: uppercase;
-          color: #b5b0a4;
-        }
-        .wp-autofill-list {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-        .wp-autofill-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          background: #fff;
-          border: 1px solid #e8e6e1;
-          border-radius: 9px;
-          padding: 12px 14px;
-          font-family: inherit;
-          cursor: pointer;
-          transition: all 0.15s;
-          text-align: left;
-        }
-        .wp-autofill-item:hover {
-          border-color: var(--tc-badge, #c49040);
-          background: #fafaf8;
-        }
-        .wp-af-dot {
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-        .wp-af-name {
-          flex: 1;
-          font-size: 0.85rem;
-          font-weight: 600;
-          color: #1a1916;
-        }
-        .wp-af-code {
-          font-size: 0.75rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
-        }
-        .wp-af-val {
-          font-size: 0.82rem;
-          font-weight: 700;
-          font-family: "DM Mono", monospace;
-          color: #1a1916;
-        }
-        .wp-af-arrow {
-          color: #c5c2bc;
-          font-size: 1rem;
-        }
-
-        /* ─── History ─── */
+        /* HISTORY */
         .wp-tx-list {
           display: flex;
           flex-direction: column;
-          gap: 3px;
+          gap: 4px;
         }
         .wp-tx {
           display: flex;
           align-items: center;
           gap: 14px;
-          background: #fff;
-          border: 1px solid #e8e6e1;
+          background: var(--wp-surface);
+          border: 1px solid var(--wp-border-soft);
           border-radius: 10px;
-          padding: 14px 16px;
+          padding: 13px 16px;
           transition: border-color 0.15s;
         }
         .wp-tx:hover {
-          border-color: #ccc9c2;
+          border-color: var(--wp-border-strong);
         }
         .wp-tx-icon {
-          width: 36px;
-          height: 36px;
+          width: 35px;
+          height: 35px;
           border-radius: 9px;
           display: grid;
           place-items: center;
-          font-size: 1rem;
+          font-size: 0.95rem;
           font-weight: 700;
           flex-shrink: 0;
         }
@@ -1968,44 +1629,37 @@ export default function WalletCouponPanel({
         }
         .wp-tx-name {
           margin: 0;
-          font-size: 0.88rem;
+          font-size: 0.83rem;
           font-weight: 600;
-          color: #1a1916;
+          color: var(--wp-text);
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
         .wp-tx-when {
           margin: 3px 0 0;
-          font-size: 0.72rem;
-          color: #b5b0a4;
-          font-family: "DM Mono", monospace;
+          font-size: 0.65rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
         }
-        .wp-tx-amounts {
+        .wp-tx-amt {
           text-align: right;
           flex-shrink: 0;
         }
         .wp-tx-tok {
           margin: 0;
-          font-size: 0.9rem;
+          font-size: 0.85rem;
           font-weight: 700;
-          font-family: "DM Mono", monospace;
+          font-family: "JetBrains Mono", monospace;
         }
         .wp-tx-lkr {
           margin: 2px 0 0;
-          font-size: 0.72rem;
-          color: #9c9889;
-          font-family: "DM Mono", monospace;
+          font-size: 0.65rem;
+          color: var(--wp-text-dim);
+          font-family: "JetBrains Mono", monospace;
         }
 
-        /* ─────────────────────────────────────────────────
-           MOBILE BOTTOM TAB BAR (hidden on desktop)
-        ───────────────────────────────────────────────── */
-        .wp-bottom-nav {
-          display: none;
-        }
-
-        /* ─── Toast ─── */
+        /* TOAST */
         .wp-toast {
           position: fixed;
           bottom: 24px;
@@ -2016,22 +1670,23 @@ export default function WalletCouponPanel({
           gap: 8px;
           padding: 10px 18px;
           border-radius: 9px;
-          font-size: 0.82rem;
+          font-size: 0.78rem;
           font-weight: 600;
           z-index: 9999;
           white-space: nowrap;
           animation: slideUp 0.22s ease;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+          font-family: "Sora", sans-serif;
         }
         .wp-toast.success {
-          background: #fff;
-          border: 1px solid #bbf7d0;
-          color: #15803d;
+          background: var(--wp-toast-bg);
+          border: 1px solid rgba(52, 211, 153, 0.28);
+          color: #34d399;
         }
         .wp-toast.error {
-          background: #fff;
-          border: 1px solid #fca5a5;
-          color: #dc2626;
+          background: var(--wp-toast-bg);
+          border: 1px solid rgba(248, 113, 113, 0.28);
+          color: #f87171;
         }
         @keyframes slideUp {
           from {
@@ -2043,333 +1698,38 @@ export default function WalletCouponPanel({
             transform: translateX(-50%) translateY(0);
           }
         }
-        .mono {
-          font-family: "DM Mono", monospace !important;
-        }
 
-        /* ─────────────────────────────────────────────────
-           DARK THEME
-        ───────────────────────────────────────────────── */
-        :global(.dark) .wp-root {
-          background: #0b111a;
-          border-color: #1f2937;
-          color: #e5e7eb;
-          box-shadow: 0 12px 60px rgba(0, 0, 0, 0.5);
-        }
-        :global(.dark) .wp-sidebar {
-          background: #0f1627;
-          border-right-color: #1f2937;
-        }
-        :global(.dark) .wp-account {
-          border-bottom-color: #1f2937;
-        }
-        :global(.dark) .wp-account-name {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-account-phone {
-          color: #94a3b8;
-        }
-        :global(.dark) .wp-bal-block {
-          background: linear-gradient(160deg, #0f1627 0%, #0b111a 100%);
-          border-bottom-color: #1f2937;
-        }
-        :global(.dark) .wp-bal-label {
-          color: #94a3b8;
-        }
-        :global(.dark) .wp-bal-num {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-bal-sub {
-          color: #9ca3af;
-        }
-        :global(.dark) .wp-pill.green {
-          background: rgba(16, 185, 129, 0.15);
-          color: #34d399;
-        }
-        :global(.dark) .wp-pill.blue {
-          background: rgba(59, 130, 246, 0.15);
-          color: #60a5fa;
-        }
-        :global(.dark) .wp-nav-item {
-          color: #cbd5f5;
-        }
-        :global(.dark) .wp-nav-item:hover {
-          background: rgba(255, 255, 255, 0.04);
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-nav-item.active {
-          background: #111827;
-          color: #fff;
-        }
-        :global(.dark) .wp-nav-item:not(.active) .wp-nav-icon {
-          background: rgba(255, 255, 255, 0.06);
-          color: #cbd5f5;
-        }
-        :global(.dark) .wp-buy-cta {
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-        }
-        :global(.dark) .wp-topbar {
-          background: #0f1627;
-          border-bottom-color: #1f2937;
-        }
-        :global(.dark) .wp-topbar-title {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-topbar-desc {
-          color: #9ca3af;
-        }
-        :global(.dark) .wp-user-chip {
-          background: #0f1627;
-          border-color: #1f2937;
-        }
-        :global(.dark) .wp-user-name {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-user-phone {
-          color: #94a3b8;
-        }
-        :global(.dark) .wp-alert-inline {
-          background: rgba(245, 158, 11, 0.1);
-          border-color: rgba(245, 158, 11, 0.35);
-          color: #fbbf24;
-        }
-        :global(.dark) .wp-content {
-          background: #0b111a;
-        }
-        :global(.dark) .wp-mobile-header {
-          background: #0f1627;
-          border-bottom-color: #1f2937;
-        }
-        :global(.dark) .wp-mobile-bal-num {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-mobile-section-title {
-          background: #0f1627;
-          border-bottom-color: #1f2937;
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-mobile-alert {
-          background: rgba(245, 158, 11, 0.1);
-          border-color: rgba(245, 158, 11, 0.35);
-          color: #fbbf24;
-        }
-        :global(.dark) .wp-label {
-          color: #9ca3af;
-        }
-        :global(.dark) .wp-label-hint {
-          color: #6b7280;
-        }
-        :global(.dark) .wp-select,
-        :global(.dark) .wp-input {
-          background: #0f1627;
-          border-color: #1f2937;
-          color: #e5e7eb;
-        }
-        :global(.dark) .wp-input:focus,
-        :global(.dark) .wp-select:focus {
-          border-color: rgba(120, 185, 181, 0.7);
-          box-shadow: 0 0 0 3px rgba(120, 185, 181, 0.2);
-        }
-        :global(.dark) .wp-success {
-          background: rgba(16, 185, 129, 0.12);
-          border-color: rgba(16, 185, 129, 0.3);
-          color: #34d399;
-        }
-        :global(.dark) .wp-summary-panel,
-        :global(.dark) .wp-redeem-card,
-        :global(.dark) .wp-autofill-item,
-        :global(.dark) .wp-tx,
-        :global(.dark) .wp-coupon-card {
-          background: #0f1627;
-          border-color: #1f2937;
-        }
-        :global(.dark) .wp-summary-title,
-        :global(.dark) .wp-cc-name,
-        :global(.dark) .wp-af-name,
-        :global(.dark) .wp-tx-name {
-          color: #f3f4f6;
-        }
-        :global(.dark) .wp-summary-row {
-          border-bottom-color: rgba(255, 255, 255, 0.08);
-        }
-        :global(.dark) .wp-summary-row span,
-        :global(.dark) .wp-cc-code,
-        :global(.dark) .wp-cc-lkr,
-        :global(.dark) .wp-cc-expiry,
-        :global(.dark) .wp-af-code,
-        :global(.dark) .wp-af-arrow,
-        :global(.dark) .wp-tx-when,
-        :global(.dark) .wp-tx-lkr {
-          color: #94a3b8;
-        }
-        :global(.dark) .wp-cc-tokens,
-        :global(.dark) .wp-af-val,
-        :global(.dark) .wp-tx-tok {
-          color: #e5e7eb;
-        }
-        :global(.dark) .wp-redeem-icon {
-          background: rgba(245, 158, 11, 0.12);
-          border-color: rgba(245, 158, 11, 0.35);
-          color: #fbbf24;
-        }
-        :global(.dark) .wp-sub-label,
-        :global(.dark) .wp-empty,
-        :global(.dark) .wp-cc-status.used {
-          color: #9ca3af;
-        }
-        :global(.dark) .wp-toast.success,
-        :global(.dark) .wp-toast.error {
-          background: #0f1627;
-          border-color: #1f2937;
-        }
-        :global(.dark) .wp-bottom-nav {
-          background: #0f1627;
-          border-top-color: #1f2937;
-        }
-        :global(.dark) .wp-bottom-tab {
-          color: #6b7280;
-        }
-        :global(.dark) .wp-bottom-tab.active {
-          color: #c49040;
-        }
-        :global(.dark) .wp-bottom-tab-pip {
-          background: #c49040;
-        }
-
-        /* ─────────────────────────────────────────────────
-           RESPONSIVE — ≤ 768px  →  mobile layout
-        ───────────────────────────────────────────────── */
-        @media (max-width: 768px) {
-          .wp-root {
-            /* Stack: mobile-header / main / bottom-nav */
-            grid-template-columns: 1fr;
-            grid-template-rows: auto 1fr auto;
-            grid-template-areas:
-              "mheader"
-              "main"
-              "bottomnav";
-            min-height: 100svh;
-            border-radius: 0;
-            border: none;
-            box-shadow: none;
+        /* RESPONSIVE */
+        @media (max-width: 640px) {
+          .wp-hero {
+            padding: 18px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
           }
-
-          /* Hide desktop elements */
-          .wp-sidebar {
-            display: none;
+          .wp-hero-stats {
+            width: 100%;
           }
-          .wp-topbar {
-            display: none;
+          .wp-stat {
+            padding: 10px 12px;
           }
-
-          /* Show mobile elements */
-          .wp-mobile-header {
-            display: flex;
-            grid-area: mheader;
+          .wp-stat-value {
+            font-size: 1.2rem;
           }
-          .wp-mobile-section-title {
-            display: flex;
-          }
-          .wp-bottom-nav {
-            display: flex;
-            grid-area: bottomnav;
-            background: #fff;
-            border-top: 1px solid #e8e6e1;
-            padding: 6px 0 max(6px, env(safe-area-inset-bottom));
-          }
-
-          .wp-main {
-            grid-area: main;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-          }
-
-          .wp-content {
-            padding: 16px;
-          }
-
-          /* Full-width action button on mobile */
-          .wp-action-btn {
+          .wp-hero-buy {
             width: 100%;
             justify-content: center;
-            padding: 14px;
-            font-size: 1rem;
-            border-radius: 12px;
+            margin: 0;
           }
-
-          /* Summary panel becomes inline card on mobile */
-          .wp-summary-panel {
-            border-radius: 12px;
+          .wp-tabbar-wrap {
+            padding: 14px 18px 0;
           }
-
-          /* Redeem card stacks on mobile */
-          .wp-redeem-card {
-            flex-direction: column;
-            gap: 14px;
+          .wp-body {
             padding: 18px;
           }
-          .wp-redeem-row {
+          .wp-grid {
             grid-template-columns: 1fr;
-            gap: 10px;
           }
-          .wp-redeem-btn {
-            width: 100%;
-            padding: 12px;
-            font-size: 0.95rem;
-            border-radius: 10px;
-          }
-
-          /* Autofill: hide code on tiny screens */
-          .wp-af-code {
-            display: none;
-          }
-
-          /* Toast above bottom nav */
-          .wp-toast {
-            bottom: calc(64px + env(safe-area-inset-bottom) + 8px);
-          }
-        }
-
-        /* ─────────────────────────────────────────────────
-           BOTTOM TAB BAR STYLES
-        ───────────────────────────────────────────────── */
-        .wp-bottom-tab {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 4px;
-          padding: 6px 4px;
-          background: transparent;
-          border: none;
-          font-family: inherit;
-          cursor: pointer;
-          color: #9c9889;
-          position: relative;
-          transition: color 0.18s;
-          -webkit-tap-highlight-color: transparent;
-        }
-        .wp-bottom-tab.active {
-          color: #c49040;
-        }
-        .wp-bottom-tab-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: 36px;
-          height: 28px;
-          border-radius: 10px;
-          transition: background 0.18s;
-        }
-        .wp-bottom-tab.active .wp-bottom-tab-icon {
-          background: rgba(196, 144, 64, 0.12);
-        }
-        .wp-bottom-tab-label {
-          font-size: 0.65rem;
-          font-weight: 600;
-          letter-spacing: 0.01em;
-          line-height: 1;
         }
       `}</style>
     </div>

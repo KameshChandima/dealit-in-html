@@ -255,14 +255,15 @@ function QuickBidInput({
             : "border-slate-300 bg-slate-200/70 dark:border-white/10 dark:bg-[#0b111a]/70"
         }`}
       >
-        <div className="flex h-12 w-full min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
-          <span className="rounded-lg bg-[#0F828C]/15 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-emerald-300">
+        <div className="relative flex h-12 w-full min-w-0 items-center rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
+          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-emerald-300">
             LKR
+            <span className="h-4 w-px bg-slate-300 dark:bg-white/20" />
           </span>
           <input
             type="text"
             inputMode="decimal"
-            className="h-full min-w-0 flex-1 bg-transparent text-base font-bold text-slate-800 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/35 sm:text-lg transition-colors duration-300"
+            className="h-full min-w-0 flex-1 bg-transparent pl-11 text-base font-bold text-slate-800 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/35 sm:text-lg transition-colors duration-300"
             value={inputAmount}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -375,7 +376,7 @@ export default function HeroSection({
     }
   }, []);
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -463,7 +464,7 @@ export default function HeroSection({
       return;
     }
     const resetId = window.setTimeout(() => {
-      setImageLoaded(false);
+      setLoadedSrc(null);
       setImageError(false);
       setIsTransitioning(true);
     }, 0);
@@ -476,14 +477,6 @@ export default function HeroSection({
       window.clearTimeout(transitionId);
     };
   }, [current.id]);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => {
-      setImageLoaded(false);
-      setImageError(false);
-    }, 0);
-    return () => window.clearTimeout(id);
-  }, [heroImage]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -840,7 +833,7 @@ export default function HeroSection({
                           <div className="absolute bottom-1/4 right-1/4 h-36 w-36 rounded-full bg-[#78B9B5]/20 blur-[80px]" />
                         </div>
 
-                        {!imageLoaded && !imageError && (
+                        {!loadedSrc && !imageError && (
                           <div className="absolute inset-0 rounded-[28px] bg-white/10 animate-pulse" />
                         )}
 
@@ -853,7 +846,7 @@ export default function HeroSection({
                         {!imageError && (
                           <div
                             className={`absolute inset-0 transition-all duration-700 ${
-                              imageLoaded
+                              loadedSrc === heroImage
                                 ? "scale-100 opacity-100"
                                 : "scale-95 opacity-0"
                             }`}
@@ -865,10 +858,10 @@ export default function HeroSection({
                               fill
                               priority
                               className="object-contain p-4 drop-shadow-[0_20px_60px_rgba(0,0,0,0.6)] transition-transform duration-700 group-hover:scale-105 sm:p-6"
-                              onLoadingComplete={() => setImageLoaded(true)}
+                              onLoadingComplete={() => setLoadedSrc(heroImage)}
                               onError={() => {
                                 setImageError(true);
-                                setImageLoaded(true);
+                                setLoadedSrc(heroImage);
                               }}
                               sizes="(max-width: 1024px) 100vw, 45vw"
                             />

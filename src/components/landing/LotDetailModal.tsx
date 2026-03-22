@@ -165,26 +165,44 @@ export default function LotDetailModal({
   };
   const [mounted] = useState(() => typeof window !== "undefined");
   const [toast, setToast] = useState<string | null>(null);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [now, setNow] = useState(0);
   const preloadedImagesRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const id = setTimeout(() => {
-      setImageLoaded(false);
+      setLoadedSrc(null);
       setActiveImageIndex(0);
     }, 0);
     return () => clearTimeout(id);
   }, [item.id]);
 
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setImageLoaded(false);
-    }, 0);
-    return () => clearTimeout(id);
-  }, [activeImageIndex]);
-
   const basePrice = useMemo(() => parseLkr(item.price), [item.price]);
+  const endMs = useMemo(() => {
+    if (!item.endAt) return null;
+    const d = item.endAt instanceof Date ? item.endAt : new Date(item.endAt);
+    const t = d.getTime();
+    return Number.isFinite(t) ? t : null;
+  }, [item.endAt]);
+
+  useEffect(() => {
+    if (!endMs) return;
+    const tick = window.setTimeout(() => setNow(Date.now()), 0);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      window.clearInterval(id);
+      window.clearTimeout(tick);
+    };
+  }, [endMs]);
+
+  const isEnded = useMemo(() => {
+    if (!endMs) return false;
+    return endMs <= now;
+  }, [endMs, now]);
+  const isStatusEnded =
+    (item as LotItem & { status?: string }).status?.toLowerCase() === "ended";
+  const isEndedOverall = isEnded || isStatusEnded;
 
   const currentBid = useMemo(() => {
     const seed = Array.from(item.id).reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -257,6 +275,10 @@ export default function LotDetailModal({
   }, [toast]);
 
   const placeBid = () => {
+    if (isEndedOverall) {
+      setToast("Auction ended");
+      return;
+    }
     if (typeof window !== "undefined" && !isLoggedIn()) {
       openAuthModal();
       return;
@@ -457,7 +479,7 @@ export default function LotDetailModal({
                       <div className="absolute left-[20%] top-[20%] h-40 w-40 rounded-full bg-[#0F828C]/20 blur-3xl" />
                       <div className="absolute right-[20%] bottom-[20%] h-40 w-40 rounded-full bg-[#78B9B5]/15 blur-3xl" />
                     </div>
-                    {!imageLoaded && (
+                    {loadedSrc !== imageList[activeImageIndex] && (
                       <div className="absolute inset-0 animate-pulse bg-gray-100 dark:bg-slate-700 rounded-2xl" />
                     )}
                     <Image
@@ -467,12 +489,12 @@ export default function LotDetailModal({
                       fill
                       priority
                       className={`object-contain transition-all duration-500 ${
-                        imageLoaded
+                        loadedSrc === imageList[activeImageIndex]
                           ? "opacity-100 scale-100"
                           : "opacity-0 scale-95"
                       }`}
-                      onLoadingComplete={() => setImageLoaded(true)}
-                      onError={() => setImageLoaded(true)}
+                      onLoadingComplete={() => setLoadedSrc(imageList[activeImageIndex])}
+                      onError={() => setLoadedSrc(imageList[activeImageIndex])}
                     />
 
                     {imageList.length > 1 && (
@@ -563,18 +585,20 @@ export default function LotDetailModal({
                     </div>
 
                     <div className="space-y-3">
-                      <div className="flex items-center gap-3 rounded-xl border-2 border-[#78B9B5]/60 dark:border-[#0F828C]/60 bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/10 to-transparent dark:from-[#0F828C]/15 dark:via-[#78B9B5]/10 dark:to-slate-800 px-3 py-2">
-                        <span className="rounded-lg bg-white/80 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-[#78B9B5]">
+                      <div className="relative flex items-center rounded-xl border-2 border-[#78B9B5]/60 dark:border-[#0F828C]/60 bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/10 to-transparent dark:from-[#0F828C]/15 dark:via-[#78B9B5]/10 dark:to-slate-800 px-3 py-2">
+                        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-[#78B9B5]">
                           LKR
+                          <span className="h-4 w-px bg-[#0F828C]/40 dark:bg-[#78B9B5]/40" />
                         </span>
                         <input
                           value={bidAmount ? formatLkr(bidAmount) : ""}
                           onChange={(e) =>
                             setBidAmount(parseLkr(e.target.value))
                           }
-                          className="h-10 w-full bg-transparent px-2 text-left text-base font-semibold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400"
-                          placeholder="Enter amount"
+                          className="h-10 w-full bg-transparent pl-14 pr-2 text-left text-base font-semibold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400 disabled:cursor-not-allowed disabled:text-gray-400 dark:disabled:text-slate-500"
+                          placeholder={isEndedOverall ? "Auction ended" : "Enter LKR amount"}
                           inputMode="numeric"
+                          disabled={isEndedOverall}
                         />
                       </div>
                       <div className="text-xs text-gray-500 dark:text-slate-400">
@@ -586,6 +610,8 @@ export default function LotDetailModal({
                       onClick={placeBid}
                       className="w-full py-4 text-base sm:h-14 sm:w-full"
                       labelClassName="text-base"
+                      label={isEndedOverall ? "Ended" : "Bid"}
+                      disabled={isEndedOverall}
                     />
 
                     <div className="grid grid-cols-2 gap-3">
