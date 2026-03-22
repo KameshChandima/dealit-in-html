@@ -150,6 +150,26 @@ export default function LiveLotCard({
   const showHotChip = stats.isHot && !isHotTag;
   const [bidInput, setBidInput] = useState("");
   const [bidError, setBidError] = useState<string | null>(null);
+  const [now, setNow] = useState(0);
+
+  const endMs = useMemo(() => {
+    if (!item.endAt) return null;
+    const d = item.endAt instanceof Date ? item.endAt : new Date(item.endAt);
+    const t = d.getTime();
+    return Number.isFinite(t) ? t : null;
+  }, [item.endAt]);
+
+  useEffect(() => {
+    if (!endMs) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [endMs]);
+
+  const isEnded = useMemo(() => {
+    if (!endMs) return false;
+    return endMs <= now;
+  }, [endMs, now]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -292,6 +312,15 @@ export default function LiveLotCard({
             fill
             className="object-contain p-4 drop-shadow-[0_15px_40px_rgba(0,0,0,0.5)] transition-transform duration-500 group-hover:scale-105"
           />
+          {isEnded && (
+            <div className="pointer-events-none absolute inset-0 z-30">
+              <div className="absolute right-0 top-0 h-[86px] w-[86px] overflow-hidden">
+                <div className="absolute right-[-28px] top-[20px] w-[120px] rotate-45 bg-rose-600 py-1.5 text-center text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-md">
+                  Ended
+                </div>
+              </div>
+            </div>
+          )}
           <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/40 group-hover:opacity-100">
             <span className="rounded-xl bg-white/10 border border-white/20 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm">
               View Details

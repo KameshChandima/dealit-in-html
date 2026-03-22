@@ -384,8 +384,8 @@ export default function Testimonials({
               </div>
 
               {/* Horizontal scroll container - Proper width constraints */}
-              <div className="overflow-x-auto -mx-3 px-3 md:mx-0 md:overflow-visible md:px-0">
-                <div className="flex gap-2.5 pb-2 snap-x snap-mandatory scrollbar-hide min-w-max md:grid md:min-w-0 md:grid-cols-2 lg:flex lg:min-w-max">
+              <div className="overflow-hidden sm:overflow-x-auto -mx-3 px-3 md:mx-0 md:overflow-visible md:px-0">
+                <div className="flex gap-2.5 pb-2 snap-x snap-mandatory scrollbar-hide min-w-0 sm:min-w-max md:grid md:min-w-0 md:grid-cols-2 lg:flex lg:min-w-max">
                   {items.map((t, idx) => {
                     const isActive = idx === active;
                     return (
@@ -393,11 +393,11 @@ export default function Testimonials({
                         key={t.id}
                         type="button"
                         onClick={() => setActive(idx)}
-                        className={`snap-start shrink-0 w-[150px] sm:w-[170px] md:w-auto rounded-xl p-3 text-left transition-all duration-200 ${
+                        className={`snap-start shrink-0 w-full sm:w-[170px] md:w-auto rounded-xl p-3 text-left transition-all duration-200 ${
                           isActive
                             ? "bg-emerald-500/15 border-2 border-emerald-500/40 shadow-sm"
                             : "bg-slate-50 border-2 border-slate-200 shadow-sm hover:border-slate-300 dark:bg-white/[0.03] dark:border-white/10 dark:hover:border-white/20"
-                        }`}
+                        } ${isActive ? "block" : "hidden sm:block"}`}
                       >
                         <div className="flex items-center gap-2">
                           <div className="relative shrink-0">

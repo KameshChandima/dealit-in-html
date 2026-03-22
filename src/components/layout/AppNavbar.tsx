@@ -280,6 +280,7 @@ const colorMap: Record<ColorType, string> = {
 function NotificationPanel({
   isOpen,
   onClose,
+  onOpenAll,
   notifications,
   onMarkAsRead,
   onMarkAllAsRead,
@@ -288,6 +289,7 @@ function NotificationPanel({
 }: {
   isOpen: boolean;
   onClose: () => void;
+  onOpenAll: () => void;
   notifications: NotificationType[];
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
@@ -466,15 +468,108 @@ function NotificationPanel({
 
       {/* Footer */}
       <div className="border-t border-gray-200 dark:border-white/10 p-3">
-        <Link
-          href="/notifications"
-          onClick={onClose}
+        <button
+          type="button"
+          onClick={() => {
+            onClose();
+            onOpenAll();
+          }}
           className="flex items-center justify-center gap-2 rounded-xl bg-gray-100 dark:bg-white/5 py-2.5 text-sm font-medium text-gray-700 dark:text-white/70 transition hover:bg-gray-200 dark:hover:bg-white/10 hover:text-gray-900 dark:hover:text-white"
         >
           View all notifications
           <ExternalLink className="h-4 w-4" />
-        </Link>
+        </button>
       </div>
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// Wallet Panel Component
+// ============================================================
+function WalletPanel({
+  isOpen,
+  onClose,
+  triggerRef,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  triggerRef: React.RefObject<HTMLElement | null>;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (panelRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      onClose();
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const handleTab = (e: KeyboardEvent) => {
+      trapTabKey(e, panelRef.current);
+    };
+    const prevFocus = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    document.addEventListener("keydown", handleTab);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("keydown", handleTab);
+      prevFocus?.focus();
+    };
+  }, [isOpen, onClose, triggerRef]);
+
+  if (!isOpen) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-hidden="true"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-x-0 bottom-0 top-16 z-[55] bg-black/25 backdrop-blur-sm md:hidden"
+      />
+      <div
+        ref={panelRef}
+        className="fixed left-1/2 top-[76px] z-[60] w-[calc(100vw-1.5rem)] max-w-[780px] -translate-x-1/2 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out] md:absolute md:left-auto md:right-0 md:top-full md:mt-2 md:w-[780px] md:max-w-none md:translate-x-0"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        id="wallet-panel"
+        tabIndex={-1}
+      >
+        <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Wallet className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
+            <span
+              id={titleId}
+              className="font-bold text-gray-900 dark:text-white"
+            >
+              Wallet
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid h-8 w-8 place-items-center rounded-lg border border-gray-200 bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white"
+            aria-label="Close wallet"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="max-h-[70vh] overflow-y-auto p-3 wallet-scroll">
+          <WalletCouponPanel onCloseAction={onClose} />
+        </div>
       </div>
     </>
   );
@@ -1036,7 +1131,7 @@ export default function AppNavbar() {
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [landingPopup, setLandingPopup] = useState<
-    null | "wallet" | "settings"
+    null | "settings" | "notifications"
   >(null);
   const [contactOpen, setContactOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
@@ -1054,15 +1149,15 @@ export default function AppNavbar() {
 
   const unreadCount = activeNotifications.filter((n) => !n.read).length;
   const landingPopupConfig =
-    landingPopup === "wallet"
-      ? {
-          title: "Wallet",
-          subtitle: "Manage your balance",
-        }
-      : landingPopup === "settings"
+    landingPopup === "settings"
       ? {
           title: "Settings",
           subtitle: "Account preferences and security",
+        }
+      : landingPopup === "notifications"
+      ? {
+          title: "Notifications",
+          subtitle: "All recent updates and alerts",
         }
       : null;
 
@@ -1153,6 +1248,34 @@ export default function AppNavbar() {
     window.dispatchEvent(new CustomEvent("open-products-gallery"));
   };
 
+  // Helper function to handle scroll to section
+  const handleScrollToSection = (scrollToId: string, href: string) => {
+    // If already on the page, just scroll
+    if (pathname === href) {
+      const el = document.getElementById(scrollToId);
+      if (el) {
+        const header = document.querySelector("header");
+        const headerHeight = header
+          ? Math.ceil(header.getBoundingClientRect().height)
+          : 0;
+        const extraOffset = 8;
+        const targetTop =
+          el.getBoundingClientRect().top +
+          window.scrollY -
+          headerHeight -
+          extraOffset;
+        const maxScroll =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const clampedTop = Math.min(
+          Math.max(targetTop, 0),
+          Math.max(maxScroll, 0),
+        );
+        window.scrollTo({ top: clampedTop, behavior: "smooth" });
+      }
+    }
+    // Otherwise navigate to the page (the page should handle scrolling via URL hash or useEffect)
+  };
+
   useEffect(() => {
     const handleScroll = () => {
       const y =
@@ -1178,23 +1301,7 @@ export default function AppNavbar() {
       window.removeEventListener("open-profile-modal", handleOpenProfile);
   }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !walletOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (walletTriggerRef.current?.contains(target)) return;
-      setWalletOpen(false);
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setWalletOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [walletOpen]);
+  // WalletPanel handles outside click + escape.
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1214,10 +1321,10 @@ export default function AppNavbar() {
     const handleOpenWalletPopup = () => {
       if (pathname !== "/landing") {
         router.push("/landing");
-        window.setTimeout(() => setLandingPopup("wallet"), 180);
+        window.setTimeout(() => setWalletOpen(true), 180);
         return;
       }
-      setLandingPopup("wallet");
+      setWalletOpen(true);
     };
     window.addEventListener("open-wallet-popup", handleOpenWalletPopup);
     return () =>
@@ -1339,7 +1446,22 @@ export default function AppNavbar() {
   };
 
   const openAuthedDestination = (kind: "wallet" | "settings") => {
-    setLandingPopup(kind);
+    if (kind === "wallet") {
+      openWalletPanel();
+      return;
+    }
+    setLandingPopup("settings");
+  };
+  const openWalletPanel = () => {
+    setWalletOpen(true);
+    setNotificationsOpen(false);
+    setProfileOpen(false);
+    setLandingPopup(null);
+  };
+  const openNotificationsPopup = () => {
+    setLandingPopup("notifications");
+    setNotificationsOpen(false);
+    setProfileOpen(false);
   };
 
   const openContact = () => {
@@ -1347,34 +1469,6 @@ export default function AppNavbar() {
     setNotificationsOpen(false);
     setProfileOpen(false);
     setMobileOpen(false);
-  };
-
-  // Helper function to handle scroll to section
-  const handleScrollToSection = (scrollToId: string, href: string) => {
-    // If already on the page, just scroll
-    if (pathname === href) {
-      const el = document.getElementById(scrollToId);
-      if (el) {
-        const header = document.querySelector("header");
-        const headerHeight = header
-          ? Math.ceil(header.getBoundingClientRect().height)
-          : 0;
-        const extraOffset = 8;
-        const targetTop =
-          el.getBoundingClientRect().top +
-          window.scrollY -
-          headerHeight -
-          extraOffset;
-        const maxScroll =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const clampedTop = Math.min(
-          Math.max(targetTop, 0),
-          Math.max(maxScroll, 0),
-        );
-        window.scrollTo({ top: clampedTop, behavior: "smooth" });
-      }
-    }
-    // Otherwise navigate to the page (the page should handle scrolling via URL hash or useEffect)
   };
 
   return (
@@ -1486,7 +1580,11 @@ export default function AppNavbar() {
                     <button
                       key={n.name}
                       type="button"
-                      onClick={() => openAuthedDestination(kind)}
+                      onClick={() =>
+                        kind === "wallet"
+                          ? openWalletPanel()
+                          : openAuthedDestination("settings")
+                      }
                       className={baseClass}
                     >
                       <span className={iconClass}>
@@ -1559,24 +1657,34 @@ export default function AppNavbar() {
 
               {/* Wallet Button — only visible for authed users */}
               {authed && (
-                <button
-                  type="button"
-                  ref={walletTriggerRef}
-                  aria-label="Wallet"
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    setNotificationsOpen(false);
-                    setProfileOpen(false);
-                    setSearchOpen(false);
-                    openAuthedDestination("wallet");
-                  }}
-                  className={cx(
-                    "group relative grid h-11 w-11 place-items-center rounded-xl border-2 transition-all",
-                    "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-600 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-500/10 dark:hover:text-cyan-400",
-                  )}
-                >
-                  <Wallet className="h-5 w-5 transition-transform group-hover:scale-110" />
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    ref={walletTriggerRef}
+                    aria-label="Wallet"
+                    aria-haspopup="dialog"
+                    aria-expanded={walletOpen}
+                    aria-controls="wallet-panel"
+                    onClick={() => {
+                      setNotificationsOpen(false);
+                      setProfileOpen(false);
+                      setSearchOpen(false);
+                      setWalletOpen((prev) => !prev);
+                    }}
+                    className={cx(
+                      "group relative grid h-11 w-11 place-items-center rounded-xl border-2 transition-all",
+                      "border-slate-200 bg-slate-50 text-slate-700 hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:text-cyan-600 dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-500/10 dark:hover:text-cyan-400",
+                    )}
+                  >
+                    <Wallet className="h-5 w-5 transition-transform group-hover:scale-110" />
+                  </button>
+
+                  <WalletPanel
+                    isOpen={walletOpen}
+                    onClose={() => setWalletOpen(false)}
+                    triggerRef={walletTriggerRef}
+                  />
+                </div>
               )}
 
               {/* Notifications */}
@@ -1586,6 +1694,7 @@ export default function AppNavbar() {
                   onClick={() => {
                     setNotificationsOpen(!notificationsOpen);
                     setProfileOpen(false);
+                    setWalletOpen(false);
                   }}
                   aria-label="Notifications"
                   aria-haspopup="dialog"
@@ -1609,6 +1718,7 @@ export default function AppNavbar() {
                 <NotificationPanel
                   isOpen={notificationsOpen}
                   onClose={() => setNotificationsOpen(false)}
+                  onOpenAll={openNotificationsPopup}
                   notifications={activeNotifications}
                   onMarkAsRead={handleMarkAsRead}
                   onMarkAllAsRead={handleMarkAllAsRead}
@@ -1638,6 +1748,7 @@ export default function AppNavbar() {
                     onClick={() => {
                       setProfileOpen(!profileOpen);
                       setNotificationsOpen(false);
+                      setWalletOpen(false);
                     }}
                     className={cx(
                       "group flex items-center gap-2 rounded-xl border-2 px-3 py-2 transition-all",
@@ -1781,7 +1892,7 @@ export default function AppNavbar() {
                         type="button"
                         onClick={() => {
                           setMobileOpen(false);
-                          openAuthedDestination("wallet");
+                          openWalletPanel();
                         }}
                         className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100/70 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/70 dark:hover:bg-white/5"
                       >
@@ -1945,7 +2056,11 @@ export default function AppNavbar() {
                             type="button"
                             onClick={() => {
                               setMobileOpen(false);
-                              openAuthedDestination(kind);
+                              if (kind === "wallet") {
+                                openWalletPanel();
+                              } else {
+                                openAuthedDestination("settings");
+                              }
                             }}
                             className={`${itemClasses} w-full`}
                           >
@@ -2141,14 +2256,47 @@ export default function AppNavbar() {
           onClose={() => setLandingPopup(null)}
           title={landingPopupConfig.title}
           subtitle={landingPopupConfig.subtitle}
-          panelClassName={
-            landingPopup === "wallet"
-              ? "wallet-scroll max-w-[calc(100vw-1.5rem)] lg:max-w-[1100px] xl:max-w-[1280px] 2xl:max-w-[1440px] max-h-[88vh] overflow-y-auto"
-              : undefined
-          }
         >
-          {landingPopup === "wallet" ? (
-            <WalletCouponPanel onCloseAction={() => setLandingPopup(null)} />
+          {landingPopup === "notifications" ? (
+            <div className="space-y-3">
+              {activeNotifications.length === 0 ? (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
+                  No notifications yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-200 dark:divide-white/10 rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
+                  {activeNotifications.map((n) => {
+                    const IconComponent = n.icon;
+                    return (
+                      <div
+                        key={n.id}
+                        className="flex gap-3 p-4 bg-white/80 dark:bg-white/[0.02]"
+                      >
+                        <div
+                          className={cx(
+                            "grid h-10 w-10 shrink-0 place-items-center rounded-xl border",
+                            colorMap[n.color],
+                          )}
+                        >
+                          <IconComponent className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {n.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-600 dark:text-white/60">
+                            {n.message}
+                          </p>
+                          <p className="mt-1 text-[10px] text-slate-400 dark:text-white/35">
+                            {n.time}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           ) : (
             <div className="space-y-3">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">

@@ -43,6 +43,8 @@ const ForgotPasswordPopup = dynamic(() => import("./ForgetPasswordPopup"), {
 });
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
+const END_AT_MAP_KEY = "dealit.endAtById";
+const END_AT_BASE_KEY = "dealit.endAtBase";
 const WATCH_PNG_IMAGES = [
   "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
   "https://cdn.shopify.com/s/files/1/0125/7792/files/PaneraiWatchSubmersibleSBrabusLimitedEditionPAM014032_large.png?v=1730894126",
@@ -188,10 +190,62 @@ function buildLandingItems(): Omit<Item, "endAt">[] {
 }
 
 // stable future endAt per id (prevents blank/ended in UI)
-function seededEndAt(id: string, baseNow: number) {
+function seededEndAt(id: string, baseNow: number, minMinutes = 18, maxMinutes = 64) {
     const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
-    const minutes = 18 + (seed % 47); // 18..64 mins
+    const span = Math.max(1, maxMinutes - minMinutes + 1);
+    const minutes = minMinutes + (seed % span);
     return new Date(baseNow + minutes * 60_000);
+}
+
+function seededDurationMs(id: string) {
+    const options = [
+        15 * 60_000,
+        20 * 60_000,
+        60 * 60_000,
+        5 * 60 * 60_000,
+        12 * 60 * 60_000,
+        24 * 60 * 60_000,
+        3 * 24 * 60 * 60_000,
+    ];
+    const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
+    return options[seed % options.length];
+}
+
+function loadEndAtMap(): Record<string, number> {
+    if (typeof window === "undefined") return {};
+    try {
+        const raw = window.localStorage.getItem(END_AT_MAP_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function saveEndAtMap(map: Record<string, number>) {
+    if (typeof window === "undefined") return;
+    try {
+        window.localStorage.setItem(END_AT_MAP_KEY, JSON.stringify(map));
+    } catch {
+        // ignore write errors
+    }
+}
+
+const MAX_DURATION_MS = 3 * 24 * 60 * 60_000;
+function getStableBaseNow() {
+    if (typeof window === "undefined") return Date.now();
+    const raw = window.localStorage.getItem(END_AT_BASE_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) {
+        if (parsed + MAX_DURATION_MS > Date.now()) return parsed;
+    }
+    const now = Date.now();
+    try {
+        window.localStorage.setItem(END_AT_BASE_KEY, String(now));
+    } catch {
+        // ignore write errors
+    }
+    return now;
 }
 
 // Consistent section wrapper (same left/right padding everywhere)
@@ -225,19 +279,45 @@ export default function LandingMain() {
     const [items, setItems] = useState<Item[]>(() => [
         { ...FALLBACK_ITEM, endAt: undefined },
     ]);
+    const [heroEndAt, setHeroEndAt] = useState<number | null>(null);
     const [authModal, setAuthModal] = useState<
         "login" | "signup" | "quick" | "forgot" | null
     >(null);
 
     useEffect(() => {
         if (typeof window === "undefined") return;
-        const baseNow = Date.now();
+        const baseNow = getStableBaseNow();
         const baseItems = buildLandingItems();
         const normalizedBase = baseItems.length ? baseItems : [FALLBACK_ITEM];
-        const withEndAt = normalizedBase.map((x) => ({
-            ...x,
-            endAt: seededEndAt(x.id, baseNow),
-        }));
+        const endAtMap = loadEndAtMap();
+        const getOrCreateEndAt = (id: string, minMinutes = 18, maxMinutes = 64) => {
+            const existing = endAtMap[id];
+            if (Number.isFinite(existing) && existing > Date.now()) {
+                return new Date(existing);
+            }
+            const next = seededEndAt(id, baseNow, minMinutes, maxMinutes);
+            endAtMap[id] = next.getTime();
+            return next;
+        };
+
+        const withEndAt = normalizedBase.map((x) => {
+            const existing = endAtMap[x.id];
+            if (Number.isFinite(existing) && existing > Date.now()) {
+                return { ...x, endAt: new Date(existing) };
+            }
+            const next = new Date(baseNow + seededDurationMs(x.id));
+            endAtMap[x.id] = next.getTime();
+            return { ...x, endAt: next };
+        });
+        // hero gets its own stable duration
+        const heroExisting = endAtMap[HERO_ITEM_BASE.id];
+        const hero =
+            Number.isFinite(heroExisting) && heroExisting > Date.now()
+                ? new Date(heroExisting)
+                : new Date(baseNow + seededDurationMs(HERO_ITEM_BASE.id));
+        endAtMap[HERO_ITEM_BASE.id] = hero.getTime();
+        setHeroEndAt(hero.getTime());
+        saveEndAtMap(endAtMap);
         setItems(withEndAt);
     }, []);
 
@@ -337,12 +417,8 @@ export default function LandingMain() {
         };
     }, [authModal]);
 
-    const heroEndAt = useMemo(
-        () => Date.now() + 15 * 60 * 1000,
-        [],
-    );
     const heroItem = useMemo(
-        () => ({ ...HERO_ITEM_BASE, endAt: heroEndAt }),
+        () => ({ ...HERO_ITEM_BASE, endAt: heroEndAt ?? undefined }),
         [heroEndAt],
     );
     const current = heroItem ?? items[0];

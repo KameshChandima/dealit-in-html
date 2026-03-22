@@ -217,6 +217,7 @@ function QuickBidInput({
   warningText,
   tokensLeft,
   tokenCostPerBid,
+  disabled = false,
 }: {
   inputAmount: string;
   onInputChange: (value: string) => void;
@@ -225,6 +226,7 @@ function QuickBidInput({
   warningText: string;
   tokensLeft: number;
   tokenCostPerBid: number;
+  disabled?: boolean;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const infoRef = useRef<HTMLDivElement>(null);
@@ -247,13 +249,13 @@ function QuickBidInput({
   return (
     <div className="flex flex-col gap-3">
       <div
-        className={`flex w-full flex-wrap items-center gap-2 rounded-2xl border px-3 py-3 sm:flex-nowrap sm:gap-3 transition-colors duration-300 ${
+        className={`flex w-full flex-col gap-2 rounded-2xl border px-3 py-3 transition-colors duration-300 sm:flex-row sm:items-center sm:gap-3 ${
           inlineError
             ? "border-rose-400/60 bg-rose-500/10"
             : "border-slate-300 bg-slate-200/70 dark:border-white/10 dark:bg-[#0b111a]/70"
         }`}
       >
-        <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
+        <div className="flex h-12 w-full min-w-0 items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
           <span className="rounded-lg bg-[#0F828C]/15 dark:bg-white/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-emerald-300">
             LKR
           </span>
@@ -264,32 +266,36 @@ function QuickBidInput({
             value={inputAmount}
             onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter amount"
+            placeholder={disabled ? "Auction ended" : "Enter amount"}
+            disabled={disabled}
           />
         </div>
 
-        <BidButton
-          onClick={onSubmit}
-          className="h-12 w-full px-6 text-sm sm:h-14 sm:w-[200px]"
-          iconClassName="h-5 w-5 transition-transform group-hover:rotate-[-12deg]"
-        />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <BidButton
+            onClick={onSubmit}
+            className="h-12 w-full flex-1 px-4 text-sm sm:h-14 sm:w-[200px] sm:flex-none"
+            iconClassName="h-5 w-5 transition-transform group-hover:rotate-[-12deg]"
+            disabled={disabled}
+          />
 
-        <div ref={infoRef} className="relative">
-          <button
-            type="button"
-            onClick={() => setInfoOpen((open) => !open)}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-500 transition hover:border-slate-400 hover:text-slate-700 dark:border-white/10 dark:bg-black/40 dark:text-white/70 dark:hover:border-white/20 dark:hover:text-white sm:h-14 sm:w-14"
-            aria-label="Bid info"
-            aria-expanded={infoOpen}
-          >
-            <Info className="h-5 w-5" />
-          </button>
-          {infoOpen && (
-            <div className="absolute right-0 top-[110%] z-20 w-64 rounded-2xl border border-slate-300 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-[#0b111a] dark:text-white/70 p-3 text-xs shadow-2xl transition-colors duration-300">
-              Minimum bid is 1.00. Duplicate bids are rejected. Tokens are
-              consumed per bid.
-            </div>
-          )}
+          <div ref={infoRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setInfoOpen((open) => !open)}
+              className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-500 transition hover:border-slate-400 hover:text-slate-700 dark:border-white/10 dark:bg-black/40 dark:text-white/70 dark:hover:border-white/20 dark:hover:text-white sm:h-14 sm:w-14"
+              aria-label="Bid info"
+              aria-expanded={infoOpen}
+            >
+              <Info className="h-5 w-5" />
+            </button>
+            {infoOpen && (
+              <div className="absolute right-0 top-[110%] z-20 w-64 rounded-2xl border border-slate-300 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-[#0b111a] dark:text-white/70 p-3 text-xs shadow-2xl transition-colors duration-300">
+                Minimum bid is 1.00. Duplicate bids are rejected. Tokens are
+                consumed per bid.
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -388,9 +394,12 @@ export default function HeroSection({
 
   useEffect(() => {
     if (!endAt) return;
-    setNow(Date.now());
+    const timeoutId = window.setTimeout(() => setNow(Date.now()), 0);
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.clearInterval(id);
+    };
   }, [endAt]);
 
   const isEnded = useMemo(() => {
@@ -469,12 +478,11 @@ export default function HeroSection({
   }, [current.id]);
 
   useEffect(() => {
-    setImageIndex(0);
-  }, [current.id, heroImages.length]);
-
-  useEffect(() => {
-    setImageLoaded(false);
-    setImageError(false);
+    const id = window.setTimeout(() => {
+      setImageLoaded(false);
+      setImageError(false);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [heroImage]);
 
   useEffect(() => {
@@ -786,6 +794,7 @@ export default function HeroSection({
                         warningText={duplicateWarning}
                         tokensLeft={tokensLeft}
                         tokenCostPerBid={tokenCostPerBid}
+                        disabled={isEnded}
                       />
                     </div>
                   </div>
@@ -823,7 +832,7 @@ export default function HeroSection({
                       <button
                         type="button"
                         onClick={() => setDetailsOpen(true)}
-                        className="relative block h-[320px] w-full cursor-pointer bg-transparent outline-none sm:h-[380px] lg:h-[440px]"
+                        className="relative block h-[320px] w-full overflow-hidden rounded-[28px] cursor-pointer bg-transparent outline-none sm:h-[380px] lg:h-[440px]"
                         aria-label="View lot details"
                       >
                         <div className="pointer-events-none absolute inset-0">
@@ -899,19 +908,11 @@ export default function HeroSection({
                       </button>
 
                       {isEnded && (
-                        <div className="absolute inset-0 bg-black/20 backdrop-blur-[1px] z-20" />
-                      )}
-
-                      {isEnded && (
                         <div className="pointer-events-none absolute inset-0 z-30">
-                          {/* Folded corner ribbon (compact, classic) */}
-                          <div className="absolute right-0 top-0 h-16 w-16 overflow-hidden">
-                            <div className="absolute right-[-34px] top-[6px] w-[120px] -rotate-45 bg-rose-600 text-white shadow-md">
-                              <div className="flex h-7 items-center justify-center text-[9px] font-black tracking-[0.22em]">
-                                ENDED
-                              </div>
+                          <div className="absolute right-0 top-0 h-[86px] w-[86px] overflow-hidden">
+                            <div className="absolute right-[-28px] top-[20px] w-[120px] rotate-45 bg-rose-600 py-1.5 text-center text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-md">
+                              Ended
                             </div>
-                            <div className="absolute right-0 top-0 h-0 w-0 border-l-[14px] border-l-transparent border-b-[14px] border-b-rose-800/70" />
                           </div>
                         </div>
                       )}

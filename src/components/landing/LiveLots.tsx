@@ -30,12 +30,80 @@ const BRAND_POOL = [
     "Canon",
 ];
 
-function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
+const END_AT_MAP_KEY = "dealit.endAtById";
+const END_AT_BASE_KEY = "dealit.endAtBase";
+const MAX_DURATION_MS = 3 * 24 * 60 * 60_000;
+
+function loadEndAtMap(): Record<string, number> {
+    if (typeof window === "undefined") return {};
+    try {
+        const raw = window.localStorage.getItem(END_AT_MAP_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+function saveEndAtMap(map: Record<string, number>) {
+    if (typeof window === "undefined") return;
+    try {
+        window.localStorage.setItem(END_AT_MAP_KEY, JSON.stringify(map));
+    } catch {
+        // ignore write errors
+    }
+}
+
+function getStableBaseNow() {
+    if (typeof window === "undefined") return Date.now();
+    const raw = window.localStorage.getItem(END_AT_BASE_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) {
+        if (parsed + MAX_DURATION_MS > Date.now()) return parsed;
+    }
+    const now = Date.now();
+    try {
+        window.localStorage.setItem(END_AT_BASE_KEY, String(now));
+    } catch {
+        // ignore write errors
+    }
+    return now;
+}
+
+function seededDurationMs(id: string) {
+    const options = [
+        15 * 60_000,
+        20 * 60_000,
+        60 * 60_000,
+        5 * 60 * 60_000,
+        12 * 60 * 60_000,
+        24 * 60 * 60_000,
+        3 * 24 * 60 * 60_000,
+    ];
+    const seed = Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0);
+    return options[seed % options.length];
+}
+
+function getOrCreateEndAt(
+    id: string,
+    baseNow: number,
+    map: Record<string, number>,
+) {
+    const existing = map[id];
+    if (Number.isFinite(existing) && existing > Date.now()) {
+        return new Date(existing);
+    }
+    const next = new Date(baseNow + seededDurationMs(id));
+    map[id] = next.getTime();
+    return next;
+}
+
+function createGalleryProducts(items: Item[], now: number, map: Record<string, number>): GalleryProduct[] {
     const base = items.map((item, index) => ({
         ...item,
         status: STATUS_POOL[index % STATUS_POOL.length],
         condition: CONDITIONS[index % CONDITIONS.length],
-        endAt: item.endAt ?? new Date(now + (20 + index * 5) * 60_000),
+        endAt: item.endAt ?? getOrCreateEndAt(item.id, now, map),
     }));
 
     const generated: GalleryProduct[] = Array.from({ length: 60 }).map((_, i) => {
@@ -59,7 +127,7 @@ function createGalleryProducts(items: Item[], now: number): GalleryProduct[] {
                 items[i % items.length]?.images ??
                 [items[i % items.length]?.image ?? items[0]?.image ?? ""],
             tag: status,
-            endAt: new Date(now + (15 + (i % 50)) * 60_000),
+            endAt: getOrCreateEndAt(id, now, map),
             status,
             condition,
         };
@@ -86,14 +154,17 @@ export default function LiveLots({
     const [modalItems, setModalItems] = useState<Item[]>(items);
     const [galleryOpen, setGalleryOpen] = useState(false);
     const viewAllRef = useRef<HTMLButtonElement>(null);
-    const galleryItems = useMemo(
-        () => (seedNow ? createGalleryProducts(items, seedNow) : []),
-        [items, seedNow],
-    );
+    const galleryItems = useMemo(() => {
+        if (!seedNow) return [];
+        const map = loadEndAtMap();
+        const next = createGalleryProducts(items, seedNow, map);
+        saveEndAtMap(map);
+        return next;
+    }, [items, seedNow]);
 
     useEffect(() => {
         const tick = window.setTimeout(() => {
-            setSeedNow(Date.now());
+            setSeedNow(getStableBaseNow());
         }, 0);
         return () => window.clearTimeout(tick);
     }, []);

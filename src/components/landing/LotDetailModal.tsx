@@ -216,17 +216,12 @@ export default function LotDetailModal({
     return 8 + (seed % 25);
   }, [item.id]);
 
-  const [bidAmount, setBidAmount] = useState<number>(
-    () => item.prefillBidAmount ?? currentBid,
-  );
+  const [bidAmount, setBidAmount] = useState<number>(0);
 
   useEffect(() => {
-    const id = setTimeout(
-      () => setBidAmount(item.prefillBidAmount ?? currentBid),
-      0,
-    );
+    const id = setTimeout(() => setBidAmount(0), 0);
     return () => clearTimeout(id);
-  }, [item.id, item.prefillBidAmount, currentBid, increment]);
+  }, [item.id]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -249,11 +244,11 @@ export default function LotDetailModal({
   useEffect(() => {
     if (isOpen) return;
     const id = setTimeout(() => {
-      setBidAmount(item.prefillBidAmount ?? currentBid);
+      setBidAmount(0);
       setToast(null);
     }, 0);
     return () => clearTimeout(id);
-  }, [isOpen, item.prefillBidAmount, currentBid]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -416,6 +411,11 @@ export default function LotDetailModal({
               <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">
                 {item.title}
               </h2>
+              {item.subtitle && (
+                <p className="mt-1 text-xs font-semibold text-gray-600 dark:text-white/60">
+                  {item.subtitle}
+                </p>
+              )}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:text-slate-200">
                   <Eye className="h-3.5 w-3.5" />
@@ -534,6 +534,15 @@ export default function LotDetailModal({
                 {/* Scrollable panel — themed scrollbar, only this scrolls */}
                 <div className="lot-panel-scroll flex-1 min-h-0 overflow-y-auto rounded-2xl border-2 border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
                   <div className="space-y-4 animate-[fadeIn_200ms_ease-out]">
+                    <div className="rounded-2xl border border-slate-200/70 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.03] p-4">
+                      <div className="text-sm font-bold text-gray-900 dark:text-white mb-2">
+                        About This Lot
+                      </div>
+                      <p className="text-sm text-gray-600 dark:text-white/60 leading-relaxed">
+                        {item.description ??
+                          "Premium authenticated collectible in excellent condition. Place your bid and secure this verified lot."}
+                      </p>
+                    </div>
                     {/* Market Price Card */}
                     <div className="rounded-2xl border border-[#0F828C]/30 bg-gradient-to-br from-[#0F828C]/25 via-[#0F828C]/15 to-[#78B9B5]/20 dark:border-[#78B9B5]/50 dark:bg-slate-800/70 p-4">
                       <div className="flex items-center justify-between">
