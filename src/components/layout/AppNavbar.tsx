@@ -281,6 +281,7 @@ function NotificationPanel({
   isOpen,
   onClose,
   onOpenAll,
+  onOpenNotification,
   notifications,
   onMarkAsRead,
   onMarkAllAsRead,
@@ -290,6 +291,7 @@ function NotificationPanel({
   isOpen: boolean;
   onClose: () => void;
   onOpenAll: () => void;
+  onOpenNotification: (notification: NotificationType) => void;
   notifications: NotificationType[];
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
@@ -417,10 +419,14 @@ function NotificationPanel({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <Link
-                      href={notification.link}
-                      onClick={onClose}
-                      className="block"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onMarkAsRead(notification.id);
+                        onClose();
+                        onOpenNotification(notification);
+                      }}
+                      className="block w-full text-left"
                     >
                       <p
                         className={cx(
@@ -438,7 +444,7 @@ function NotificationPanel({
                       <p className="mt-1 text-[10px] text-gray-400 dark:text-white/30">
                         {notification.time}
                       </p>
-                    </Link>
+                    </button>
                   </div>
 
                   <div className="flex shrink-0 flex-col gap-1 opacity-0 transition group-hover:opacity-100">
@@ -1138,12 +1144,14 @@ export default function AppNavbar() {
   const [guestNotifications, setGuestNotifications] = useState(
     initialGuestNotifications,
   );
+  const [activeNotification, setActiveNotification] = useState<NotificationType | null>(null);
   const [profile, setProfile] = useState<UserProfile>(mockUser);
 
   const activeNav: NavItem[] = authed ? authedNav : guestNav;
   const activeNotifications = authed ? notifications : guestNotifications;
   const setActiveNotifications: Dispatch<SetStateAction<NotificationType[]>> =
     authed ? setNotifications : setGuestNotifications;
+  const [notificationPanelMode, setNotificationPanelMode] = useState<"list" | "detail">("list");
   const showSearch = true;
   const isLanding = pathname === "/landing";
 
@@ -1459,7 +1467,15 @@ export default function AppNavbar() {
     setLandingPopup(null);
   };
   const openNotificationsPopup = () => {
+    setActiveNotification(null);
     setLandingPopup("notifications");
+    setNotificationsOpen(false);
+    setProfileOpen(false);
+  };
+
+  const openNotificationDetails = (notification: NotificationType) => {
+    setActiveNotification(notification);
+    setNotificationsOpen(false);
     setNotificationsOpen(false);
     setProfileOpen(false);
   };
@@ -1719,6 +1735,7 @@ export default function AppNavbar() {
                   isOpen={notificationsOpen}
                   onClose={() => setNotificationsOpen(false)}
                   onOpenAll={openNotificationsPopup}
+                  onOpenNotification={openNotificationDetails}
                   notifications={activeNotifications}
                   onMarkAsRead={handleMarkAsRead}
                   onMarkAllAsRead={handleMarkAllAsRead}
@@ -2253,13 +2270,44 @@ export default function AppNavbar() {
       {landingPopupConfig && (
         <SimpleModal
           isOpen={!!landingPopup}
-          onClose={() => setLandingPopup(null)}
+          onClose={() => {
+            setLandingPopup(null);
+            setActiveNotification(null);
+          }}
           title={landingPopupConfig.title}
           subtitle={landingPopupConfig.subtitle}
         >
           {landingPopup === "notifications" ? (
             <div className="space-y-3">
-              {activeNotifications.length === 0 ? (
+              {activeNotification ? (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                        {activeNotification.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-slate-500 dark:text-white/50">
+                        {activeNotification.time}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveNotification(null)}
+                      className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:text-white/70 dark:hover:bg-white/10"
+                    >
+                      Back
+                    </button>
+                  </div>
+                  <p className="mt-3 text-sm text-slate-700 dark:text-white/70">
+                    {activeNotification.message}
+                  </p>
+                  {activeNotification.link && (
+                    <p className="mt-3 text-xs text-slate-500 dark:text-white/50">
+                      Action: {activeNotification.link}
+                    </p>
+                  )}
+                </div>
+              ) : activeNotifications.length === 0 ? (
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-white/10 dark:bg-white/[0.03] dark:text-white/70">
                   No notifications yet.
                 </div>
@@ -2268,9 +2316,11 @@ export default function AppNavbar() {
                   {activeNotifications.map((n) => {
                     const IconComponent = n.icon;
                     return (
-                      <div
+                      <button
                         key={n.id}
-                        className="flex gap-3 p-4 bg-white/80 dark:bg-white/[0.02]"
+                        type="button"
+                        onClick={() => openNotificationDetails(n)}
+                        className="flex w-full gap-3 p-4 text-left bg-white/80 dark:bg-white/[0.02] hover:bg-slate-100 dark:hover:bg-white/5"
                       >
                         <div
                           className={cx(
@@ -2291,7 +2341,7 @@ export default function AppNavbar() {
                             {n.time}
                           </p>
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -2343,6 +2393,48 @@ export default function AppNavbar() {
           </div>
         </div>
       </SimpleModal>
+
+      {activeNotification && (
+        <SimpleModal
+          isOpen={!!activeNotification}
+          onClose={() => setActiveNotification(null)}
+          title={activeNotification.title}
+        >
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
+              <div
+                className={cx(
+                  "grid h-12 w-12 shrink-0 place-items-center rounded-xl border",
+                  colorMap[activeNotification.color],
+                )}
+              >
+                <activeNotification.icon className="h-6 w-6" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-slate-700 dark:text-white/70">
+                  {activeNotification.message}
+                </p>
+                <p className="mt-2 text-xs text-slate-500 dark:text-white/50">
+                  {activeNotification.time}
+                </p>
+              </div>
+            </div>
+            {activeNotification.link && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.02]">
+                <p className="text-xs font-medium text-slate-600 dark:text-white/60">
+                  Related Link
+                </p>
+                <Link
+                  href={activeNotification.link}
+                  className="mt-1 block text-sm text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
+                >
+                  {activeNotification.link}
+                </Link>
+              </div>
+            )}
+          </div>
+        </SimpleModal>
+      )}
 
       <style jsx global>{`
         @keyframes fadeIn {

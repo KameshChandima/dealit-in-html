@@ -179,31 +179,51 @@ function usersReducer(state: User[], action: UserAction): User[] {
 
 const TONE_CONFIG: Record<
   string,
-  { badge: string; glow: string; label: string; gradient: string }
+  {
+    badge: string;
+    glow: string;
+    label: string;
+    gradient: string;
+    badgeDark: string;
+    glowDark: string;
+    gradientDark: string;
+  }
 > = {
   bronze: {
     badge: "#cd7f32",
     glow: "rgba(205,127,50,0.25)",
     label: "Bronze",
     gradient: "linear-gradient(135deg, #3d2a10, #1e1407)",
+    badgeDark: "#d4a574",
+    glowDark: "rgba(212,165,116,0.3)",
+    gradientDark: "linear-gradient(135deg, #4a3520, #2a1c10)",
   },
   silver: {
     badge: "#a8b8c8",
     glow: "rgba(168,184,200,0.2)",
     label: "Silver",
     gradient: "linear-gradient(135deg, #1e2530, #111820)",
+    badgeDark: "#c0d1e0",
+    glowDark: "rgba(192,209,224,0.25)",
+    gradientDark: "linear-gradient(135deg, #2a3440, #1a2330)",
   },
   gold: {
     badge: "#f0c040",
     glow: "rgba(240,192,64,0.25)",
     label: "Gold",
     gradient: "linear-gradient(135deg, #3a2c08, #1c1504)",
+    badgeDark: "#ffd700",
+    glowDark: "rgba(255,215,0,0.3)",
+    gradientDark: "linear-gradient(135deg, #4a3c18, #2c2514)",
   },
   diamond: {
     badge: "#60c8f0",
     glow: "rgba(96,200,240,0.25)",
     label: "Diamond",
     gradient: "linear-gradient(135deg, #0a1e30, #040e18)",
+    badgeDark: "#87ceeb",
+    glowDark: "rgba(135,206,235,0.3)",
+    gradientDark: "linear-gradient(135deg, #1a2e40, #0c1e28)",
   },
 };
 
@@ -237,6 +257,21 @@ export default function WalletCouponPanel({
     kind: "success" | "error";
     message: string;
   } | null>(null);
+
+  // Theme detection
+  const [isDark, setIsDark] = useState(true);
+  useEffect(() => {
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    checkTheme();
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   const currentUser = useMemo(
     () => users.find((u) => u.phoneNumber === CURRENT_USER_PHONE) ?? users[0],
@@ -494,18 +529,29 @@ export default function WalletCouponPanel({
                   className="wp-dp"
                   style={
                     {
-                      "--tc-grad":
-                        TONE_CONFIG[actionCoupon.tone]?.gradient ??
-                        TONE_CONFIG.silver.gradient,
-                      "--tc-badge":
-                        TONE_CONFIG[actionCoupon.tone]?.badge ?? "#a8b8c8",
+                      "--tc-grad": isDark
+                        ? (TONE_CONFIG[actionCoupon.tone]?.gradientDark ??
+                          TONE_CONFIG.silver.gradientDark)
+                        : (TONE_CONFIG[actionCoupon.tone]?.gradient ??
+                          TONE_CONFIG.silver.gradient),
+                      "--tc-badge": isDark
+                        ? (TONE_CONFIG[actionCoupon.tone]?.badgeDark ??
+                          TONE_CONFIG.silver.badgeDark)
+                        : (TONE_CONFIG[actionCoupon.tone]?.badge ??
+                          TONE_CONFIG.silver.badge),
                     } as CSSProperties
                   }
                 >
                   <div>
                     <p
                       className="wp-dp-tier"
-                      style={{ color: TONE_CONFIG[actionCoupon.tone]?.badge }}
+                      style={{
+                        color: isDark
+                          ? (TONE_CONFIG[actionCoupon.tone]?.badgeDark ??
+                            TONE_CONFIG.silver.badgeDark)
+                          : (TONE_CONFIG[actionCoupon.tone]?.badge ??
+                            TONE_CONFIG.silver.badge),
+                      }}
                     >
                       {TONE_CONFIG[actionCoupon.tone]?.label}
                     </p>
@@ -515,7 +561,13 @@ export default function WalletCouponPanel({
                   <div className="wp-dp-right">
                     <span
                       className="wp-dp-tokens"
-                      style={{ color: TONE_CONFIG[actionCoupon.tone]?.badge }}
+                      style={{
+                        color: isDark
+                          ? (TONE_CONFIG[actionCoupon.tone]?.badgeDark ??
+                            TONE_CONFIG.silver.badgeDark)
+                          : (TONE_CONFIG[actionCoupon.tone]?.badge ??
+                            TONE_CONFIG.silver.badge),
+                      }}
                     >
                       {actionCoupon.tokens.toLocaleString()}
                     </span>
@@ -668,9 +720,9 @@ export default function WalletCouponPanel({
                         className="wp-card"
                         style={
                           {
-                            "--tc-grad": tc.gradient,
-                            "--tc-badge": tc.badge,
-                            "--tc-glow": tc.glow,
+                            "--tc-grad": isDark ? tc.gradientDark : tc.gradient,
+                            "--tc-badge": isDark ? tc.badgeDark : tc.badge,
+                            "--tc-glow": isDark ? tc.glowDark : tc.glow,
                           } as CSSProperties
                         }
                       >
@@ -678,7 +730,7 @@ export default function WalletCouponPanel({
                           <div className="wp-card-tier-row">
                             <span
                               className="wp-card-tier"
-                              style={{ color: tc.badge }}
+                              style={{ color: isDark ? tc.badgeDark : tc.badge }}
                             >
                               {tc.label}
                             </span>
@@ -692,7 +744,7 @@ export default function WalletCouponPanel({
                           <div>
                             <p
                               className="wp-card-tokens"
-                              style={{ color: tc.badge }}
+                              style={{ color: isDark ? tc.badgeDark : tc.badge }}
                             >
                               {c.tokens.toLocaleString()}{" "}
                               <span
@@ -752,7 +804,7 @@ export default function WalletCouponPanel({
                       <div key={c.id} className="wp-used">
                         <span
                           className="wp-used-dot"
-                          style={{ background: tc.badge }}
+                          style={{ background: isDark ? tc.badgeDark : tc.badge }}
                         />
                         <div className="wp-used-info">
                           <p className="wp-used-name">{c.packageName}</p>

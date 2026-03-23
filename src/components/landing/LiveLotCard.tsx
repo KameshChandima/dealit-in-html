@@ -477,7 +477,7 @@ export default function LiveLotCard({
                   }
                 }}
                 className={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 pl-14 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-white/10 dark:bg-[#0f1627] dark:text-white dark:disabled:bg-white/5 dark:disabled:text-white/40 ${mobileCompact ? "text-xs" : ""}`}
-                placeholder="Enter LKR amount"
+                placeholder="Enter amount"
                 inputMode="numeric"
                 aria-label={`Enter bid amount for ${item.title}`}
                 disabled={isEndedOverall}
