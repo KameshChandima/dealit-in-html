@@ -397,12 +397,12 @@ export default function LotDetailModal({
       />
 
       <div
-        className="fixed inset-4 z-[10000] flex items-center justify-center pointer-events-none"
+        className="fixed inset-2 z-[10000] flex items-center justify-center pointer-events-none sm:inset-4"
         onClick={onCloseAction}
       >
         <div
-          className="relative w-full max-w-6xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_50px_200px_rgba(15,23,42,0.15)] dark:border-slate-200/10 dark:bg-slate-900 dark:shadow-[0_50px_200px_rgba(0,0,0,0.6)] pointer-events-auto animate-[modalIn_250ms_ease-out] transition-colors duration-300 flex flex-col"
-          style={{ height: "min(calc(100vh - 32px), 820px)" }}
+          className="relative w-full max-w-[calc(100vw-16px)] sm:max-w-6xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_50px_200px_rgba(15,23,42,0.15)] dark:border-slate-200/10 dark:bg-slate-900 dark:shadow-[0_50px_200px_rgba(0,0,0,0.6)] pointer-events-auto animate-[modalIn_250ms_ease-out] transition-colors duration-300 flex flex-col"
+          style={{ maxHeight: "calc(100vh - 24px)", height: "min(calc(100vh - 32px), 820px)" }}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="pointer-events-none absolute inset-0 overflow-hidden">

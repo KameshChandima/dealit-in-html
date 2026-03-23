@@ -941,6 +941,14 @@ export default function WalletCouponPanel({
           width: 100%;
           margin: 0 auto;
           position: relative;
+          max-height: calc(100vh - 92px);
+          overflow-y: auto;
+        }
+
+        @media (max-width: 640px) {
+          .wp-root {
+            max-height: calc(100vh - 72px);
+          }
         }
 
         :global(.dark) .wp-root {
