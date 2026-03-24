@@ -546,7 +546,7 @@ function WalletPanel({
       />
       <div
         ref={panelRef}
-        className="fixed inset-x-2 top-[72px] z-[60] w-[calc(100vw-1.5rem)] max-w-[780px] translate-x-0 md:translate-x-0 md:left-auto md:right-0 md:top-full md:mt-2 md:w-[780px] md:max-w-none overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out]"
+        className="fixed inset-x-2 top-[72px] z-[60] w-[calc(100vw-16px)] max-w-[calc(100vw-16px)] sm:w-auto sm:max-w-[780px] md:translate-x-0 md:left-auto md:right-0 md:top-full md:mt-2 md:w-[780px] md:max-w-none overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_20px_70px_rgba(0,0,0,0.15)] dark:border-white/10 dark:bg-[#0c1220] dark:shadow-[0_20px_70px_rgba(0,0,0,0.6)] animate-[dropdownIn_200ms_ease-out]"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
