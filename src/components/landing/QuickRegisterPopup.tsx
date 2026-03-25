@@ -18,10 +18,17 @@ export default function QuickRegisterPopup({
   onSwitchLoginAction,
   onSwitchSignupAction,
 }: QuickRegisterPopupProps) {
+  const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
   const [touched, setTouched] = useState(false);
+
+  const nameError = useMemo(() => {
+    if (!touched) return "";
+    if (name.trim().length < 2) return "Please enter your name";
+    return "";
+  }, [name, touched]);
 
   const mobileError = useMemo(() => {
     if (!touched) return "";
@@ -31,8 +38,9 @@ export default function QuickRegisterPopup({
   }, [mobile, touched]);
 
   const formValid = useMemo(
-    () => mobile.replace(/\D/g, "").length === 10,
-    [mobile],
+    () =>
+      name.trim().length >= 2 && mobile.replace(/\D/g, "").length === 10,
+    [name, mobile],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -117,6 +125,23 @@ export default function QuickRegisterPopup({
           className={`qp-form ${shake ? "qp-shake" : ""}`}
           onSubmit={handleSubmit}
         >
+          <label className="qp-field">
+            <span className="qp-field-label">Your Name</span>
+            <div className={`qp-input-wrap ${nameError ? "is-error" : ""}`}>
+              <div className="qp-input-glow" />
+              <div className="qp-input-box">
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onBlur={() => setTouched(true)}
+                  placeholder="Enter your name"
+                  className="qp-input"
+                />
+              </div>
+            </div>
+            {nameError && <span className="qp-err">{nameError}</span>}
+          </label>
+
           <label className="qp-field">
             <span className="qp-field-label">Mobile Number</span>
             <div className={`qp-input-wrap ${mobileError ? "is-error" : ""}`}>

@@ -191,23 +191,43 @@ export default function LiveLots({
     useEffect(() => {
         if (typeof window === "undefined") return;
         const handleOpenLotDetail = (event: Event) => {
-            const detail = (event as CustomEvent).detail as Item | undefined;
+            const detail = (event as CustomEvent).detail as Item | { lotId: string; userWon?: boolean } | undefined;
             if (!detail) return;
-            const normalized: Item = {
-                ...detail,
-                subtitle: detail.subtitle ?? "",
-                price: detail.price ?? "LKR 0",
-                tag: detail.tag ?? "Featured",
-                brand: detail.brand ?? "Other",
-                category: detail.category ?? "Watches",
-                image: detail.image ?? items[0]?.image ?? "",
-                images:
-                    detail.images?.length
-                        ? detail.images
-                        : [detail.image ?? items[0]?.image ?? ""],
-                endAt: detail.endAt ?? new Date(Date.now() + 30 * 60_000),
-                prefillBidAmount: detail.prefillBidAmount,
-            };
+            
+            let normalized: Item;
+            if ('lotId' in detail) {
+                // Create mock item from notification
+                const lotId = detail.lotId;
+                normalized = {
+                    id: lotId,
+                    title: `Lot ${lotId}`,
+                    subtitle: "From notification",
+                    price: "LKR 1,000,000",
+                    tag: "Hot",
+                    brand: "Brand",
+                    category: "Watches",
+                    image: "https://placehold.co/400x300?text=Lot+Image",
+                    images: ["https://placehold.co/400x300?text=Lot+Image"],
+                    endAt: new Date(Date.now() - 1000), // Already ended
+                    userWon: detail.userWon,
+                };
+            } else {
+                normalized = {
+                    ...detail,
+                    subtitle: detail.subtitle ?? "",
+                    price: detail.price ?? "LKR 0",
+                    tag: detail.tag ?? "Featured",
+                    brand: detail.brand ?? "Other",
+                    category: detail.category ?? "Watches",
+                    image: detail.image ?? items[0]?.image ?? "",
+                    images:
+                        detail.images?.length
+                            ? detail.images
+                            : [detail.image ?? items[0]?.image ?? ""],
+                    endAt: detail.endAt ?? new Date(Date.now() + 30 * 60_000),
+                    prefillBidAmount: detail.prefillBidAmount,
+                };
+            }
             setModalItems([normalized]);
             setModalIndex(0);
             setModalOpen(true);

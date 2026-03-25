@@ -1759,36 +1759,59 @@ export default function WalletCouponPanel({
           }
         }
 
-        /* RESPONSIVE */
         @media (max-width: 640px) {
           .wp-hero {
-            padding: 18px;
+            padding: 16px;
             flex-direction: column;
             align-items: flex-start;
-            gap: 16px;
+            gap: 14px;
           }
           .wp-hero-stats {
             width: 100%;
+            flex-wrap: wrap;
+            gap: 8px;
           }
           .wp-stat {
-            padding: 10px 12px;
+            padding: 8px 10px;
+            flex: 1;
+            min-width: 0;
           }
           .wp-stat-value {
-            font-size: 1.2rem;
+            font-size: 1.1rem;
+          }
+          .wp-stat-unit {
+            font-size: 0.6rem;
+          }
+          .wp-stat-sub {
+            font-size: 0.55rem;
           }
           .wp-hero-buy {
             width: 100%;
             justify-content: center;
             margin: 0;
+            padding: 8px 16px;
+            font-size: 0.75rem;
           }
           .wp-tabbar-wrap {
-            padding: 14px 18px 0;
+            padding: 12px 16px 0;
+          }
+          .wp-tabs {
+            padding: 4px 4px 0;
+          }
+          .wp-tab {
+            padding: 9px 20px 12px;
+            font-size: 0.75rem;
           }
           .wp-body {
-            padding: 18px;
+            padding: 16px;
           }
           .wp-grid {
             grid-template-columns: 1fr;
+            gap: 10px;
+          }
+          .wp-root {
+            max-width: none;
+            max-height: calc(100vh - 80px);
           }
         }
       `}</style>

@@ -22,9 +22,10 @@ export default function SignupPopup({
   const [lastName, setLastName] = useState("");
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmChecked, setConfirmChecked] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showMobile, setShowMobile] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
   const [touched, setTouched] = useState({
@@ -57,16 +58,16 @@ export default function SignupPopup({
 
   const confirmError = useMemo(() => {
     if (!touched.confirm) return "";
-    if (!confirmChecked) return "Please confirm your password";
+    if (password !== confirmPassword) return "Passwords do not match";
     return "";
-  }, [confirmChecked, touched.confirm]);
+  }, [password, confirmPassword, touched.confirm]);
 
   const formValid =
     firstName.trim().length >= 2 &&
     lastName.trim().length >= 2 &&
     mobile.replace(/\D/g, "").length === 10 &&
     password.length >= 8 &&
-    confirmChecked;
+    password === confirmPassword;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,23 +247,33 @@ export default function SignupPopup({
             {passwordError && <span className="ca-err">{passwordError}</span>}
           </label>
 
-          {/* Confirm password checkbox */}
-          <div className="ca-confirm-row">
-            <label className="ca-confirm-label">
-              <input
-                type="checkbox"
-                checked={confirmChecked}
-                onChange={(e) => setConfirmChecked(e.target.checked)}
-                onBlur={() => setTouched((p) => ({ ...p, confirm: true }))}
-                className="ca-check-native"
-              />
-              <span className="ca-check-box" />
-              <span className="ca-confirm-text">Confirm Password</span>
-            </label>
-            {confirmError && (
-              <span className="ca-err ca-err-inline">{confirmError}</span>
-            )}
-          </div>
+          {/* Confirm Password */}
+          <label className="ca-field">
+            <span className="ca-label">Confirm Password</span>
+            <div className={`ca-input-wrap ${confirmError ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <Lock size={16} className="ca-icon" />
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, confirm: true }))}
+                  placeholder="Re enter the password to confirm"
+                  className="ca-input"
+                />
+                <button
+                  type="button"
+                  className="ca-eye"
+                  onClick={() => setShowConfirmPassword((p) => !p)}
+                  aria-label="Toggle confirm password visibility"
+                >
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+            {confirmError && <span className="ca-err">{confirmError}</span>}
+          </label>
 
           {/* Submit */}
           <button

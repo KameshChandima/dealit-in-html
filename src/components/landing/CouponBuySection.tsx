@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef, useState } from "react";
 import { COUPON_PACKAGES, type CouponPackage } from "@/data/couponPackages";
 import { isLoggedIn } from "@/lib/api";
 
@@ -13,27 +12,6 @@ function toneClass(tone: CouponPackage["tone"]) {
 }
 
 export default function CouponBuySection() {
-  const carouselRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const scrollToIndex = (idx: number) => {
-    const el = carouselRef.current;
-    if (!el) return;
-    const clamped = Math.max(0, Math.min(COUPON_PACKAGES.length - 1, idx));
-    const card = el.children.item(clamped) as HTMLElement | null;
-    if (!card) return;
-    const targetLeft = card.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
-    const maxLeft = el.scrollWidth - el.clientWidth;
-    const nextLeft = Math.max(0, Math.min(maxLeft, targetLeft));
-    el.scrollTo({ left: nextLeft, behavior: "smooth" });
-    setActiveIndex(clamped);
-  };
-
-  const scrollCoupons = (dir: "left" | "right") => {
-    const next = dir === "left" ? activeIndex - 1 : activeIndex + 1;
-    scrollToIndex(next);
-  };
-
   return (
     <section className="coupon-buy-root">
       <div className="coupon-buy-head">
@@ -42,86 +20,44 @@ export default function CouponBuySection() {
         <p>Choose one of the 4 coupon types and load your wallet for bidding.</p>
       </div>
 
-      <div className="coupon-carousel-wrap">
-        <button type="button" className="coupon-nav" onClick={() => scrollCoupons("left")} aria-label="Previous coupon">
-          ‹
-        </button>
+      <div className="coupon-grid-wrap">
+        {COUPON_PACKAGES.map((pkg) => (
+          <article key={pkg.id} className={`coupon-card ${toneClass(pkg.tone)}`}>
+            <span className="coupon-accent" />
 
-        <div
-          className="coupon-carousel"
-          ref={carouselRef}
-          onScroll={() => {
-            const el = carouselRef.current;
-            if (!el) return;
-            const center = el.scrollLeft + el.clientWidth / 2;
-            let nearest = 0;
-            let nearestDist = Number.POSITIVE_INFINITY;
-            Array.from(el.children).forEach((child, idx) => {
-              const node = child as HTMLElement;
-              const nodeCenter = node.offsetLeft + node.clientWidth / 2;
-              const dist = Math.abs(nodeCenter - center);
-              if (dist < nearestDist) {
-                nearestDist = dist;
-                nearest = idx;
-              }
-            });
-            if (nearest !== activeIndex) setActiveIndex(nearest);
-          }}
-        >
-          {COUPON_PACKAGES.map((pkg) => (
-            <article key={pkg.id} className={`coupon-card ${toneClass(pkg.tone)}`}>
-              <span className="coupon-accent" />
-
-              <div className="coupon-main">
-                <div className="coupon-meta-row">
-                  <span className="coupon-tier">{pkg.tier}</span>
-                  {pkg.badge && <span className="coupon-badge">{pkg.badge}</span>}
-                </div>
-
-                <p className="coupon-title">{pkg.name}</p>
-                <p className="coupon-sub">{pkg.offerText}</p>
-                <p className="coupon-token">{pkg.tokens.toLocaleString("en-US")} TOKENS</p>
-                <p className="coupon-price">{formatLkr(pkg.lkr)}</p>
-
-                <button
-                  type="button"
-                  className="coupon-buy-btn"
-                  onClick={() => {
-                    if (typeof window !== "undefined") {
-                      if (isLoggedIn()) {
-                        window.dispatchEvent(new CustomEvent("open-wallet-popup"));
-                      } else {
-                        window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "login" } }));
-                      }
-                    }
-                  }}
-                >
-                  Buy Coupon
-                </button>
+            <div className="coupon-main">
+              <div className="coupon-meta-row">
+                <span className="coupon-tier">{pkg.tier}</span>
+                {pkg.badge && <span className="coupon-badge">{pkg.badge}</span>}
               </div>
 
-              <aside className="coupon-stub" aria-hidden="true">
-                <p className="coupon-stub-tier">{pkg.tier}</p>
-                <div className="coupon-stub-barcode" />
-              </aside>
-            </article>
-          ))}
-        </div>
+              <p className="coupon-title">{pkg.name}</p>
+              <p className="coupon-sub">{pkg.offerText}</p>
+              <p className="coupon-token">{pkg.tokens.toLocaleString("en-US")} TOKENS</p>
+              <p className="coupon-price">{formatLkr(pkg.lkr)}</p>
 
-        <button type="button" className="coupon-nav" onClick={() => scrollCoupons("right")} aria-label="Next coupon">
-          ›
-        </button>
-      </div>
+              <button
+                type="button"
+                className="coupon-buy-btn"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    if (isLoggedIn()) {
+                      window.dispatchEvent(new CustomEvent("open-wallet-popup"));
+                    } else {
+                      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "login" } }));
+                    }
+                  }
+                }}
+              >
+                Buy Coupon
+              </button>
+            </div>
 
-      <div className="coupon-dots" aria-label="Coupon carousel indicators">
-        {COUPON_PACKAGES.map((pkg, idx) => (
-          <button
-            key={pkg.id}
-            type="button"
-            className={idx === activeIndex ? "coupon-dot active" : "coupon-dot"}
-            onClick={() => scrollToIndex(idx)}
-            aria-label={`Go to ${pkg.name}`}
-          />
+            <aside className="coupon-stub" aria-hidden="true">
+              <p className="coupon-stub-tier">{pkg.tier}</p>
+              <div className="coupon-stub-barcode" />
+            </aside>
+          </article>
         ))}
       </div>
 
@@ -160,41 +96,14 @@ export default function CouponBuySection() {
           text-transform: uppercase;
         }
 
-        .coupon-carousel-wrap {
+        .coupon-grid-wrap {
           margin-top: 18px;
           display: grid;
-          grid-template-columns: 40px minmax(0, 1fr) 40px;
-          gap: 10px;
-          align-items: center;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 16px;
         }
-        .coupon-nav {
-          border: 1px solid var(--nav-border);
-          background: var(--nav-bg);
-          color: var(--nav-text);
-          border-radius: 999px;
-          width: 34px;
-          height: 34px;
-          font-size: 1.4rem;
-          line-height: 1;
-          cursor: pointer;
-        }
-
-        .coupon-carousel {
-          display: flex;
-          gap: 14px;
-          overflow-x: auto;
-          scroll-snap-type: x mandatory;
-          overscroll-behavior-x: contain;
-          scroll-padding-left: 11%;
-          scroll-padding-right: 11%;
-          padding: 2px 11%;
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-        .coupon-carousel::-webkit-scrollbar { display: none; }
 
         .coupon-card {
-          flex: 0 0 78%;
           display: grid;
           grid-template-columns: minmax(0, 7fr) minmax(110px, 3fr);
           position: relative;
@@ -202,7 +111,6 @@ export default function CouponBuySection() {
           overflow: hidden;
           box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
           transition: transform 180ms ease, box-shadow 180ms ease;
-          scroll-snap-align: center;
         }
         .coupon-card:hover {
           transform: translateY(-3px);
@@ -350,25 +258,6 @@ export default function CouponBuySection() {
         .tone-gold .coupon-accent { background: #facc15; }
         .tone-diamond .coupon-accent { background: linear-gradient(180deg, #60a5fa, #7c3aed); }
 
-        .coupon-dots {
-          margin-top: 12px;
-          display: flex;
-          justify-content: center;
-          gap: 8px;
-        }
-        .coupon-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 999px;
-          border: none;
-          background: #cbd5e1;
-          cursor: pointer;
-        }
-        .coupon-dot.active {
-          width: 22px;
-          background: #00c6ae;
-        }
-
         :global(.dark) .coupon-buy-root {
           --root-bg: #0b1322;
           --root-border: rgba(148, 163, 184, 0.28);
@@ -407,27 +296,19 @@ export default function CouponBuySection() {
         }
 
         @media (max-width: 1200px) {
-          .coupon-card { flex-basis: 84%; }
-          .coupon-carousel {
-            padding-left: 8%;
-            padding-right: 8%;
-            scroll-padding-left: 8%;
-            scroll-padding-right: 8%;
+          .coupon-grid-wrap {
+            grid-template-columns: repeat(2, 1fr);
           }
         }
         @media (max-width: 700px) {
-          .coupon-carousel-wrap { grid-template-columns: minmax(0, 1fr); }
-          .coupon-nav { display: none; }
+          .coupon-grid-wrap {
+            grid-template-columns: 1fr;
+            gap: 12px;
+          }
           .coupon-card {
-            flex-basis: 100%;
             grid-template-columns: minmax(0, 7fr) minmax(100px, 3fr);
           }
-          .coupon-carousel {
-            padding-left: 0;
-            padding-right: 0;
-            scroll-padding-left: 0;
-            scroll-padding-right: 0;
-          }
+        }
           .coupon-buy-root { padding: 16px; }
           .coupon-main { padding: 16px; }
           .coupon-title { font-size: 1.25rem; }

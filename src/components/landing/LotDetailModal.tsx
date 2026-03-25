@@ -128,6 +128,7 @@ export type LotItem = {
     prefillBidAmount?: number;
     fullDetails?: Array<{ label: string; value: string }>;
     conditionsOfBusiness?: string;
+    userWon?: boolean; // Add this prop
 };
 
 type ModalProps = {
@@ -429,6 +430,15 @@ export default function LotDetailModal({
                   {item.tag}
                 </span>
                 <LiveCountdownInline endAt={item.endAt} size="sm" showIcon />
+                {isEndedOverall && (
+                  <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
+                    item.userWon
+                      ? "bg-gradient-to-r from-emerald-400/25 to-green-400/25 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400"
+                      : "bg-gradient-to-r from-gray-400/25 to-slate-400/25 border border-gray-400/40 text-gray-600 dark:text-gray-400"
+                  }`}>
+                    {item.userWon ? "You Won" : "Ended"}
+                  </span>
+                )}
               </div>
               <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">
                 {item.title}
