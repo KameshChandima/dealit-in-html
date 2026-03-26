@@ -20,6 +20,8 @@ import Image from "next/image";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import BidButton from "./BidButton";
+import AmountInput from "@/components/ui/AmountInput";
+import { useTokenBalance } from "@/lib/tokenBalance";
 
 // ============================================================
 // Inline LiveCountdown Component (to avoid import issues)
@@ -157,6 +159,8 @@ export default function LotDetailModal({
   isOpen,
   onCloseAction,
 }: ModalProps) {
+  const tokenCostPerBid = 5;
+  const { balance: tokensLeft } = useTokenBalance();
   const openAuthModal = () => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -178,6 +182,12 @@ export default function LotDetailModal({
     }, 0);
     return () => clearTimeout(id);
   }, [item.id]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setLoadedSrc(null);
+    setActiveImageIndex(0);
+  }, [isOpen]);
 
   const basePrice = useMemo(() => parseLkr(item.price), [item.price]);
   const endMs = useMemo(() => {
@@ -430,15 +440,6 @@ export default function LotDetailModal({
                   {item.tag}
                 </span>
                 <LiveCountdownInline endAt={item.endAt} size="sm" showIcon />
-                {isEndedOverall && (
-                  <span className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                    item.userWon
-                      ? "bg-gradient-to-r from-emerald-400/25 to-green-400/25 border border-emerald-400/40 text-emerald-600 dark:text-emerald-400"
-                      : "bg-gradient-to-r from-gray-400/25 to-slate-400/25 border border-gray-400/40 text-gray-600 dark:text-gray-400"
-                  }`}>
-                    {item.userWon ? "You Won" : "Ended"}
-                  </span>
-                )}
               </div>
               <h2 className="mt-2 truncate text-lg font-black text-gray-900 dark:text-white sm:text-xl">
                 {item.title}
@@ -595,24 +596,22 @@ export default function LotDetailModal({
                     </div>
 
                     <div className="space-y-3">
-                      <div className="relative flex items-center rounded-xl border-2 border-[#78B9B5]/60 dark:border-[#0F828C]/60 bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/10 to-transparent dark:from-[#0F828C]/15 dark:via-[#78B9B5]/10 dark:to-slate-800 px-3 py-2">
-                        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-[#78B9B5]">
-                          LKR
-                          <span className="h-4 w-px bg-[#0F828C]/40 dark:bg-[#78B9B5]/40" />
+                      <AmountInput
+                        value={bidAmount}
+                        onChange={setBidAmount}
+                        disabled={isEndedOverall}
+                        wrapperClassName="flex items-center rounded-xl border-2 border-[#78B9B5]/60 dark:border-[#0F828C]/60 bg-gradient-to-r from-[#0F828C]/10 via-[#78B9B5]/10 to-transparent dark:from-[#0F828C]/15 dark:via-[#78B9B5]/10 dark:to-slate-800 px-3 py-2"
+                        inputClassName="h-10 w-full bg-transparent pl-14 pr-2 text-left text-base font-semibold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400 disabled:cursor-not-allowed disabled:text-gray-400 dark:disabled:text-slate-500"
+                        prefixClassName="text-[#0F828C] dark:text-[#78B9B5]"
+                        dividerClassName="bg-[#0F828C]/40 dark:bg-[#78B9B5]/40"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="rounded-full border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-white/60">
+                          {tokensLeft} tokens remaining
                         </span>
-                        <input
-                          value={bidAmount ? formatLkr(bidAmount) : ""}
-                          onChange={(e) =>
-                            setBidAmount(parseLkr(e.target.value))
-                          }
-                          className="h-10 w-full bg-transparent pl-14 pr-2 text-left text-base font-semibold text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:placeholder:text-slate-400 disabled:cursor-not-allowed disabled:text-gray-400 dark:disabled:text-slate-500"
-                          placeholder={isEndedOverall ? "Auction ended" : "Enter LKR amount"}
-                          inputMode="numeric"
-                          disabled={isEndedOverall}
-                        />
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-slate-400">
-                        Any positive amount • Duplicates are not allowed
+                        <span className="rounded-full border border-slate-200/80 bg-slate-50/80 px-2.5 py-1 font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-white/60">
+                          {tokenCostPerBid} tokens per bid
+                        </span>
                       </div>
                     </div>
 

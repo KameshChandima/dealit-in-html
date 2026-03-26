@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DealitPay Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --stroke: #e2e8f0;
+      --shadow: 0 30px 80px rgba(15, 23, 42, 0.14);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(1200px 800px at 15% 10%, #f7f9ff 0%, #eef2f7 50%, #e6ecf5 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .modal {
+      width: min(1100px, 100%);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      position: relative;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--stroke);
+      background: #f8fafc;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .close-btn:hover { background: #eef2ff; color: var(--blue); border-color: #c7d2fe; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 28px;
+    }
+
+    .left, .right {
+      border-radius: 18px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--blue);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.25);
+    }
+
+    .timer {
+      display: inline-flex;
+      gap: 6px;
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .timer span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 28px;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+
+    .helper {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .input-wrap {
+      border: 1.5px solid var(--stroke);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+      background: #f8fafc;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      background: #ffffff;
+    }
+
+    .input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 1rem;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .segmented input {
+      text-align: center;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: #dbeafe; color: var(--blue); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #0ea5e9;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.2s ease;
+    }
+    .status.valid {
+      opacity: 1;
+      transform: scale(1);
+      background: #dbeafe;
+      color: var(--blue);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slash {
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+
+    .pay-btn {
+      margin-top: 12px;
+      width: 100%;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pay-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .pay-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+    .pay-btn.loading .spinner { display: inline-block; }
+
+    .success {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+    .pay-btn.success .success { display: inline-block; }
+    .pay-btn.success .btn-text { display: none; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .card-visual {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #60a5fa 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      height: 200px;
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-visual::after {
+      content: "";
+      position: absolute;
+      inset: -60% 40% auto auto;
+      width: 240px;
+      height: 240px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      filter: blur(0.5px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .chip {
+      width: 44px;
+      height: 32px;
+      background: linear-gradient(135deg, #fde68a, #fbbf24);
+      border-radius: 8px;
+      position: relative;
+    }
+    .chip::before, .chip::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+    .chip::before { top: 10px; }
+    .chip::after { top: 18px; }
+
+    .wifi {
+      width: 28px;
+      height: 18px;
+      border-top: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 50% 50% 0 0;
+      position: relative;
+    }
+    .wifi::before, .wifi::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-top: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 50% 50% 0 0;
+    }
+    .wifi::before { width: 18px; top: 4px; }
+    .wifi::after { width: 8px; top: 8px; }
+
+    .card-number {
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      margin: 24px 0 14px;
+      font-weight: 600;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .card-footer strong { font-size: 0.95rem; }
+
+    .card-brand {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .card-brand .brand {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.9rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .card-brand[data-brand="mastercard"] .brand-mastercard,
+    .card-brand[data-brand="visa"] .brand-visa,
+    .card-brand[data-brand="amex"] .brand-amex,
+    .card-brand[data-brand="unknown"] .brand-unknown {
+      display: inline-flex;
+    }
+
+    .brand-visa {
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.18);
+    }
+
+    .brand-amex {
+      color: #e2e8f0;
+      background: rgba(2, 132, 199, 0.22);
+    }
+
+    .brand-unknown {
+      color: #cbd5f5;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .mastercard {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mastercard .circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f97316;
+      opacity: 0.9;
+    }
+    .mastercard .circle:last-child {
+      background: #ef4444;
+      margin-left: -8px;
+    }
+
+    .summary {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 18px;
+      border: 1px solid var(--stroke);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
+    .divider {
+      border-top: 1px dashed #cbd5f5;
+      margin: 16px 0;
+    }
+
+    .total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .total small { color: var(--muted); font-weight: 600; }
+
+    .receipt {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #dbeafe;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .right { order: -1; }
+    }
+
+    @media (max-width: 600px) {
+      .modal { padding: 20px; }
+      .segmented { grid-template-columns: repeat(2, 1fr); }
+      .card-number { letter-spacing: 0.12em; }
+      .timer span { width: 22px; height: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="DealitPay Checkout">
+    <button class="close-btn" aria-label="Close">✕</button>
+
+    <div class="grid">
+      <div class="left">
+        <div class="top-row">
+          <div class="brand">
+            <div class="logo">D</div>
+            DealitPay
+          </div>
+          <div class="timer" aria-live="polite">
+            <span id="m1">0</span>
+            <span id="m2">1</span>
+            <span>:</span>
+            <span id="s1">5</span>
+            <span id="s2">9</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">Cardholder Name</div>
+          <div class="input-wrap">
+            <input class="input" id="cardholder" placeholder="Jonathan Michael" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">Card Number</div>
+          <div class="input-wrap">
+            <div class="card-brand" data-brand="mastercard" aria-hidden="true">
+              <div class="brand brand-mastercard mastercard">
+                <div class="circle"></div>
+                <div class="circle"></div>
+              </div>
+              <div class="brand brand-visa">VISA</div>
+              <div class="brand brand-amex">AMEX</div>
+              <div class="brand brand-unknown">CARD</div>
+            </div>
+            <div class="segmented">
+              <input class="input" inputmode="numeric" maxlength="4" data-seg="0" />
+              <input class="input" inputmode="numeric" maxlength="4" data-seg="1" />
+              <input class="input" inputmode="numeric" maxlength="4" data-seg="2" />
+              <input class="input" inputmode="numeric" maxlength="4" data-seg="3" />
+            </div>
+            <button class="icon-btn" type="button" id="editCard">Edit</button>
+            <span class="status" id="cardStatus">✓</span>
+          </div>
+          <div class="helper">Enter the 16-digit card number on the card</div>
+        </div>
+
+        <div class="field">
+          <div class="label">CVV Number</div>
+          <div class="input-wrap">
+            <input class="input" id="cvv" type="password" inputmode="numeric" maxlength="4" placeholder="***" />
+            <button class="icon-btn" type="button" id="toggleCvv">•••</button>
+          </div>
+          <div class="helper">Enter the 3 or 4 digit number on the card</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Expiry Date</div>
+          <div class="split">
+            <div class="input-wrap">
+              <input class="input" id="expMonth" inputmode="numeric" maxlength="2" placeholder="MM" />
+            </div>
+            <div class="slash">/</div>
+            <div class="input-wrap">
+              <input class="input" id="expYear" inputmode="numeric" maxlength="2" placeholder="YY" />
+            </div>
+          </div>
+        </div>
+
+        <button class="pay-btn" id="payBtn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="success" aria-hidden="true">✓</span>
+          <span class="btn-text">Pay Now</span>
+        </button>
+      </div>
+
+      <div class="right">
+        <div class="card-visual">
+          <div class="card-top">
+            <div class="chip"></div>
+            <div class="wifi"></div>
+          </div>
+          <div class="card-number" id="previewNumber">•••• •••• •••• 3456</div>
+          <div class="card-footer">
+            <div>
+              <div style="opacity:0.7; font-size:0.7rem;">Card Holder</div>
+              <strong id="previewName">Jonathan Michael</strong>
+            </div>
+            <div>
+              <div style="opacity:0.7; font-size:0.7rem;">Expires</div>
+              <strong id="previewExpiry">09/22</strong>
+            </div>
+            <div class="card-brand" data-brand="mastercard" aria-hidden="true">
+              <div class="brand brand-mastercard mastercard">
+                <div class="circle"></div>
+                <div class="circle"></div>
+              </div>
+              <div class="brand brand-visa">VISA</div>
+              <div class="brand brand-amex">AMEX</div>
+              <div class="brand brand-unknown">CARD</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-row"><span>Company</span><strong>Apple</strong></div>
+          <div class="summary-row"><span>Order Number</span><strong>1266201</strong></div>
+          <div class="summary-row"><span>Product</span><strong>MacBook Air</strong></div>
+          <div class="summary-row"><span>VAT (20%)</span><strong>$100.00</strong></div>
+          <div class="divider"></div>
+          <div class="total">
+            <div>
+              <div style="font-size:0.85rem; color: var(--muted);">You have to Pay</div>
+              $549.99 <small>USD</small>
+            </div>
+            <div class="receipt">🧾</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const segments = Array.from(document.querySelectorAll('[data-seg]'));
+    const cardStatus = document.getElementById('cardStatus');
+    const previewNumber = document.getElementById('previewNumber');
+    const previewName = document.getElementById('previewName');
+    const previewExpiry = document.getElementById('previewExpiry');
+    const cardholder = document.getElementById('cardholder');
+    const expMonth = document.getElementById('expMonth');
+    const expYear = document.getElementById('expYear');
+    const brandEls = Array.from(document.querySelectorAll('.card-brand'));
+
+    function detectBrand(number) {
+      if (!number) return 'unknown';
+      if (/^4/.test(number)) return 'visa';
+      if (/^(34|37)/.test(number)) return 'amex';
+      if (/^(5[1-5])/.test(number)) return 'mastercard';
+      if (/^(222[1-9]|22[3-9]\\d|2[3-6]\\d{2}|27[01]\\d|2720)/.test(number)) return 'mastercard';
+      return 'unknown';
+    }
+
+    function setBrand(brand) {
+      brandEls.forEach((el) => {
+        el.setAttribute('data-brand', brand);
+      });
+    }
+
+    function updatePreviewNumber() {
+      const values = segments.map(s => s.value.padEnd(4, '•'));
+      previewNumber.textContent = values.join(' ');
+      const allDigits = segments.map(s => s.value).join('');
+      const brand = detectBrand(allDigits);
+      setBrand(brand);
+      if (allDigits.length === 16) {
+        cardStatus.classList.add('valid');
+      } else {
+        cardStatus.classList.remove('valid');
+      }
+    }
+
+    segments.forEach((seg, idx) => {
+      seg.addEventListener('input', (e) => {
+        seg.value = seg.value.replace(/\D/g, '').slice(0, 4);
+        updatePreviewNumber();
+        if (seg.value.length === 4 && segments[idx + 1]) {
+          segments[idx + 1].focus();
+        }
+      });
+      seg.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && seg.value.length === 0 && segments[idx - 1]) {
+          segments[idx - 1].focus();
+        }
+      });
+    });
+
+    document.getElementById('editCard').addEventListener('click', () => {
+      segments[0].focus();
+    });
+
+    cardholder.addEventListener('input', () => {
+      previewName.textContent = cardholder.value.trim() || 'Jonathan Michael';
+    });
+
+    function updateExpiry() {
+      const mm = expMonth.value.replace(/\D/g, '').slice(0, 2);
+      const yy = expYear.value.replace(/\D/g, '').slice(0, 2);
+      expMonth.value = mm;
+      expYear.value = yy;
+      previewExpiry.textContent = `${mm || 'MM'}/${yy || 'YY'}`;
+    }
+    expMonth.addEventListener('input', updateExpiry);
+    expYear.addEventListener('input', updateExpiry);
+
+    const toggleCvv = document.getElementById('toggleCvv');
+    const cvv = document.getElementById('cvv');
+    toggleCvv.addEventListener('click', () => {
+      cvv.type = cvv.type === 'password' ? 'text' : 'password';
+    });
+
+    // Countdown
+    let remaining = 119; // seconds
+    const m1 = document.getElementById('m1');
+    const m2 = document.getElementById('m2');
+    const s1 = document.getElementById('s1');
+    const s2 = document.getElementById('s2');
+    function renderTimer() {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      const mm = String(m).padStart(2, '0');
+      const ss = String(s).padStart(2, '0');
+      m1.textContent = mm[0];
+      m2.textContent = mm[1];
+      s1.textContent = ss[0];
+      s2.textContent = ss[1];
+    }
+    renderTimer();
+    const timerId = setInterval(() => {
+      if (remaining <= 0) {
+        clearInterval(timerId);
+        return;
+      }
+      remaining -= 1;
+      renderTimer();
+    }, 1000);
+
+    // Pay button
+    const payBtn = document.getElementById('payBtn');
+    payBtn.addEventListener('click', () => {
+      if (payBtn.classList.contains('loading') || payBtn.classList.contains('success')) return;
+      payBtn.classList.add('loading');
+      payBtn.disabled = true;
+      setTimeout(() => {
+        payBtn.classList.remove('loading');
+        payBtn.classList.add('success');
+      }, 1600);
+    });
+  </script>
+</body>
+</html>

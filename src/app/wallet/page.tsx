@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTokenBalance } from "@/lib/tokenBalance";
 
 type WalletTab = "buy" | "redeem" | "history";
 
@@ -137,7 +138,7 @@ function makeId(prefix: string) {
 
 export default function WalletPage() {
   const [activeTab, setActiveTab] = useState<WalletTab>("buy");
-  const [balance, setBalance] = useState(1915);
+  const { balance, adjustBalance } = useTokenBalance();
   const [coupons, setCoupons] = useState<Coupon[]>(PRELOADED_COUPONS);
   const [history, setHistory] = useState<Tx[]>(PRELOADED_HISTORY);
   const [redeemInput, setRedeemInput] = useState("");
@@ -223,7 +224,7 @@ export default function WalletPage() {
       ),
     );
 
-    setBalance((prev) => prev + target.tokens);
+    adjustBalance(target.tokens);
 
     addTx({
       id: makeId("t"),

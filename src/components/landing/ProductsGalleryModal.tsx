@@ -70,6 +70,7 @@ const SORT_OPTIONS: { label: string; value: SortOption }[] = [
 ];
 
 const ITEMS_PER_PAGE = [20, 40, 60, 100];
+const ENDING_SOON_WINDOW_MS = 60 * 60 * 1000;
 
 function parseLkr(value: string) {
   const num = Number(String(value).replace(/[^\d]/g, ""));
@@ -129,6 +130,7 @@ export default function ProductsGalleryModal({
   triggerRef?: React.RefObject<HTMLElement | null>;
 }) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const hasOpenedRef = useRef(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -179,6 +181,10 @@ export default function ProductsGalleryModal({
   }, [isOpen]);
 
   useEffect(() => {
+    if (isOpen) hasOpenedRef.current = true;
+  }, [isOpen]);
+
+  useEffect(() => {
     if (!isOpen) return;
     const focusable = modalRef.current?.querySelectorAll<HTMLElement>(
       "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
@@ -210,6 +216,7 @@ export default function ProductsGalleryModal({
 
   useEffect(() => {
     if (isOpen) return;
+    if (!hasOpenedRef.current) return;
     if (triggerRef?.current) triggerRef.current.focus();
   }, [isOpen, triggerRef]);
 
@@ -267,7 +274,13 @@ export default function ProductsGalleryModal({
 
   const filtered = useMemo(() => {
     const q = debouncedQuery.toLowerCase();
+    const now = Date.now();
     return initialProducts.filter((item) => {
+      const endTime = item.endAt ? new Date(item.endAt).getTime() : NaN;
+      const hasEndTime = Number.isFinite(endTime);
+      const isEnded = hasEndTime && endTime <= now;
+      if (isEnded) return false;
+
       const matchesQuery = q
         ? [item.title, item.subtitle, item.brand, item.category, item.id]
             .filter(Boolean)
@@ -284,7 +297,16 @@ export default function ProductsGalleryModal({
         state.filters.brand.includes(item.brand);
       const matchesStatus =
         state.filters.status.length === 0 ||
-        state.filters.status.includes(item.status);
+        state.filters.status.some((status) => {
+          if (status === "Ending Soon") {
+            if (!hasEndTime) return false;
+            return endTime > now && endTime - now <= ENDING_SOON_WINDOW_MS;
+          }
+          if (status === "Live") {
+            return item.status === "Live" && !isEnded;
+          }
+          return status === item.status;
+        });
       const matchesCondition =
         state.filters.condition.length === 0 ||
         state.filters.condition.includes(item.condition);

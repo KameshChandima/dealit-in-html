@@ -21,6 +21,8 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import BidButton from "./BidButton";
+import { useTokenBalance } from "@/lib/tokenBalance";
+import AmountInput from "@/components/ui/AmountInput";
 
 export type Item = LotItem;
 
@@ -219,8 +221,8 @@ function QuickBidInput({
   tokenCostPerBid,
   disabled = false,
 }: {
-  inputAmount: string;
-  onInputChange: (value: string) => void;
+  inputAmount: number;
+  onInputChange: (value: number) => void;
   onSubmit: () => void;
   inlineError: string;
   warningText: string;
@@ -255,22 +257,16 @@ function QuickBidInput({
             : "border-slate-300 bg-slate-200/70 dark:border-white/10 dark:bg-[#0b111a]/70"
         }`}
       >
-        <div className="relative flex h-12 w-full min-w-0 items-center rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300">
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-[#0F828C] dark:text-emerald-300">
-            LKR
-            <span className="h-4 w-px bg-slate-300 dark:bg-white/20" />
-          </span>
-          <input
-            type="text"
-            inputMode="decimal"
-            className="h-full min-w-0 flex-1 bg-transparent pl-11 text-base font-bold text-slate-800 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/35 sm:text-lg transition-colors duration-300"
-            value={inputAmount}
-            onChange={(e) => onInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={disabled ? "Auction ended" : "Enter amount"}
-            disabled={disabled}
-          />
-        </div>
+        <AmountInput
+          value={inputAmount}
+          onChange={onInputChange}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          wrapperClassName="flex h-12 w-full min-w-0 items-center rounded-xl border border-slate-300 bg-slate-50 dark:border-white/10 dark:bg-black/40 px-3 text-sm font-semibold text-slate-500 dark:text-white/70 sm:h-14 transition-colors duration-300"
+          inputClassName="h-full min-w-0 flex-1 bg-transparent pl-11 text-base font-bold text-slate-800 dark:text-white outline-none placeholder:text-slate-400 dark:placeholder:text-white/35 sm:text-lg transition-colors duration-300"
+          prefixClassName="text-[#0F828C] dark:text-emerald-300"
+          dividerClassName="bg-slate-300 dark:bg-white/20"
+        />
 
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <BidButton
@@ -512,9 +508,9 @@ export default function HeroSection({
     [current, endAt],
   );
   const tokenCostPerBid = 5;
-  const [tokensLeft, setTokensLeft] = useState<number>(50);
+  const { balance: tokensLeft, setBalance: setTokensLeft } = useTokenBalance();
   const [existingBids, setExistingBids] = useState<number[]>([100, 150, 200]);
-  const [inputAmount, setInputAmount] = useState("");
+  const [inputAmount, setInputAmount] = useState(0);
   const [inlineError, setInlineError] = useState("");
   const [duplicateWarning, setDuplicateWarning] = useState("");
   const [resultOpen, setResultOpen] = useState(false);
@@ -581,12 +577,11 @@ export default function HeroSection({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [resultOpen]);
 
-  const validateAmount = useCallback((amount: string) => {
-    const parsed = Number.parseFloat(amount.trim());
-    if (!Number.isFinite(parsed) || parsed <= 0) {
+  const validateAmount = useCallback((amount: number) => {
+    if (!Number.isFinite(amount) || amount <= 0) {
       return { ok: false as const, value: null };
     }
-    return { ok: true as const, value: Number(parsed) };
+    return { ok: true as const, value: Number(amount) };
   }, []);
 
   const hasEnoughTokens = useCallback(
@@ -636,7 +631,7 @@ export default function HeroSection({
     const newBalance = tokensLeft - tokenCostPerBid;
     setTokensLeft(newBalance);
     setExistingBids((prev) => [...prev, bidAmount]);
-    setInputAmount("");
+    setInputAmount(0);
     setInlineError("");
     setResultState({
       type: "success",
@@ -800,7 +795,7 @@ export default function HeroSection({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <p className="text-[10px] font-semibold uppercase tracking-widest text-amber-500 dark:text-amber-300">
-                          Limited Time Left
+                          {isEnded ? "Auction Ended" : "Limited Time Left"}
                         </p>
                         <LiveCountdown endAt={endAt} />
                       </div>

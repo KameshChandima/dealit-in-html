@@ -42,7 +42,7 @@ export default function CouponBuySection() {
                 onClick={() => {
                   if (typeof window !== "undefined") {
                     if (isLoggedIn()) {
-                      window.dispatchEvent(new CustomEvent("open-wallet-popup"));
+                      window.location.href = "/dealitpay.html";
                     } else {
                       window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "login" } }));
                     }

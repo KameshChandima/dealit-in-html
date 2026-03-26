@@ -5,7 +5,9 @@ import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { Eye, TrendingUp, Flame, Users, Timer, Heart } from "lucide-react";
 import type { LotItem as Item } from "./LotDetailModal";
 import { isLoggedIn } from "@/lib/api";
+import { useTokenBalance } from "@/lib/tokenBalance";
 import BidButton from "./BidButton";
+import AmountInput from "@/components/ui/AmountInput";
 
 type Props = {
   item: Item;
@@ -19,7 +21,11 @@ type Props = {
 function parseLkr(value: string) {
   const num = Number(String(value).replace(/[^\d]/g, ""));
   return Number.isFinite(num) ? num : 0;
-} 
+}
+
+function formatLkr(n: number) {
+  return `${Math.max(0, Math.round(n)).toLocaleString("en-US")}`;
+}
 
 function splitPrice(price: string) {
   const cleaned = String(price ?? "").trim();
@@ -148,8 +154,12 @@ export default function LiveLotCard({
   const priceParts = useMemo(() => splitPrice(item.price), [item.price]);
   const isHotTag = item.tag?.toLowerCase() === "hot";
   const showHotChip = stats.isHot && !isHotTag;
-  const [bidInput, setBidInput] = useState("");
+  const tokenCostPerBid = 5;
+  const { balance: tokensLeft, adjustBalance } = useTokenBalance();
+  const [bidCount, setBidCount] = useState(stats.bids);
+  const [bidInput, setBidInput] = useState(0);
   const [bidError, setBidError] = useState<string | null>(null);
+  const [bidSuccess, setBidSuccess] = useState<string | null>(null);
   const [now, setNow] = useState(0);
 
   const endMs = useMemo(() => {
@@ -179,11 +189,19 @@ export default function LiveLotCard({
 
   useEffect(() => {
     const id = window.setTimeout(() => {
-      setBidInput("");
+      setBidInput(0);
       setBidError(null);
+      setBidSuccess(null);
+      setBidCount(stats.bids);
     }, 0);
     return () => window.clearTimeout(id);
-  }, [item.id]);
+  }, [item.id, stats.bids]);
+
+  useEffect(() => {
+    if (!bidSuccess) return;
+    const id = window.setTimeout(() => setBidSuccess(null), 2500);
+    return () => window.clearTimeout(id);
+  }, [bidSuccess]);
 
   const openAuthModal = () => {
     if (typeof window !== "undefined") {
@@ -196,26 +214,29 @@ export default function LiveLotCard({
   const handleQuickBid = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     if (isEndedOverall) return;
-    const bidAmount = Number(bidInput);
+    const bidAmount = bidInput;
 
     if (!Number.isFinite(bidAmount) || bidAmount <= 0) {
       setBidError("Enter a valid bid amount.");
       return;
     }
     setBidError(null);
+    setBidSuccess(null);
 
     if (!isLoggedIn()) {
       openAuthModal();
       return;
     }
 
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(
-        new CustomEvent("open-lot-detail-modal", {
-          detail: { ...item, prefillBidAmount: bidAmount },
-        }),
-      );
+    if (tokensLeft < tokenCostPerBid) {
+      setBidError("Not enough tokens to place a bid.");
+      return;
     }
+
+    adjustBalance(-tokenCostPerBid);
+    setBidInput(0);
+    setBidCount((prev) => prev + 1);
+    setBidSuccess(`Bid placed: ${formatLkr(bidAmount)}`);
   };
 
   return (
@@ -434,7 +455,7 @@ export default function LiveLotCard({
               </span>
               <span className="flex items-center gap-1">
                 <TrendingUp className="h-3.5 w-3.5" />
-                {stats.bids}
+                {bidCount}
               </span>
             </div>
           </div>
@@ -453,36 +474,33 @@ export default function LiveLotCard({
         )} */}
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-2 text-[11px] font-semibold text-slate-500">
-                LKR
-                <span className="h-4 w-px bg-slate-300/80 dark:bg-white/20" />
-              </span>
-              <input
-                value={bidInput}
-                onChange={(e) => {
-                  setBidInput(e.target.value.replace(/[^\d]/g, ""));
-                  if (bidError) setBidError(null);
-                }}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    const btn = e.currentTarget
-                      .parentElement
-                      ?.querySelector<HTMLButtonElement>("[data-quick-bid]");
-                    btn?.click();
-                  }
-                }}
-                className={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 pl-14 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-white/10 dark:bg-[#0f1627] dark:text-white dark:disabled:bg-white/5 dark:disabled:text-white/40 ${mobileCompact ? "text-xs" : ""}`}
-                placeholder="Enter amount"
-                inputMode="numeric"
-                aria-label={`Enter bid amount for ${item.title}`}
-                disabled={isEndedOverall}
-              />
-            </div>
+          <div className="flex items-center gap-2" data-bid-row>
+            <AmountInput
+              value={bidInput}
+              onChange={(value) => {
+                setBidInput(value);
+                if (bidError) setBidError(null);
+                if (bidSuccess) setBidSuccess(null);
+              }}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const row = e.currentTarget.closest("[data-bid-row]");
+                  const btn =
+                    row?.querySelector<HTMLButtonElement>("[data-quick-bid]");
+                  btn?.click();
+                }
+              }}
+              ariaLabel={`Enter bid amount for ${item.title}`}
+              disabled={isEndedOverall}
+              wrapperClassName="flex-1"
+              inputClassName={`h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 pl-14 text-sm font-bold text-slate-900 outline-none transition focus:border-[#0F828C]/50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-white/10 dark:bg-[#0f1627] dark:text-white dark:disabled:bg-white/5 dark:disabled:text-white/40 ${mobileCompact ? "text-xs" : ""}`}
+              prefixClassName="text-slate-500"
+              dividerClassName="bg-slate-300/80 dark:bg-white/20"
+              placeholder="Enter amount"
+            />
             <BidButton
               data-quick-bid
               onClick={handleQuickBid}
@@ -498,6 +516,16 @@ export default function LiveLotCard({
               {bidError}
             </div>
           )}
+          {bidSuccess && (
+            <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
+              {bidSuccess}
+            </div>
+          )}
+          <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-white/50">
+            <span>{tokensLeft} tokens remaining</span>
+            <span className="text-slate-300 dark:text-white/20">•</span>
+            <span>{tokenCostPerBid} tokens per bid</span>
+          </div>
         </div>
       </div>
       <style jsx>{`

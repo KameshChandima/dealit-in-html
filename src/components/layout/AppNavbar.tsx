@@ -1156,6 +1156,24 @@ export default function AppNavbar() {
   const isLanding = pathname === "/landing";
 
   const unreadCount = activeNotifications.filter((n) => !n.read).length;
+  const overlayActive = walletOpen || notificationsOpen;
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const body = document.body;
+    const html = document.documentElement;
+    if (overlayActive) {
+      const prevBodyOverflow = body.style.overflow;
+      const prevHtmlOverflow = html.style.overflow;
+      body.style.overflow = "hidden";
+      html.style.overflow = "hidden";
+      return () => {
+        body.style.overflow = prevBodyOverflow;
+        html.style.overflow = prevHtmlOverflow;
+      };
+    }
+    return;
+  }, [overlayActive]);
   const landingPopupConfig =
     landingPopup === "settings"
       ? {
@@ -2268,6 +2286,19 @@ export default function AppNavbar() {
             </div>
           </aside>
         </div>
+      )}
+
+      {overlayActive && (
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          onClick={() => {
+            if (walletOpen) setWalletOpen(false);
+            if (notificationsOpen) setNotificationsOpen(false);
+          }}
+          className="fixed inset-0 z-[50] bg-black/30 backdrop-blur-sm"
+        />
       )}
 
       <SearchModal

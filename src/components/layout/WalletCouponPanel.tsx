@@ -901,8 +901,6 @@ export default function WalletCouponPanel({
       )}
 
       <style jsx>{`
-        @import url("https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap");
-
         .wp-root {
           --wp-bg: #f6f7fb;
           --wp-hero-bg: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
@@ -929,7 +927,7 @@ export default function WalletCouponPanel({
           --wp-input-bg: #ffffff;
           --wp-toast-bg: #ffffff;
           --wp-panel-bg: #ffffff;
-          font-family: "Sora", sans-serif;
+          font-family: inherit;
           background: var(--wp-bg);
           border-radius: 20px;
           overflow: hidden;
@@ -943,6 +941,11 @@ export default function WalletCouponPanel({
           position: relative;
           max-height: calc(100vh - 92px);
           overflow-y: auto;
+        }
+
+        .wp-root,
+        .wp-root * {
+          font-family: inherit !important;
         }
 
         @media (max-width: 640px) {

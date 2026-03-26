@@ -196,20 +196,23 @@ export default function LiveLots({
             
             let normalized: Item;
             if ('lotId' in detail) {
-                // Create mock item from notification
                 const lotId = detail.lotId;
+                const existing = items.find((item) => item.id === lotId);
+                if (!existing) return;
                 normalized = {
-                    id: lotId,
-                    title: `Lot ${lotId}`,
-                    subtitle: "From notification",
-                    price: "LKR 1,000,000",
-                    tag: "Hot",
-                    brand: "Brand",
-                    category: "Watches",
-                    image: "https://placehold.co/400x300?text=Lot+Image",
-                    images: ["https://placehold.co/400x300?text=Lot+Image"],
-                    endAt: new Date(Date.now() - 1000), // Already ended
+                    ...existing,
                     userWon: detail.userWon,
+                    subtitle: existing.subtitle ?? "",
+                    price: existing.price ?? "LKR 0",
+                    tag: existing.tag ?? "Featured",
+                    brand: existing.brand ?? "Other",
+                    category: existing.category ?? "Watches",
+                    image: existing.image ?? items[0]?.image ?? "",
+                    images:
+                        existing.images?.length
+                            ? existing.images
+                            : [existing.image ?? items[0]?.image ?? ""],
+                    endAt: existing.endAt ?? new Date(Date.now() + 30 * 60_000),
                 };
             } else {
                 normalized = {
@@ -242,7 +245,15 @@ export default function LiveLots({
 
     const openModal = (idx: number, sourceItems: Item[] = items) => {
         if (sourceItems === items) onSelectAction(idx);
-        setModalItems(sourceItems);
+        const normalized = sourceItems.map((item) => {
+            const baseImage = item.image ? [item.image] : [];
+            const rest = (item.images ?? []).filter((img) => img && img !== item.image);
+            return {
+                ...item,
+                images: [...baseImage, ...rest],
+            };
+        });
+        setModalItems(normalized);
         setModalIndex(idx);
         setModalOpen(true);
     };
