@@ -22,7 +22,7 @@ import React, {
 import { createPortal } from "react-dom";
 import BidButton from "./BidButton";
 import { useTokenBalance } from "@/lib/tokenBalance";
-import AmountInput from "@/components/ui/AmountInput";
+import BidAmountInput from "./BidAmountInput";
 
 export type Item = LotItem;
 
@@ -257,7 +257,7 @@ function QuickBidInput({
             : "border-slate-300 bg-slate-200/70 dark:border-white/10 dark:bg-[#0b111a]/70"
         }`}
       >
-        <AmountInput
+        <BidAmountInput
           value={inputAmount}
           onChange={onInputChange}
           onKeyDown={handleKeyDown}
@@ -273,6 +273,7 @@ function QuickBidInput({
             onClick={onSubmit}
             className="h-12 w-full flex-1 px-4 text-sm sm:h-14 sm:w-[200px] sm:flex-none"
             iconClassName="h-5 w-5 transition-transform group-hover:rotate-[-12deg]"
+            ended={disabled}
             disabled={disabled}
           />
 
@@ -403,6 +404,10 @@ export default function HeroSection({
     if (!endAt) return false;
     return endAt <= now;
   }, [endAt, now]);
+
+  useEffect(() => {
+    if (isEnded) setInputAmount(0);
+  }, [isEnded]);
 
   const normalizeHeroImage = useCallback((src: string) => {
     try {

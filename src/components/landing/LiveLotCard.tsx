@@ -7,7 +7,7 @@ import type { LotItem as Item } from "./LotDetailModal";
 import { isLoggedIn } from "@/lib/api";
 import { useTokenBalance } from "@/lib/tokenBalance";
 import BidButton from "./BidButton";
-import AmountInput from "@/components/ui/AmountInput";
+import BidAmountInput from "./BidAmountInput";
 
 type Props = {
   item: Item;
@@ -186,6 +186,10 @@ export default function LiveLotCard({
   const isStatusEnded =
     (item as Item & { status?: string }).status?.toLowerCase() === "ended";
   const isEndedOverall = isEnded || isStatusEnded;
+
+  useEffect(() => {
+    if (isEndedOverall) setBidInput(0);
+  }, [isEndedOverall]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -475,7 +479,7 @@ export default function LiveLotCard({
 
         <div className={`mt-3 ${mobileCompact ? "space-y-1.5" : "space-y-2"}`}>
           <div className="flex items-center gap-2" data-bid-row>
-            <AmountInput
+            <BidAmountInput
               value={bidInput}
               onChange={(value) => {
                 setBidInput(value);
@@ -507,7 +511,7 @@ export default function LiveLotCard({
               className="h-10 px-3 text-xs"
               iconClassName="h-3.5 w-3.5"
               labelClassName="text-xs"
-              label={isEndedOverall ? "Ended" : "Bid"}
+              ended={isEndedOverall}
               disabled={isEndedOverall}
             />
           </div>

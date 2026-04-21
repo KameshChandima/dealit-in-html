@@ -20,7 +20,7 @@ import Image from "next/image";
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import BidButton from "./BidButton";
-import AmountInput from "@/components/ui/AmountInput";
+import BidAmountInput from "./BidAmountInput";
 import { useTokenBalance } from "@/lib/tokenBalance";
 
 // ============================================================
@@ -214,6 +214,10 @@ export default function LotDetailModal({
   const isStatusEnded =
     (item as LotItem & { status?: string }).status?.toLowerCase() === "ended";
   const isEndedOverall = isEnded || isStatusEnded;
+
+  useEffect(() => {
+    if (isEndedOverall) setBidAmount(0);
+  }, [isEndedOverall]);
 
   const currentBid = useMemo(() => {
     const seed = Array.from(item.id).reduce((a, c) => a + c.charCodeAt(0), 0);
@@ -596,7 +600,7 @@ export default function LotDetailModal({
                     </div>
 
                     <div className="space-y-3">
-                      <AmountInput
+                      <BidAmountInput
                         value={bidAmount}
                         onChange={setBidAmount}
                         disabled={isEndedOverall}
@@ -619,7 +623,7 @@ export default function LotDetailModal({
                       onClick={placeBid}
                       className="w-full py-4 text-base sm:h-14 sm:w-full"
                       labelClassName="text-base"
-                      label={isEndedOverall ? "Ended" : "Bid"}
+                      ended={isEndedOverall}
                       disabled={isEndedOverall}
                     />
 

@@ -23,7 +23,6 @@ export default function SignupPopup({
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [showMobile, setShowMobile] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -203,17 +202,9 @@ export default function SignupPopup({
                   onBlur={() => setTouched((p) => ({ ...p, mobile: true }))}
                   placeholder="Enter your mobile number"
                   inputMode="numeric"
-                  type={showMobile ? "text" : "password"}
+                  type="tel"
                   className="ca-input"
                 />
-                <button
-                  type="button"
-                  className="ca-eye"
-                  onClick={() => setShowMobile((p) => !p)}
-                  aria-label="Toggle mobile visibility"
-                >
-                  {showMobile ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
               </div>
             </div>
             {mobileError && <span className="ca-err">{mobileError}</span>}

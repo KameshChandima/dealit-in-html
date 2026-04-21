@@ -498,10 +498,12 @@ function WalletPanel({
   isOpen,
   onClose,
   triggerRef,
+  theme,
 }: {
   isOpen: boolean;
   onClose: () => void;
   triggerRef: React.RefObject<HTMLElement | null>;
+  theme: "dark" | "light";
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -574,7 +576,7 @@ function WalletPanel({
         </div>
 
         <div className="max-h-[calc(100vh-92px)] overflow-y-auto p-3 wallet-scroll sm:max-h-[75vh]">
-          <WalletCouponPanel onCloseAction={onClose} />
+          <WalletCouponPanel onCloseAction={onClose} theme={theme} />
         </div>
       </div>
     </>
@@ -1731,6 +1733,7 @@ export default function AppNavbar() {
                     isOpen={walletOpen}
                     onClose={() => setWalletOpen(false)}
                     triggerRef={walletTriggerRef}
+                    theme={theme}
                   />
                 </div>
               )}

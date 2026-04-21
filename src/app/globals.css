@@ -54,6 +54,8 @@
         min-height: 100dvh;
         overscroll-behavior-y: none;
         background: transparent;
+        user-select: none;
+        -webkit-user-select: none;
     }
 }
 

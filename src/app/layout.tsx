@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
+"use client";
+
 import "./globals.css";
 import Providers from "./providers";
-
-export const metadata: Metadata = {
-    title: "Deal It",
-    description: "Premium Auctions",
-};
+import useDisableDevTools from "@/hooks/useDisableDevTools";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+    useDisableDevTools();
+
     return (
         <html lang="en" className="theme-light" suppressHydrationWarning>
             <body className="font-sans" suppressHydrationWarning>

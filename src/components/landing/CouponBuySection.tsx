@@ -3,326 +3,179 @@
 import { COUPON_PACKAGES, type CouponPackage } from "@/data/couponPackages";
 import { isLoggedIn } from "@/lib/api";
 
+const toneStyles: Record<
+    string,
+    {
+        card: string;
+        badge: string;
+        frame: string;
+        meter: string;
+        meterTrack: string;
+        price: string;
+    }
+> = {
+    bronze: {
+        card: "linear-gradient(180deg,#cc3c2c 0%,#c43829 100%)",
+        badge: "rgba(255,255,255,0.16)",
+        frame: "rgba(255,255,255,0.14)",
+        meter: "rgba(255,232,225,0.7)",
+        meterTrack: "rgba(255,255,255,0.22)",
+        price: "#ffe7e0",
+    },
+    silver: {
+        card: "linear-gradient(180deg,#6d7f92 0%,#617284 100%)",
+        badge: "rgba(255,255,255,0.16)",
+        frame: "rgba(255,255,255,0.14)",
+        meter: "rgba(243,246,249,0.78)",
+        meterTrack: "rgba(255,255,255,0.22)",
+        price: "#d7e0ea",
+    },
+    gold: {
+        card: "linear-gradient(180deg,#e0ab10 0%,#ca990a 100%)",
+        badge: "rgba(255,255,255,0.14)",
+        frame: "rgba(255,255,255,0.14)",
+        meter: "rgba(255,244,202,0.78)",
+        meterTrack: "rgba(255,255,255,0.22)",
+        price: "#fff0be",
+    },
+    diamond: {
+        card: "linear-gradient(180deg,#3686bf 0%,#2673ad 100%)",
+        badge: "rgba(255,255,255,0.16)",
+        frame: "rgba(255,255,255,0.14)",
+        meter: "rgba(214,240,255,0.82)",
+        meterTrack: "rgba(255,255,255,0.22)",
+        price: "#d7efff",
+    },
+};
+
 function formatLkr(value: number) {
-  return `LKR ${value.toLocaleString("en-US")}`;
+    return `LKR ${value.toLocaleString("en-US")}`;
 }
 
 function toneClass(tone: CouponPackage["tone"]) {
-  return `tone-${tone}`;
+    return tone;
 }
 
+const maxTokens = Math.max(...COUPON_PACKAGES.map((pkg) => pkg.tokens));
+
 export default function CouponBuySection() {
-  return (
-    <section className="coupon-buy-root">
-      <div className="coupon-buy-head">
-        <p className="coupon-buy-kicker">COUPON PACKAGES</p>
-        <h3>Buy Tokens with Coupon Cards</h3>
-        <p>Choose one of the 4 coupon types and load your wallet for bidding.</p>
-      </div>
-
-      <div className="coupon-grid-wrap">
-        {COUPON_PACKAGES.map((pkg) => (
-          <article key={pkg.id} className={`coupon-card ${toneClass(pkg.tone)}`}>
-            <span className="coupon-accent" />
-
-            <div className="coupon-main">
-              <div className="coupon-meta-row">
-                <span className="coupon-tier">{pkg.tier}</span>
-                {pkg.badge && <span className="coupon-badge">{pkg.badge}</span>}
-              </div>
-
-              <p className="coupon-title">{pkg.name}</p>
-              <p className="coupon-sub">{pkg.offerText}</p>
-              <p className="coupon-token">{pkg.tokens.toLocaleString("en-US")} TOKENS</p>
-              <p className="coupon-price">{formatLkr(pkg.lkr)}</p>
-
-              <button
-                type="button"
-                className="coupon-buy-btn"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    if (isLoggedIn()) {
-                      window.location.href = "/dealitpay.html";
-                    } else {
-                      window.dispatchEvent(new CustomEvent("open-auth-modal", { detail: { mode: "login" } }));
-                    }
-                  }
-                }}
-              >
-                Buy Coupon
-              </button>
+    return (
+        <section className="rounded-[2rem] bg-[#121826] p-5 shadow-[0_30px_90px_rgba(4,8,20,0.42)] sm:p-7">
+            <div>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    COUPON PACKAGES
+                </p>
+                <h3 className="mb-1 mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Buy Tokens with Coupon Cards
+                </h3>
+                <p className="mb-6 text-sm text-slate-400 sm:text-base">
+                    Choose one of the 4 coupon types and load your wallet for bidding.
+                </p>
             </div>
 
-            <aside className="coupon-stub" aria-hidden="true">
-              <p className="coupon-stub-tier">{pkg.tier}</p>
-              <div className="coupon-stub-barcode" />
-            </aside>
-          </article>
-        ))}
-      </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {COUPON_PACKAGES.map((pkg) => {
+                    const tone = toneStyles[toneClass(pkg.tone)];
+                    const valueRatio = pkg.tokens / pkg.lkr;
+                    const meterWidth = Math.max(26, Math.round((pkg.tokens / maxTokens) * 100));
 
-      <style jsx>{`
-        .coupon-buy-root {
-          --root-bg: #ffffff;
-          --root-border: #e2e8f0;
-          --title: #1a2340;
-          --muted: #6b7280;
-          --nav-bg: #f8fbff;
-          --nav-border: #d7e0ee;
-          --nav-text: #1a2340;
+                    return (
+                        <article
+                            key={pkg.id}
+                            className="relative flex min-h-[430px] flex-col overflow-hidden rounded-[1.75rem] shadow-[0_18px_44px_rgba(0,0,0,0.28)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_24px_54px_rgba(0,0,0,0.35)]"
+                            style={{ background: tone.card }}
+                        >
+                            <div className="flex min-h-0 flex-1 flex-col p-5 text-white sm:p-6">
+                                <div className="mb-5 flex items-center justify-between gap-3">
+                                    <span
+                                        className="rounded-full px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.12em] text-white"
+                                        style={{
+                                            background: tone.badge,
+                                        }}
+                                    >
+                                        {pkg.tier}
+                                    </span>
+                                    {pkg.badge && (
+                                        <span
+                                            className="rounded-full px-3 py-1.5 text-[11px] font-bold text-white"
+                                            style={{
+                                                background: tone.badge,
+                                            }}
+                                        >
+                                            {pkg.badge}
+                                        </span>
+                                    )}
+                                </div>
 
-          border: 1px solid var(--root-border);
-          border-radius: 24px;
-          background: var(--root-bg);
-          padding: 24px;
-        }
+                                <p className="m-0 text-[2rem] font-black uppercase leading-none tracking-tight text-white">
+                                    {pkg.tier}
+                                </p>
+                                <p className="mt-1 text-xl font-semibold leading-tight text-white/92">
+                                    {pkg.name.replace(`${pkg.tier} `, "")}
+                                </p>
+                                <p className="mt-1 text-[15px] leading-snug text-white/72">{pkg.offerText}</p>
 
-        .coupon-buy-head h3 {
-          margin: 6px 0;
-          font-size: 1.4rem;
-          color: var(--title);
-        }
-        .coupon-buy-head p {
-          margin: 0;
-          color: var(--muted);
-          font-size: 0.94rem;
-        }
-        .coupon-buy-kicker {
-          margin: 0;
-          color: var(--muted);
-          letter-spacing: 0.14em;
-          font-size: 0.74rem;
-          font-weight: 800;
-          text-transform: uppercase;
-        }
+                                <div className="mt-8">
+                                    <p className="text-[3.35rem] font-black leading-[0.9] tracking-tight text-white">
+                                        {pkg.tokens.toLocaleString("en-US")}
+                                    </p>
+                                    <p className="mt-2 text-[1.05rem] font-bold" style={{ color: tone.price }}>
+                                        {formatLkr(pkg.lkr)}
+                                    </p>
+                                </div>
 
-        .coupon-grid-wrap {
-          margin-top: 18px;
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 16px;
-        }
+                                {/* <div className="mt-6">
+                                    <p className="text-sm font-semibold text-white/76">Value tier</p>
+                                    <div
+                                        className="mt-2 h-2.5 overflow-hidden rounded-full"
+                                        style={{ background: tone.meterTrack }}
+                                    >
+                                        <div
+                                            className="h-full rounded-full"
+                                            style={{
+                                                width: `${meterWidth}%`,
+                                                background: tone.meter,
+                                            }}
+                                        />
+                                    </div>
+                                    <p className="mt-3 text-[13px] font-semibold text-white/72">
+                                        {valueRatio.toFixed(2)} LKR / token
+                                    </p>
+                                </div> */}
 
-        .coupon-card {
-          display: grid;
-          grid-template-columns: minmax(0, 7fr) minmax(110px, 3fr);
-          position: relative;
-          border-radius: 16px;
-          overflow: hidden;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-          transition: transform 180ms ease, box-shadow 180ms ease;
-        }
-        .coupon-card:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34);
-        }
+                                <div className="relative mx-[-1.5rem] mt-7 h-7 sm:mx-[-1.75rem]">
+                                    <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 border-t border-dashed border-white/20" />
+                                    <div className="absolute left-0 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#121826]" />
+                                    <div className="absolute right-0 top-1/2 h-6 w-6 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#121826]" />
+                                </div>
 
-        .coupon-accent {
-          position: absolute;
-          left: 0;
-          top: 0;
-          bottom: 0;
-          width: 5px;
-          border-radius: 16px 0 0 16px;
-          background: rgba(255, 255, 255, 0.45);
-          z-index: 2;
-        }
-
-        .coupon-main {
-          min-width: 0;
-          padding: 16px 16px 16px 18px;
-          color: #fff;
-        }
-        .coupon-meta-row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
-        }
-        .coupon-tier {
-          font-size: 0.66rem;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          font-weight: 800;
-          color: #fff;
-          border: 1px solid rgba(255, 255, 255, 0.55);
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.16);
-          padding: 4px 10px;
-        }
-        .coupon-badge {
-          font-size: 0.65rem;
-          font-weight: 700;
-          color: #fff;
-          border: 1px solid rgba(255, 255, 255, 0.45);
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.12);
-          padding: 4px 10px;
-        }
-
-        .coupon-title {
-          margin: 10px 0 2px;
-          font-size: 1.2rem;
-          font-weight: 700;
-          color: #fff;
-          line-height: 1.2;
-        }
-        .coupon-sub {
-          margin: 0;
-          font-size: 0.82rem;
-          color: rgba(255, 255, 255, 0.86);
-          line-height: 1.3;
-        }
-        .coupon-token {
-          margin: 12px 0 0;
-          font-weight: 800;
-          color: #fff;
-          font-size: clamp(1.6rem, 3.6vw, 2.3rem);
-          line-height: 1.05;
-          letter-spacing: -0.01em;
-        }
-        .coupon-price {
-          margin: 8px 0 14px;
-          color: rgba(255, 255, 255, 0.92);
-          font-size: 0.9rem;
-          font-weight: 600;
-        }
-        .coupon-buy-btn {
-          width: 100%;
-          border: 1px solid rgba(255, 255, 255, 0.75);
-          border-radius: 12px;
-          padding: 10px;
-          background: #ffffff;
-          color: #12384e;
-          font-weight: 900;
-          cursor: pointer;
-        }
-
-        .coupon-stub {
-          position: relative;
-          background: #fff6e7;
-          border-left: 2px dotted rgba(26, 35, 64, 0.28);
-          display: grid;
-          align-content: center;
-          justify-items: center;
-          gap: 10px;
-          padding: 12px 8px;
-        }
-        .coupon-stub::before,
-        .coupon-stub::after {
-          content: "";
-          position: absolute;
-          left: -10px;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: var(--root-bg);
-          border: 1px solid rgba(226, 232, 240, 0.9);
-        }
-        .coupon-stub::before { top: -9px; }
-        .coupon-stub::after { bottom: -9px; }
-
-        .coupon-stub-tier {
-          margin: 0;
-          writing-mode: vertical-rl;
-          transform: rotate(180deg);
-          font-size: 0.72rem;
-          font-weight: 800;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: #334155;
-        }
-        .coupon-stub-barcode {
-          width: 48px;
-          height: 62px;
-          border-radius: 6px;
-          border: 1px solid #d8e2ee;
-          background:
-            repeating-linear-gradient(
-              90deg,
-              #334155 0 2px,
-              transparent 2px 4px,
-              #334155 4px 7px,
-              transparent 7px 10px
-            );
-          background-color: #f8fafc;
-        }
-
-        .tone-bronze { background: linear-gradient(135deg, #cd2b37, #a91e29); }
-        .tone-silver { background: linear-gradient(135deg, #7a8da3, #55657a); }
-        .tone-gold { background: linear-gradient(135deg, #ffc529, #f0b40f); }
-        .tone-diamond { background: linear-gradient(135deg, #5ba7b3, #4c8e9c); }
-
-        .tone-bronze .coupon-accent { background: #f59e0b; }
-        .tone-silver .coupon-accent { background: #94a3b8; }
-        .tone-gold .coupon-accent { background: #facc15; }
-        .tone-diamond .coupon-accent { background: linear-gradient(180deg, #60a5fa, #7c3aed); }
-
-        :global(.dark) .coupon-buy-root {
-          --root-bg: #0b1322;
-          --root-border: rgba(148, 163, 184, 0.28);
-          --title: #e6edf9;
-          --muted: #a7b4c9;
-          --nav-bg: #131f33;
-          --nav-border: rgba(148, 163, 184, 0.3);
-          --nav-text: #e6edf9;
-        }
-        :global(.dark) .coupon-buy-head h3 { color: var(--title); }
-        :global(.dark) .coupon-tier {
-          color: #e6edf9;
-          border-color: rgba(255, 255, 255, 0.5);
-          background: rgba(255, 255, 255, 0.14);
-        }
-        :global(.dark) .coupon-badge {
-          color: #f8fbff;
-          border-color: rgba(255, 255, 255, 0.45);
-          background: rgba(255, 255, 255, 0.12);
-        }
-        :global(.dark) .coupon-buy-btn {
-          background: #ffffff;
-          color: #14324c;
-          border-color: rgba(255, 255, 255, 0.7);
-        }
-        :global(.dark) .coupon-dot { background: #4b5563; }
-        :global(.dark) .coupon-dot.active { background: #2dd4bf; }
-        :global(.dark) .coupon-stub {
-          background: #f1ebdd;
-          border-left-color: rgba(26, 35, 64, 0.35);
-        }
-        :global(.dark) .coupon-stub::before,
-        :global(.dark) .coupon-stub::after {
-          background: #0b1322;
-          border-color: rgba(148, 163, 184, 0.35);
-        }
-
-        @media (max-width: 1200px) {
-          .coupon-grid-wrap {
-            grid-template-columns: repeat(2, 1fr);
-          }
-        }
-        @media (max-width: 700px) {
-          .coupon-grid-wrap {
-            grid-template-columns: 1fr;
-            gap: 12px;
-          }
-          .coupon-card {
-            grid-template-columns: minmax(0, 7fr) minmax(100px, 3fr);
-          }
-        }
-          .coupon-buy-root { padding: 16px; }
-          .coupon-main { padding: 16px; }
-          .coupon-title { font-size: 1.25rem; }
-          .coupon-sub { font-size: 0.8rem; }
-          .coupon-token { font-size: 1.75rem; }
-          .coupon-price { font-size: 0.95rem; margin-bottom: 12px; }
-          .coupon-buy-btn { padding: 10px; border-radius: 12px; }
-          .coupon-tier,
-          .coupon-badge { font-size: 0.56rem; padding: 3px 8px; }
-          .coupon-stub { padding: 12px 8px; gap: 10px; }
-          .coupon-stub-tier { font-size: 0.7rem; }
-          .coupon-stub-barcode { width: 44px; height: 58px; }
-        }
-      `}</style>
-    </section>
-  );
+                                <div className="mt-auto pt-5">
+                                    <p className="mb-3 text-[11px] font-black uppercase tracking-[0.2em] text-white/28">
+                                        {pkg.prefix}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        className="w-full rounded-[1.15rem] bg-black/10 px-4 py-4 text-2xl font-black text-white transition hover:bg-black/16 cursor-pointer"
+                                        onClick={() => {
+                                            if (typeof window !== "undefined") {
+                                                if (isLoggedIn()) {
+                                                    window.location.href = "/dealitpay.html";
+                                                } else {
+                                                    window.dispatchEvent(
+                                                        new CustomEvent("open-auth-modal", { detail: { mode: "login" } })
+                                                    );
+                                                }
+                                            }
+                                        }}
+                                    >
+                                        Buy <span aria-hidden="true">→</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
+        </section>
+    );
 }
