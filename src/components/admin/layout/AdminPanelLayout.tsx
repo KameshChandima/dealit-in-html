@@ -20,6 +20,7 @@ import {
   WalletCards,
   FileText,
   FolderCog,
+  LifeBuoy,
 } from "lucide-react";
 import {
   ADMIN_EMAIL,
@@ -41,6 +42,7 @@ const navItems: NavItem[] = [
   { title: "User Management", href: "/admin/users", icon: <UserCog className="h-4 w-4" /> },
   { title: "Auction Management", href: "/admin/auctions", icon: <Gavel className="h-4 w-4" /> },
   { title: "Bidding & Transactions", href: "/admin/bids", icon: <HandCoins className="h-4 w-4" /> },
+  { title: "Support Issues", href: "/admin/support-issues", icon: <LifeBuoy className="h-4 w-4" /> },
   { title: "Categories", href: "/admin/categories", icon: <FolderCog className="h-4 w-4" /> },
   { title: "Items", href: "/admin/items", icon: <FolderCog className="h-4 w-4" /> },
   { title: "Featured Items", href: "/admin/featured-items", icon: <FolderCog className="h-4 w-4" /> },
@@ -71,6 +73,7 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
     if (pathname.startsWith("/admin/users")) return "User Management";
     if (pathname.startsWith("/admin/auctions")) return "Auction Management";
     if (pathname.startsWith("/admin/bids") || pathname.startsWith("/admin/transactions") || pathname.startsWith("/admin/disputes")) return "Bidding & Transactions";
+    if (pathname.startsWith("/admin/support-issues")) return "Support Issues";
     if (pathname.startsWith("/admin/categories")) return "Categories";
     if (pathname.startsWith("/admin/items")) return "Items";
     if (pathname.startsWith("/admin/featured-items")) return "Featured Items";

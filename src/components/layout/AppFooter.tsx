@@ -24,6 +24,7 @@ const footerLinks = {
     ],
     support: [
         { name: "Contact Us", href: "/contact" },
+        { name: "Report Issue", href: "/support" },
         { name: "FAQs", href: "/faq" },
         { name: "Shipping Info", href: "/shipping" },
     ],
