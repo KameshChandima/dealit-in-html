@@ -11,6 +11,7 @@ import {
   fetchUsers,
   resetUserPassword,
   setUserStatus,
+  unlockUser,
 } from "@/components/admin/users/api";
 import { ConfirmDialog } from "@/components/admin/users/ConfirmDialog";
 import { EmptyState } from "@/components/admin/users/EmptyState";
@@ -27,6 +28,7 @@ const defaultSummary = {
   activeUsers: 0,
   suspendedUsers: 0,
   bannedUsers: 0,
+  lockedUsers: 0,
   buyers: 0,
   sellers: 0,
   bothTypes: 0,
@@ -178,8 +180,8 @@ export default function AdminUsersPage() {
         addToast("info", `Password reset for ${dialog.user.firstName}: ${result.password}`);
       }
       if (dialog.type === "bulkSuspend") {
-        await bulkSetUserStatus(selectedIds, "suspended");
-        addToast("success", `${selectedIds.length} users suspended`);
+        await bulkSetUserStatus(selectedIds, "locked");
+        addToast("success", `${selectedIds.length} users marked as locked`);
         setSelectedIds([]);
       }
       if (dialog.type === "bulkBan") {
@@ -350,6 +352,7 @@ export default function AdminUsersPage() {
               <option className="bg-[#0c1426]" value="active">Active</option>
               <option className="bg-[#0c1426]" value="suspended">Suspended</option>
               <option className="bg-[#0c1426]" value="banned">Banned</option>
+              <option className="bg-[#0c1426]" value="locked">Locked</option>
             </select>
           </label>
 
@@ -460,6 +463,15 @@ export default function AdminUsersPage() {
             onSuspendAction={(user) => setDialog({ type: "suspend", user })}
             onBanAction={(user) => setDialog({ type: "ban", user })}
             onResetPasswordAction={(user) => setDialog({ type: "reset", user })}
+            onUnlockAction={async (user) => {
+              try {
+                await unlockUser(user.id);
+                addToast("success", `${user.firstName} unlocked successfully`);
+                await refreshUsers();
+              } catch (error) {
+                addToast("error", error instanceof Error ? error.message : "Unlock failed");
+              }
+            }}
             onDeleteAction={(user) => setDialog({ type: "delete", user })}
           />
 
@@ -491,7 +503,7 @@ export default function AdminUsersPage() {
 
       <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
         <p className="flex items-center gap-2 text-sm text-cyan-100">
-          <UserPlus className="h-4 w-4" /> API mode: mock in-memory data for development and QA.
+          <UserPlus className="h-4 w-4" /> API mode: live admin endpoints with Bearer auth.
         </p>
       </div>
     </div>

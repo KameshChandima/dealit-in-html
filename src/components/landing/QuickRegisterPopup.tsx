@@ -1,8 +1,9 @@
 "use client";
 
 import { useClickOutside } from "@/hooks/useClickOutside";
-import { setLoggedIn } from "@/lib/api";
-import { Phone, X, Sparkles, Zap } from "lucide-react";
+import { checkProfileCompletion, setLoggedIn, quickRegisterUser, setToken, verifyOTPAndRegister } from "@/lib/api";
+import { normalizeMobile, normalizeMobileNumber, validateSriLankanMobile9 } from "@/lib/mobile";
+import { Phone, X, Sparkles, Zap, ArrowLeft } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type QuickRegisterPopupProps = {
@@ -18,45 +19,144 @@ export default function QuickRegisterPopup({
   onSwitchLoginAction,
   onSwitchSignupAction,
 }: QuickRegisterPopupProps) {
-  const [name, setName] = useState("");
+  const [step, setStep] = useState<"mobile" | "otp">("mobile");
   const [mobile, setMobile] = useState("");
+  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
   const [touched, setTouched] = useState(false);
-
-  const nameError = useMemo(() => {
-    if (!touched) return "";
-    if (name.trim().length < 2) return "Please enter your name";
-    return "";
-  }, [name, touched]);
+  const [error, setError] = useState<string>("");
 
   const mobileError = useMemo(() => {
     if (!touched) return "";
-    if (mobile.replace(/\D/g, "").length !== 10)
-      return "Please enter a valid mobile number";
-    return "";
+    return validateSriLankanMobile9(mobile);
   }, [mobile, touched]);
 
-  const formValid = useMemo(
-    () =>
-      name.trim().length >= 2 && mobile.replace(/\D/g, "").length === 10,
-    [name, mobile],
+  const otpError = useMemo(() => {
+    if (!touched) return "";
+    if (otp.replace(/\D/g, "").length !== 6)
+      return "OTP must be 6 digits";
+    return "";
+  }, [otp, touched]);
+
+  const mobileFormValid = useMemo(
+    () => !validateSriLankanMobile9(mobile),
+    [mobile],
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const otpFormValid = useMemo(
+    () => otp.replace(/\D/g, "").length === 6,
+    [otp],
+  );
+
+  const handleMobileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
-    if (!formValid) {
+    if (!mobileFormValid) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
       return;
     }
+    
     setLoading(true);
-    setTimeout(() => {
+    setError("");
+    
+    try {
+      const response = await quickRegisterUser({
+        mobile: String(normalizeMobileNumber(mobile)),
+      });
+      // Move to OTP step
+      setStep("otp");
+      setOtp("");
+      setTouched(false);
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Registration failed. Please try again.";
+      const lowerErrorMsg = errorMsg.toLowerCase();
+      // Hide backend conflict details and show a fixed message.
+      if (
+        lowerErrorMsg.includes("already registered") ||
+        lowerErrorMsg.includes("registered") ||
+        lowerErrorMsg.includes("already exist") ||
+        lowerErrorMsg.includes("already exists") ||
+        lowerErrorMsg.includes("conflict") ||
+        lowerErrorMsg.includes("409")
+      ) {
+        setError("number already exsist");
+      } else {
+        setError(errorMsg);
+      }
+      setShake(true);
+      setTimeout(() => setShake(false), 450);
+    } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
+    if (!otpFormValid) {
+      setShake(true);
+      setTimeout(() => setShake(false), 450);
+      return;
+    }
+    
+    setLoading(true);
+    setError("");
+    
+    try {
+      const response = await verifyOTPAndRegister({
+        mobile: String(normalizeMobileNumber(mobile)),
+        otp: otp.replace(/\D/g, ""),
+      });
+      
+      // Store the user data
+      if (response) {
+        const responseAny = response as unknown as {
+          userId?: unknown;
+          userEmail?: unknown;
+          userName?: unknown;
+          payload?: { userId?: unknown; userEmail?: unknown; userName?: unknown };
+        };
+        const userId = responseAny.payload?.userId ?? responseAny.userId;
+        const userEmail = responseAny.payload?.userEmail ?? responseAny.userEmail;
+        const userName =
+          (responseAny.payload?.userName ?? responseAny.userName) ||
+          normalizeMobile(mobile);
+
+        if (userId) {
+          localStorage.setItem("dealit_user_id", String(userId));
+        }
+        if (userEmail) {
+          localStorage.setItem("dealit_user_email", String(userEmail));
+        }
+        localStorage.setItem("dealit_user_name", String(userName));
+      }
+      
       setLoggedIn(true);
+      const completion = await checkProfileCompletion();
+      if (!completion.isComplete && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("open-profile-completion", {
+            detail: { reason: "first-login" },
+          }),
+        );
+      }
       onSuccessAction();
-    }, 800);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "OTP verification failed. Please try again.");
+      setShake(true);
+      setTimeout(() => setShake(false), 450);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBackToMobile = () => {
+    setStep("mobile");
+    setOtp("");
+    setError("");
+    setTouched(false);
   };
 
   const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
@@ -99,6 +199,16 @@ export default function QuickRegisterPopup({
         {/* Header */}
         <div className="qp-header">
           <div className="qp-header-top">
+            {step === "otp" && (
+              <button
+                type="button"
+                onClick={handleBackToMobile}
+                className="qp-back"
+                aria-label="Back"
+              >
+                <ArrowLeft size={18} />
+              </button>
+            )}
             <span className="qp-badge">
               <Zap size={12} className="qp-badge-icon" />
               Quick Start
@@ -113,9 +223,13 @@ export default function QuickRegisterPopup({
             </button>
           </div>
           <p className="qp-kicker">Fast track</p>
-          <h2 className="qp-title">Register in seconds</h2>
+          <h2 className="qp-title">
+            {step === "mobile" ? "Register in seconds" : "Verify Your Number"}
+          </h2>
           <p className="qp-subtitle">
-            Get verified and start bidding instantly
+            {step === "mobile"
+              ? "Get verified and start bidding instantly"
+              : `We sent an OTP to ${mobile.replace(/\D/g, "")}`}
           </p>
         </div>
         <div className="qp-sep" />
@@ -123,95 +237,147 @@ export default function QuickRegisterPopup({
         {/* Form */}
         <form
           className={`qp-form ${shake ? "qp-shake" : ""}`}
-          onSubmit={handleSubmit}
+          onSubmit={step === "mobile" ? handleMobileSubmit : handleOtpSubmit}
         >
-          <label className="qp-field">
-            <span className="qp-field-label">Your Name</span>
-            <div className={`qp-input-wrap ${nameError ? "is-error" : ""}`}>
-              <div className="qp-input-glow" />
-              <div className="qp-input-box">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="Enter your name"
-                  className="qp-input"
-                />
+          {step === "mobile" ? (
+            <>
+              <label className="qp-field">
+                <span className="qp-field-label">Mobile Number</span>
+                <div className={`qp-input-wrap ${mobileError ? "is-error" : ""}`}>
+                  <div className="qp-input-glow" />
+                  <div className="qp-input-box">
+                    <Phone size={16} className="qp-icon" />
+                    <input
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      onBlur={() => setTouched(true)}
+                      placeholder="eg - 7xxxxxxx"
+                      inputMode="numeric"
+                      className="qp-input"
+                    />
+                  </div>
+                </div>
+                {mobileError && <span className="qp-err">{mobileError}</span>}
+              </label>
+
+              {/* Info box */}
+              <div className="qp-info">
+                <div className="qp-info-icon">
+                  <Sparkles size={15} />
+                </div>
+                <p className="qp-info-text">
+                  You&apos;ll receive an OTP to verify your number. Complete your
+                  profile later to start bidding.
+                </p>
               </div>
-            </div>
-            {nameError && <span className="qp-err">{nameError}</span>}
-          </label>
 
-          <label className="qp-field">
-            <span className="qp-field-label">Mobile Number</span>
-            <div className={`qp-input-wrap ${mobileError ? "is-error" : ""}`}>
-              <div className="qp-input-glow" />
-              <div className="qp-input-box">
-                <Phone size={16} className="qp-icon" />
-                <input
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="Enter your mobile number"
-                  inputMode="numeric"
-                  className="qp-input"
-                />
+              {error && (
+                <div className="qp-error-box">
+                  <p className="qp-error-text">{error}</p>
+                </div>
+              )}
+
+              <button
+                className="qp-submit"
+                type="submit"
+                disabled={!mobileFormValid || loading}
+              >
+                <span className="qp-shimmer" />
+                {loading ? (
+                  <span className="qp-spinner" />
+                ) : (
+                  <>
+                    <Zap size={17} />
+                    Send OTP &amp; Verify
+                  </>
+                )}
+              </button>
+            </>
+          ) : (
+            <>
+              <label className="qp-field">
+                <span className="qp-field-label">Enter OTP</span>
+                <div className={`qp-input-wrap ${otpError ? "is-error" : ""}`}>
+                  <div className="qp-input-glow" />
+                  <div className="qp-input-box">
+                    <input
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      onBlur={() => setTouched(true)}
+                      placeholder="eg - 123456"
+                      inputMode="numeric"
+                      maxLength={6}
+                      className="qp-input"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+                {otpError && <span className="qp-err">{otpError}</span>}
+              </label>
+
+              {/* Info box for OTP */}
+              <div className="qp-info">
+                <div className="qp-info-icon">
+                  <Sparkles size={15} />
+                </div>
+                <p className="qp-info-text">
+                  Enter the 6-digit code sent to your mobile number. This will be
+                  your temporary password.
+                </p>
               </div>
-            </div>
-            {mobileError && <span className="qp-err">{mobileError}</span>}
-          </label>
 
-          {/* Info box */}
-          <div className="qp-info">
-            <div className="qp-info-icon">
-              <Sparkles size={15} />
-            </div>
-            <p className="qp-info-text">
-              You&apos;ll receive an OTP to verify your number. Complete your
-              profile later to start bidding.
-            </p>
-          </div>
+              {error && (
+                <div className="qp-error-box">
+                  <p className="qp-error-text">{error}</p>
+                </div>
+              )}
 
-          <button
-            className="qp-submit"
-            type="submit"
-            disabled={!formValid || loading}
-          >
-            <span className="qp-shimmer" />
-            {loading ? (
-              <span className="qp-spinner" />
-            ) : (
-              <>
-                <Zap size={17} />
-                Quick Register &amp; Get OTP
-              </>
-            )}
-          </button>
+              <button
+                className="qp-submit"
+                type="submit"
+                disabled={!otpFormValid || loading}
+              >
+                <span className="qp-shimmer" />
+                {loading ? (
+                  <span className="qp-spinner" />
+                ) : (
+                  <>
+                    <Zap size={17} />
+                    Verify &amp; Register
+                  </>
+                )}
+              </button>
+            </>
+          )}
 
-          <div className="qp-or">
-            <span>OR</span>
-          </div>
+          {step === "mobile" && (
+            <>
+              <div className="qp-or">
+                <span>OR</span>
+              </div>
 
-          <div className="qp-alt-row">
-            <span>Want the full form?</span>
-            <button
-              type="button"
-              onClick={onSwitchSignupAction}
-              className="qp-alt-link"
-            >
-              Complete Registration →
-            </button>
-          </div>
-          <div className="qp-alt-row">
-            <span>Already have an account?</span>
-            <button
-              type="button"
-              onClick={onSwitchLoginAction}
-              className="qp-alt-link"
-            >
-              Sign In →
-            </button>
-          </div>
+              <div className="qp-alt-row">
+                <span>Want the full form?</span>
+                <button
+                  type="button"
+                  onClick={onSwitchSignupAction}
+                  className="qp-alt-link"
+                >
+                  Complete Registration →
+                </button>
+              </div>
+              <div className="qp-alt-row">
+                <span>Already have an account?</span>
+                <button
+                  type="button"
+                  onClick={onSwitchLoginAction}
+                  className="qp-alt-link"
+                >
+                  Sign In →
+                </button>
+              </div>
+            </>
+          )}
         </form>
       </div>
 
@@ -455,6 +621,35 @@ export default function QuickRegisterPopup({
           color: #0f828c;
         }
         .dark .qp-close:hover {
+          background: rgba(120, 185, 181, 0.12);
+          color: #78b9b5;
+        }
+
+        .qp-back {
+          display: grid;
+          place-items: center;
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          border: 1px solid rgba(120, 185, 181, 0.22);
+          background: rgba(248, 250, 252, 0.9);
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.2s;
+          margin-right: auto;
+        }
+
+        .dark .qp-back {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: rgba(120, 185, 181, 0.18);
+          color: rgba(180, 200, 225, 0.75);
+        }
+        .qp-back:hover {
+          background: rgba(120, 185, 181, 0.12);
+          border-color: rgba(120, 185, 181, 0.4);
+          color: #0f828c;
+        }
+        .dark .qp-back:hover {
           background: rgba(120, 185, 181, 0.12);
           color: #78b9b5;
         }
@@ -803,6 +998,30 @@ export default function QuickRegisterPopup({
           100% {
             transform: translateX(0);
           }
+        }
+
+        /* Error box */
+        .qp-error-box {
+          padding: 12px 14px;
+          border-radius: 12px;
+          background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(239, 68, 68, 0.04));
+          border: 1px solid rgba(239, 68, 68, 0.25);
+          margin: -8px 0 4px 0;
+        }
+
+        .qp-error-text {
+          font-size: 13px;
+          color: #dc2626;
+          margin: 0;
+        }
+
+        .dark .qp-error-box {
+          background: linear-gradient(135deg, rgba(127, 29, 29, 0.3), rgba(127, 29, 29, 0.15));
+          border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .dark .qp-error-text {
+          color: #fca5a5;
         }
 
         @media (min-width: 1024px) and (max-width: 1279px) {

@@ -23,7 +23,7 @@ import {
 
 import AppNavbar from "@/components/layout/AppNavbar";
 import AppFooter from "@/components/layout/AppFooter";
-import { apiFetch, getUserContext, resolveMediaUrl } from "@/lib/api";
+import { apiFetch, checkProfileCompletion, getUserContext, resolveMediaUrl } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useCountdown } from "@/hooks/useCountdown";
 
@@ -205,6 +205,7 @@ export default function AuctionPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [isWatched, setIsWatched] = useState(false);
+    const [winnerPromptShown, setWinnerPromptShown] = useState(false);
 
     const { userId } = getUserContext();
 
@@ -236,6 +237,22 @@ export default function AuctionPage() {
             setBidAmount(String(Math.max(auction.starting_price, 1)));
         }
     }, [auction, bidAmount]);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        if (!auction || winnerPromptShown) return;
+        if (auction.winner_user_id !== userId) return;
+        checkProfileCompletion().then((completion) => {
+            if (!completion.isComplete) {
+                window.dispatchEvent(
+                    new CustomEvent("open-profile-completion", {
+                        detail: { reason: "auction-won" },
+                    }),
+                );
+            }
+            setWinnerPromptShown(true);
+        });
+    }, [auction, userId, winnerPromptShown]);
 
     const currentLowestUnique = auction?.stats.lowest_unique_bid ?? null;
     const isUserWinning =

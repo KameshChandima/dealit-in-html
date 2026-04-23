@@ -41,6 +41,9 @@ const ForgotPasswordPopup = dynamic(() => import("./ForgetPasswordPopup"), {
     ssr: false,
     loading: () => <div className="h-[420px] w-full animate-pulse rounded-2xl border border-slate-200/70 bg-white/70 dark:border-white/10 dark:bg-white/5" />,
 });
+const ProfileCompletionModal = dynamic(() => import("../ProfileCompletionModal"), {
+    ssr: false,
+});
 
 const PENDING_LOT_KEY = "dealit.pending-lot-detail";
 const END_AT_MAP_KEY = "dealit.endAtById";
@@ -283,6 +286,10 @@ export default function LandingMain() {
     const [authModal, setAuthModal] = useState<
         "login" | "signup" | "quick" | "forgot" | null
     >(null);
+    const [profilePromptOpen, setProfilePromptOpen] = useState(false);
+    const [profilePromptReason, setProfilePromptReason] = useState<
+        "first-login" | "auction-won" | "manual"
+    >("first-login");
 
     useEffect(() => {
         if (typeof window === "undefined") return;
@@ -319,6 +326,18 @@ export default function LandingMain() {
         setHeroEndAt(hero.getTime());
         saveEndAtMap(endAtMap);
         setItems(withEndAt);
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const handleOpenPrompt = (event: Event) => {
+            const detail = (event as CustomEvent<{ reason?: "first-login" | "auction-won" | "manual" }>).detail;
+            setProfilePromptReason(detail?.reason ?? "first-login");
+            setProfilePromptOpen(true);
+        };
+        window.addEventListener("open-profile-completion", handleOpenPrompt as EventListener);
+        return () =>
+            window.removeEventListener("open-profile-completion", handleOpenPrompt as EventListener);
     }, []);
 
     useEffect(() => {
@@ -552,6 +571,15 @@ export default function LandingMain() {
                     </div>,
                     document.body
                 )}
+            <ProfileCompletionModal
+                isOpen={profilePromptOpen}
+                reason={profilePromptReason}
+                onClose={() => setProfilePromptOpen(false)}
+                onNavigateToProfile={() => {
+                    setProfilePromptOpen(false);
+                    window.location.assign("/profile");
+                }}
+            />
         </>
     );
 }

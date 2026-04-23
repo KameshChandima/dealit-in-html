@@ -1,10 +1,11 @@
-import { Ban, ShieldCheck, TriangleAlert, UsersRound } from "lucide-react";
+import { Ban, Lock, ShieldCheck, TriangleAlert, UsersRound } from "lucide-react";
 
 type Summary = {
   totalUsers: number;
   activeUsers: number;
   suspendedUsers: number;
   bannedUsers: number;
+  lockedUsers: number;
   buyers: number;
   sellers: number;
   bothTypes: number;
@@ -36,10 +37,16 @@ export function UserStatsCards({ summary }: { summary: Summary }) {
       icon: <Ban className="h-4 w-4 text-rose-300" />,
       tone: "text-rose-200 border-rose-500/25 bg-rose-500/5",
     },
+    {
+      title: "Locked",
+      value: summary.lockedUsers,
+      icon: <Lock className="h-4 w-4 text-orange-300" />,
+      tone: "text-orange-200 border-orange-500/25 bg-orange-500/5",
+    },
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((card) => (
         <article key={card.title} className={`rounded-xl border p-4 ${card.tone}`}>
           <div className="mb-1 flex items-center justify-between gap-2 text-xs uppercase tracking-wide text-slate-300">

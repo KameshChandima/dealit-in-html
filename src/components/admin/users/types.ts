@@ -1,4 +1,4 @@
-export type UserStatus = "active" | "suspended" | "banned";
+export type UserStatus = "active" | "suspended" | "banned" | "locked";
 export type UserType = "buyer" | "seller" | "both";
 
 export interface UserAddress {
@@ -106,6 +106,7 @@ export interface UsersListResponse {
     activeUsers: number;
     suspendedUsers: number;
     bannedUsers: number;
+    lockedUsers: number;
     buyers: number;
     sellers: number;
     bothTypes: number;

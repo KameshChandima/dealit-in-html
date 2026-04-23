@@ -227,7 +227,9 @@ function isActive(pathname: string, href: string) {
 }
 
 function getInitials(name: string) {
-  return name
+  const trimmed = name.trim();
+  if (!trimmed) return "DU";
+  return trimmed
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
@@ -1156,6 +1158,19 @@ export default function AppNavbar() {
   const [notificationPanelMode, setNotificationPanelMode] = useState<"list" | "detail">("list");
   const showSearch = true;
   const isLanding = pathname === "/landing";
+  const resolveProfileFromStorage = (): UserProfile => {
+    if (typeof window === "undefined") return mockUser;
+    const storedName = window.localStorage.getItem("dealit_user_name")?.trim() ?? "";
+    const storedMobile = window.localStorage.getItem("dealit_mobile")?.trim() ?? "";
+    const storedEmail = window.localStorage.getItem("dealit_user_email")?.trim() ?? "";
+    const displayName = storedName || storedMobile || mockUser.name;
+    return {
+      ...mockUser,
+      name: displayName,
+      email: storedEmail || mockUser.email,
+      initials: getInitials(displayName),
+    };
+  };
 
   const unreadCount = activeNotifications.filter((n) => !n.read).length;
   const overlayActive = walletOpen || notificationsOpen;
@@ -1220,7 +1235,10 @@ export default function AppNavbar() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const sync = () => setAuthed(isLoggedIn());
+    const sync = () => {
+      setAuthed(isLoggedIn());
+      setProfile(resolveProfileFromStorage());
+    };
     const id = setTimeout(sync, 0);
     window.addEventListener("auth-changed", sync);
     window.addEventListener("storage", sync);

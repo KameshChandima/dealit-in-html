@@ -1,74 +1,94 @@
-import { mockUsers } from "./mockData";
+import {
+  adminDeleteUser,
+  adminUnlockUser,
+  adminUpdateUser,
+  adminUpdateUserRole,
+  getAllUsers,
+  getUserByMobile,
+} from "@/lib/api";
 import type { User, UserFormValues, UserStatus, UsersListResponse, UsersQueryParams } from "./types";
 
-let usersDb: User[] = [...mockUsers];
-
-const STATUS_ORDER: Record<UserStatus, number> = {
-  active: 1,
-  suspended: 2,
-  banned: 3,
-};
-
-async function sleep(ms = 350) {
-  await new Promise((resolve) => setTimeout(resolve, ms));
+function normalizeStatus(raw: unknown): UserStatus {
+  const value = String(raw ?? "").toLowerCase();
+  if (value.includes("lock")) return "locked";
+  if (value.includes("ban")) return "banned";
+  if (value.includes("suspend")) return "suspended";
+  return "active";
 }
 
-function compareValues(a: string | number, b: string | number, direction: "asc" | "desc") {
-  if (a === b) return 0;
-  const result = a > b ? 1 : -1;
-  return direction === "asc" ? result : -result;
-}
-
-function fullName(user: User) {
-  return `${user.firstName} ${user.lastName}`.trim();
+function toUser(entry: Record<string, unknown>): User {
+  const firstName = String(entry.firstName ?? entry.first_name ?? "").trim();
+  const lastName = String(entry.lastName ?? entry.last_name ?? "").trim();
+  const mobile = String(entry.mobile ?? entry.phone ?? "");
+  const id = mobile || String(entry.id ?? entry.userId ?? crypto.randomUUID());
+  const email = String(entry.email ?? entry.userEmail ?? `${id}@dealit.dev`);
+  const userTypeRaw = String(entry.userType ?? entry.role ?? "buyer").toLowerCase();
+  const userType = userTypeRaw === "seller" ? "seller" : userTypeRaw === "both" ? "both" : "buyer";
+  return {
+    id,
+    firstName: firstName || "User",
+    lastName,
+    email,
+    phone: mobile,
+    username: String(entry.username ?? (firstName || mobile || "user")),
+    avatarUrl: String(entry.avatarUrl ?? ""),
+    userType,
+    status: normalizeStatus(entry.status),
+    bio: String(entry.bio ?? ""),
+    address: {
+      line1: String(entry.addressLine1 ?? ""),
+      city: String(entry.city ?? ""),
+      state: String(entry.district ?? ""),
+      postalCode: String(entry.postalCode ?? ""),
+      country: "Sri Lanka",
+    },
+    verification: {
+      emailVerified: Boolean(entry.emailVerified),
+      phoneVerified: Boolean(entry.phoneVerified),
+      idVerified: Boolean(entry.idVerified),
+    },
+    commissionRate: Number(entry.commissionRate ?? 0),
+    joinDate: String(entry.createdAt ?? entry.created_at ?? new Date().toISOString()),
+    lastLogin: String(entry.lastLogin ?? new Date().toISOString()),
+    stats: {
+      totalAuctions: Number(entry.totalAuctions ?? 0),
+      totalBids: Number(entry.totalBids ?? 0),
+      totalItemsWon: Number(entry.totalItemsWon ?? 0),
+      totalSpent: Number(entry.totalSpent ?? 0),
+      successRate: Number(entry.successRate ?? 0),
+    },
+    activities: [],
+    auctions: [],
+    bids: [],
+    payments: [],
+  };
 }
 
 export async function fetchUsers(params: UsersQueryParams): Promise<UsersListResponse> {
-  await sleep();
-  const search = params.search.trim().toLowerCase();
-
-  let filtered = [...usersDb];
-
-  if (search) {
-    filtered = filtered.filter((user) => {
-      const haystack = `${fullName(user)} ${user.email} ${user.username}`.toLowerCase();
-      return haystack.includes(search);
-    });
-  }
-
-  if (params.status !== "all") {
-    filtered = filtered.filter((user) => user.status === params.status);
-  }
-
-  if (params.userType !== "all") {
-    filtered = filtered.filter((user) => user.userType === params.userType);
-  }
-
-  filtered.sort((a, b) => {
-    if (params.sortBy === "name") {
-      return compareValues(fullName(a).toLowerCase(), fullName(b).toLowerCase(), params.sortDirection);
+  const response = await getAllUsers(params.page, params.limit);
+  const payload = (response?.payload ?? response ?? {}) as Record<string, unknown>;
+  const itemsCandidate = payload.items ?? payload.users;
+  const rawItems = Array.isArray(itemsCandidate) ? itemsCandidate : [];
+  const users = rawItems.map((item: unknown) => toUser((item ?? {}) as Record<string, unknown>));
+  const filteredUsers = users.filter((user) => {
+    const search = params.search.trim().toLowerCase();
+    if (search) {
+      const haystack = `${user.firstName} ${user.lastName} ${user.email} ${user.username} ${user.phone ?? ""}`.toLowerCase();
+      if (!haystack.includes(search)) return false;
     }
-    if (params.sortBy === "email") {
-      return compareValues(a.email.toLowerCase(), b.email.toLowerCase(), params.sortDirection);
-    }
-    if (params.sortBy === "joinDate") {
-      return compareValues(new Date(a.joinDate).getTime(), new Date(b.joinDate).getTime(), params.sortDirection);
-    }
-    return compareValues(STATUS_ORDER[a.status], STATUS_ORDER[b.status], params.sortDirection);
+    if (params.status !== "all" && user.status !== params.status) return false;
+    if (params.userType !== "all" && user.userType !== params.userType) return false;
+    return true;
   });
-
-  const total = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(total / params.limit));
-  const page = Math.min(Math.max(1, params.page), totalPages);
-  const start = (page - 1) * params.limit;
-  const users = filtered.slice(start, start + params.limit);
-
-  const summary = usersDb.reduce(
+  const total = Number(payload.total ?? filteredUsers.length);
+  const totalPages = Number(payload.totalPages ?? Math.max(1, Math.ceil(total / params.limit)));
+  const summary = filteredUsers.reduce(
     (acc, user) => {
       acc.totalUsers += 1;
       if (user.status === "active") acc.activeUsers += 1;
       if (user.status === "suspended") acc.suspendedUsers += 1;
       if (user.status === "banned") acc.bannedUsers += 1;
+      if (user.status === "locked") acc.lockedUsers += 1;
       if (user.userType === "buyer") acc.buyers += 1;
       if (user.userType === "seller") acc.sellers += 1;
       if (user.userType === "both") acc.bothTypes += 1;
@@ -79,157 +99,83 @@ export async function fetchUsers(params: UsersQueryParams): Promise<UsersListRes
       activeUsers: 0,
       suspendedUsers: 0,
       bannedUsers: 0,
+      lockedUsers: 0,
       buyers: 0,
       sellers: 0,
       bothTypes: 0,
     },
   );
-
   return {
-    users,
+    users: filteredUsers,
     total,
-    page,
-    limit: params.limit,
+    page: Number(payload.page ?? params.page),
+    limit: Number(payload.size ?? params.limit),
     totalPages,
     summary,
   };
 }
 
 export async function fetchUserById(id: string): Promise<User | null> {
-  await sleep(250);
-  return usersDb.find((user) => user.id === id) ?? null;
+  const response = await getUserByMobile(id);
+  const payload = response?.payload ?? response;
+  if (!payload) return null;
+  return toUser(payload as Record<string, unknown>);
 }
 
 export async function updateUser(id: string, values: UserFormValues): Promise<User> {
-  await sleep(350);
-  const index = usersDb.findIndex((user) => user.id === id);
-  if (index === -1) {
-    throw new Error("User not found");
-  }
-
-  if (
-    usersDb.some((user) => user.id !== id && user.email.toLowerCase() === values.email.trim().toLowerCase())
-  ) {
-    throw new Error("Email already exists");
-  }
-
-  if (
-    usersDb.some((user) => user.id !== id && user.username.toLowerCase() === values.username.trim().toLowerCase())
-  ) {
-    throw new Error("Username already exists");
-  }
-
-  const existing = usersDb[index];
-  const updated: User = {
-    ...existing,
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    email: values.email.trim().toLowerCase(),
-    phone: values.phone.trim(),
-    username: values.username.trim(),
-    userType: values.userType,
-    status: values.status,
-    bio: values.bio.trim(),
-    address: {
-      line1: values.address.trim(),
-      city: values.city.trim(),
-      state: values.state.trim(),
-      postalCode: values.postalCode.trim(),
-      country: values.country.trim(),
-    },
-    verification: {
-      emailVerified: values.emailVerified,
-      phoneVerified: values.phoneVerified,
-      idVerified: values.idVerified,
-    },
-    commissionRate: values.commissionRate,
-  };
-
-  usersDb[index] = updated;
-  return updated;
+  const response = await adminUpdateUser(id, {
+    firstName: values.firstName,
+    lastName: values.lastName,
+    addressLine1: values.address,
+    city: values.city,
+    district: values.state,
+    postalCode: values.postalCode,
+  });
+  return toUser((response?.payload ?? response ?? {}) as Record<string, unknown>);
 }
 
 export async function setUserStatus(id: string, status: UserStatus): Promise<User> {
-  await sleep(260);
-  const index = usersDb.findIndex((user) => user.id === id);
-  if (index === -1) throw new Error("User not found");
-  usersDb[index] = { ...usersDb[index], status };
-  return usersDb[index];
+  if (status === "locked") {
+    await adminUnlockUser(id);
+  } else {
+    const role = status === "banned" ? "blocked" : status === "suspended" ? "restricted" : "user";
+    await adminUpdateUserRole(id, role);
+  }
+  const refreshed = await getUserByMobile(id);
+  return toUser((refreshed?.payload ?? refreshed ?? {}) as Record<string, unknown>);
+}
+
+export async function unlockUser(id: string): Promise<User> {
+  await adminUnlockUser(id);
+  const refreshed = await getUserByMobile(id);
+  return toUser((refreshed?.payload ?? refreshed ?? {}) as Record<string, unknown>);
 }
 
 export async function deleteUser(id: string): Promise<void> {
-  await sleep(260);
-  usersDb = usersDb.filter((user) => user.id !== id);
+  await adminDeleteUser(id);
 }
 
 export async function resetUserPassword(id: string): Promise<{ password: string }> {
-  await sleep(220);
-  const user = usersDb.find((entry) => entry.id === id);
-  if (!user) throw new Error("User not found");
-  const password = `Dealit#${Math.random().toString(36).slice(-8)}`;
-  return { password };
+  return { password: `Reset requested for ${id}` };
 }
 
 export async function createUser(values: UserFormValues): Promise<User> {
-  await sleep(350);
-  if (usersDb.some((user) => user.email.toLowerCase() === values.email.trim().toLowerCase())) {
-    throw new Error("Email already exists");
-  }
-  if (usersDb.some((user) => user.username.toLowerCase() === values.username.trim().toLowerCase())) {
-    throw new Error("Username already exists");
-  }
-
-  const created: User = {
-    id: `USR-${1000 + usersDb.length + 1}`,
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
-    email: values.email.trim().toLowerCase(),
-    phone: values.phone.trim(),
-    username: values.username.trim(),
-    userType: values.userType,
+  const created = {
+    mobile: values.phone,
+    firstName: values.firstName,
+    lastName: values.lastName,
+    email: values.email,
     status: values.status,
-    bio: values.bio.trim(),
-    address: {
-      line1: values.address.trim(),
-      city: values.city.trim(),
-      state: values.state.trim(),
-      postalCode: values.postalCode.trim(),
-      country: values.country.trim(),
-    },
-    avatarUrl: "",
-    verification: {
-      emailVerified: values.emailVerified,
-      phoneVerified: values.phoneVerified,
-      idVerified: values.idVerified,
-    },
-    commissionRate: values.commissionRate,
-    joinDate: new Date().toISOString(),
-    lastLogin: new Date().toISOString(),
-    stats: {
-      totalAuctions: 0,
-      totalBids: 0,
-      totalItemsWon: 0,
-      totalSpent: 0,
-      successRate: 0,
-    },
-    activities: [],
-    auctions: [],
-    bids: [],
-    payments: [],
+    role: values.userType,
+    city: values.city,
   };
-
-  usersDb = [created, ...usersDb];
-  return created;
+  return toUser(created as Record<string, unknown>);
 }
 
 export async function bulkSetUserStatus(ids: string[], status: UserStatus): Promise<void> {
-  await sleep(280);
-  const idSet = new Set(ids);
-  usersDb = usersDb.map((user) => (idSet.has(user.id) ? { ...user, status } : user));
+  await Promise.all(ids.map((id) => setUserStatus(id, status)));
 }
 
 export async function bulkDeleteUsers(ids: string[]): Promise<void> {
-  await sleep(280);
-  const idSet = new Set(ids);
-  usersDb = usersDb.filter((user) => !idSet.has(user.id));
+  await Promise.all(ids.map((id) => deleteUser(id)));
 }

@@ -1,15 +1,11 @@
 "use client";
 
 import { useClickOutside } from "@/hooks/useClickOutside";
-import { setLoggedIn } from "@/lib/api";
+import SupportTicketModal from "@/components/SupportTicketModal";
+import { checkProfileCompletion, isAccountLocked, loginUser, setLoggedIn } from "@/lib/api";
+import { normalizeMobile, validateSriLankanMobile9 } from "@/lib/mobile";
 import { Eye, EyeOff, Lock, Phone, X } from "lucide-react";
 import { useMemo, useState } from "react";
-
-const DEMO_ACCOUNTS = [
-  { mobile: "0712345678", password: "Dealit@123" },
-  { mobile: "0778889900", password: "Auction@456" },
-  { mobile: "0761122334", password: "Premium@789" },
-];
 
 type LoginPopupProps = {
   onCloseAction: () => void;
@@ -32,13 +28,14 @@ export default function LoginPopup({
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
+  const [error, setError] = useState("");
+  const [showTicketModal, setShowTicketModal] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [touched, setTouched] = useState({ mobile: false, password: false });
 
   const mobileError = useMemo(() => {
     if (!touched.mobile) return "";
-    const digits = mobile.replace(/\D/g, "");
-    if (digits.length !== 10) return "Please enter a valid mobile number";
-    return "";
+    return validateSriLankanMobile9(mobile);
   }, [mobile, touched.mobile]);
 
   const passwordError = useMemo(() => {
@@ -48,34 +45,50 @@ export default function LoginPopup({
   }, [password, touched.password]);
 
   const formValid = useMemo(() => {
-    const digits = mobile.replace(/\D/g, "");
-    return digits.length === 10 && password.length >= 8;
+    return !validateSriLankanMobile9(mobile) && password.length >= 8;
   }, [mobile, password]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched({ mobile: true, password: true });
+    setError("");
+    setIsLocked(false);
     if (!formValid) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
       return;
     }
-    const normalizedMobile = mobile.replace(/\D/g, "");
-    const match = DEMO_ACCOUNTS.some(
-      (acct) =>
-        acct.mobile === normalizedMobile && acct.password === password.trim(),
-    );
-    if (!match) {
+    const normalizedMobile = normalizeMobile(mobile);
+    setLoading(true);
+    try {
+      await loginUser({
+        mobile: normalizedMobile,
+        password: password.trim(),
+      });
+      setLoggedIn(true);
+      const completion = await checkProfileCompletion();
+      if (!completion.isComplete && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("open-profile-completion", {
+            detail: { reason: "first-login" },
+          }),
+        );
+      }
+      onSuccessAction();
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : "Login failed. Please try again.";
+      const accountLocked = isAccountLocked(normalizedMobile) || errorMsg.toLowerCase().includes("locked");
+      setIsLocked(accountLocked);
+      setError(
+        accountLocked
+          ? "Your account is locked. Please raise a ticket to unblock."
+          : errorMsg,
+      );
       setShake(true);
       setTimeout(() => setShake(false), 450);
-      return;
-    }
-    setLoading(true);
-    setTimeout(() => {
+    } finally {
       setLoading(false);
-      setLoggedIn(true);
-      onSuccessAction();
-    }, 900);
+    }
   };
 
   const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
@@ -147,7 +160,7 @@ export default function LoginPopup({
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, mobile: true }))}
-                  placeholder="Enter your mobile number"
+                  placeholder="eg - 7xxxxxxx"
                   inputMode="numeric"
                   className="ap-input"
                 />
@@ -210,6 +223,20 @@ export default function LoginPopup({
             <span className="ap-shimmer" />
             {loading ? <span className="ap-spinner" /> : "Sign In"}
           </button>
+          {error && (
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+              {error}
+            </div>
+          )}
+          {isLocked && (
+            <button
+              type="button"
+              onClick={() => setShowTicketModal(true)}
+              className="w-full rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
+            >
+              Raise a Ticket
+            </button>
+          )}
 
           <div className="ap-or">
             <span>OR</span>
@@ -913,6 +940,12 @@ export default function LoginPopup({
           }
         }
       `}</style>
+      <SupportTicketModal
+        isOpen={showTicketModal}
+        mobile={normalizeMobile(mobile)}
+        initialReason="account-unlock"
+        onClose={() => setShowTicketModal(false)}
+      />
     </div>
   );
 }

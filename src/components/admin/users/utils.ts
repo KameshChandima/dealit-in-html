@@ -4,6 +4,7 @@ export const statusStyles: Record<UserStatus, { label: string; dot: string; badg
   active: { label: "Active", dot: "bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
   suspended: { label: "Suspended", dot: "bg-amber-500", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
   banned: { label: "Banned", dot: "bg-rose-500", badge: "bg-rose-500/15 text-rose-300 border-rose-500/30" },
+  locked: { label: "Locked", dot: "bg-orange-500", badge: "bg-orange-500/15 text-orange-300 border-orange-500/30" },
 };
 
 export function formatCurrencyLkr(amount: number) {

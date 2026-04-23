@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 const TOKEN_BALANCE_KEY = "dealit_token_balance";
-export const DEFAULT_TOKEN_BALANCE = 1915;
+export const DEFAULT_TOKEN_BALANCE = 0;
 
 function readTokenBalance(fallback = DEFAULT_TOKEN_BALANCE) {
   if (typeof window === "undefined") return fallback;

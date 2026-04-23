@@ -1,7 +1,9 @@
 "use client";
 
 import { useClickOutside } from "@/hooks/useClickOutside";
-import { Phone, X, ArrowRight, KeyRound } from "lucide-react";
+import { Phone, X, ArrowRight, KeyRound, Lock, Eye, EyeOff } from "lucide-react";
+import { normalizeMobile, normalizeMobileNumber, validateSriLankanMobile9 } from "@/lib/mobile";
+import { requestPasswordResetOtp, resetPasswordWithOtp } from "@/lib/api";
 import { useMemo, useState } from "react";
 
 type ForgotPasswordPopupProps = {
@@ -15,36 +17,83 @@ export default function ForgotPasswordPopup({
   onSuccessAction,
   onSwitchLoginAction,
 }: ForgotPasswordPopupProps) {
+  const [step, setStep] = useState<"mobile" | "otp" | "reset">("mobile");
   const [mobile, setMobile] = useState("");
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [error, setError] = useState("");
 
   const mobileError = useMemo(() => {
     if (!touched) return "";
-    if (mobile.replace(/\D/g, "").length !== 10)
-      return "Please enter a valid mobile number";
-    return "";
+    return validateSriLankanMobile9(mobile);
   }, [mobile, touched]);
 
-  const formValid = useMemo(
-    () => mobile.replace(/\D/g, "").length === 10,
-    [mobile],
-  );
+  const otpError = useMemo(() => {
+    if (!touched) return "";
+    if (otp.replace(/\D/g, "").length !== 6) return "OTP must be 6 digits";
+    return "";
+  }, [otp, touched]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const passwordError = useMemo(() => {
+    if (!touched) return "";
+    if (newPassword.length < 8) return "Password must be at least 8 characters";
+    if (newPassword !== confirmPassword) return "Passwords do not match";
+    return "";
+  }, [newPassword, confirmPassword, touched]);
+
+  const formValid = useMemo(() => {
+    if (step === "mobile") return !validateSriLankanMobile9(mobile);
+    if (step === "otp") return otp.replace(/\D/g, "").length === 6;
+    return newPassword.length >= 8 && newPassword === confirmPassword;
+  }, [step, mobile, otp, newPassword, confirmPassword]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched(true);
+    setError("");
     if (!formValid) {
       setShake(true);
       setTimeout(() => setShake(false), 450);
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const normalized = normalizeMobile(mobile);
+      if (step === "mobile") {
+        await requestPasswordResetOtp({ mobile: normalizeMobileNumber(normalized) });
+        setStep("otp");
+        setOtp("");
+        setTouched(false);
+        return;
+      }
+      if (step === "otp") {
+        setStep("reset");
+        setNewPassword("");
+        setConfirmPassword("");
+        setTouched(false);
+        return;
+      }
+      await resetPasswordWithOtp({
+        mobile: normalizeMobileNumber(normalized),
+        otp: otp.replace(/\D/g, ""),
+        newPassword,
+        confirmPassword,
+      });
+      onSuccessAction?.(normalized);
+      onCloseAction();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Password reset failed. Please try again.");
+      setShake(true);
+      setTimeout(() => setShake(false), 450);
+    } finally {
       setLoading(false);
-      onSuccessAction?.(mobile);
-    }, 900);
+    }
   };
 
   const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
@@ -101,8 +150,11 @@ export default function ForgotPasswordPopup({
           </div>
           <h2 className="fp-title">Forgot Password?</h2>
           <p className="fp-subtitle">
-            Enter your mobile number and we&apos;ll send you an OTP to reset
-            your password.
+            {step === "mobile"
+              ? "Enter your mobile number and we'll send you an OTP to reset your password."
+              : step === "otp"
+              ? `Enter the 6-digit OTP sent to ${normalizeMobile(mobile)}`
+              : "Set a new password for your account."}
           </p>
         </div>
         <div className="fp-sep" />
@@ -112,25 +164,106 @@ export default function ForgotPasswordPopup({
           className={`fp-form ${shake ? "fp-shake" : ""}`}
           onSubmit={handleSubmit}
         >
-          <label className="fp-field">
-            <span className="fp-field-label">Mobile Number</span>
-            <div className={`fp-input-wrap ${mobileError ? "is-error" : ""}`}>
-              <div className="fp-input-glow" />
-              <div className="fp-input-box">
-                <Phone size={16} className="fp-icon" />
-                <input
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  placeholder="Enter your mobile number"
-                  inputMode="numeric"
-                  className="fp-input"
-                  autoFocus
-                />
+          {step === "mobile" ? (
+            <label className="fp-field">
+              <span className="fp-field-label">Mobile Number</span>
+              <div className={`fp-input-wrap ${mobileError ? "is-error" : ""}`}>
+                <div className="fp-input-glow" />
+                <div className="fp-input-box">
+                  <Phone size={16} className="fp-icon" />
+                  <input
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="eg - 7xxxxxxx"
+                    inputMode="numeric"
+                    className="fp-input"
+                    autoFocus
+                  />
+                </div>
               </div>
+              {mobileError && <span className="fp-err">{mobileError}</span>}
+            </label>
+          ) : step === "otp" ? (
+            <label className="fp-field">
+              <span className="fp-field-label">Enter OTP</span>
+              <div className={`fp-input-wrap ${otpError ? "is-error" : ""}`}>
+                <div className="fp-input-glow" />
+                <div className="fp-input-box">
+                  <input
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder="eg - 123456"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="fp-input"
+                    autoFocus
+                  />
+                </div>
+              </div>
+              {otpError && <span className="fp-err">{otpError}</span>}
+            </label>
+          ) : (
+            <>
+              <label className="fp-field">
+                <span className="fp-field-label">New Password</span>
+                <div className={`fp-input-wrap ${passwordError ? "is-error" : ""}`}>
+                  <div className="fp-input-glow" />
+                  <div className="fp-input-box">
+                    <Lock size={16} className="fp-icon" />
+                    <input
+                      type={showNew ? "text" : "password"}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      onBlur={() => setTouched(true)}
+                      placeholder="Enter new password"
+                      className="fp-input"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      className="fp-eye"
+                      onClick={() => setShowNew((p) => !p)}
+                    >
+                      {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+              </label>
+              <label className="fp-field">
+                <span className="fp-field-label">Confirm New Password</span>
+                <div className={`fp-input-wrap ${passwordError ? "is-error" : ""}`}>
+                  <div className="fp-input-glow" />
+                  <div className="fp-input-box">
+                    <Lock size={16} className="fp-icon" />
+                    <input
+                      type={showConfirm ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      onBlur={() => setTouched(true)}
+                      placeholder="Confirm new password"
+                      className="fp-input"
+                    />
+                    <button
+                      type="button"
+                      className="fp-eye"
+                      onClick={() => setShowConfirm((p) => !p)}
+                    >
+                      {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+                {passwordError && <span className="fp-err">{passwordError}</span>}
+              </label>
+            </>
+          )}
+
+          {error && (
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+              {error}
             </div>
-            {mobileError && <span className="fp-err">{mobileError}</span>}
-          </label>
+          )}
 
           <button
             className="fp-submit"
@@ -142,7 +275,7 @@ export default function ForgotPasswordPopup({
               <span className="fp-spinner" />
             ) : (
               <>
-                Next
+                {step === "mobile" ? "Next" : step === "otp" ? "Verify OTP" : "Reset Password"}
                 <ArrowRight size={18} />
               </>
             )}
@@ -535,6 +668,23 @@ export default function ForgotPasswordPopup({
         }
         .fp-input::placeholder {
           color: rgba(100, 116, 139, 0.5);
+        }
+
+        .fp-eye {
+          background: none;
+          border: none;
+          color: rgba(15, 130, 140, 0.5);
+          cursor: pointer;
+          padding: 0;
+          transition: color 0.2s;
+          flex-shrink: 0;
+        }
+
+        .fp-eye:hover {
+          color: #0f828c;
+        }
+        .dark .fp-eye:hover {
+          color: #78b9b5;
         }
         .dark .fp-input {
           color: #e4ecff;

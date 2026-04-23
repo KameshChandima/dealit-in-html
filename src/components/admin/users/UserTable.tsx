@@ -9,6 +9,7 @@ import {
   Edit,
   Eye,
   KeyRound,
+  LockOpen,
   MoreHorizontal,
   Trash2,
   AlertTriangle,
@@ -27,6 +28,7 @@ type UserTableProps = {
   onSuspendAction: (user: User) => void;
   onBanAction: (user: User) => void;
   onResetPasswordAction: (user: User) => void;
+  onUnlockAction: (user: User) => void;
   onDeleteAction: (user: User) => void;
 };
 
@@ -66,6 +68,7 @@ export function UserTable({
   onSuspendAction,
   onBanAction,
   onResetPasswordAction,
+  onUnlockAction,
   onDeleteAction,
 }: UserTableProps) {
   const allSelected = users.length > 0 && users.every((user) => selectedIds.includes(user.id));
@@ -149,6 +152,7 @@ export function UserTable({
                       {user.status === "active" && <CheckCircle2 className="h-3 w-3" />}
                       {user.status === "suspended" && <AlertTriangle className="h-3 w-3" />}
                       {user.status === "banned" && <Ban className="h-3 w-3" />}
+                      {user.status === "locked" && <LockOpen className="h-3 w-3" />}
                       {status.label}
                     </span>
                   </td>
@@ -196,6 +200,16 @@ export function UserTable({
                       >
                         <KeyRound className="h-4 w-4" />
                       </button>
+                      {user.status === "locked" && (
+                        <button
+                          type="button"
+                          onClick={() => onUnlockAction(user)}
+                          className="rounded-md p-1.5 text-emerald-300 transition hover:bg-emerald-400/10"
+                          title="Unlock account"
+                        >
+                          <LockOpen className="h-4 w-4" />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onDeleteAction(user)}

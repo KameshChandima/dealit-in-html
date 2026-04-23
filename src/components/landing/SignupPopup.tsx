@@ -1,7 +1,8 @@
 "use client";
 
 import { useClickOutside } from "@/hooks/useClickOutside";
-import { setLoggedIn } from "@/lib/api";
+import { checkProfileCompletion, registerUser, setLoggedIn } from "@/lib/api";
+import { normalizeMobileNumber, validateSriLankanMobile9 } from "@/lib/mobile";
 import { Eye, EyeOff, Lock, Phone, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -27,6 +28,7 @@ export default function SignupPopup({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shake, setShake] = useState(false);
+  const [error, setError] = useState("");
   const [touched, setTouched] = useState({
     firstName: false,
     lastName: false,
@@ -44,9 +46,7 @@ export default function SignupPopup({
 
   const mobileError = useMemo(() => {
     if (!touched.mobile) return "";
-    if (mobile.replace(/\D/g, "").length !== 10)
-      return "Please enter a valid 10-digit mobile number";
-    return "";
+    return validateSriLankanMobile9(mobile);
   }, [mobile, touched.mobile]);
 
   const passwordError = useMemo(() => {
@@ -64,12 +64,13 @@ export default function SignupPopup({
   const formValid =
     firstName.trim().length >= 2 &&
     lastName.trim().length >= 2 &&
-    mobile.replace(/\D/g, "").length === 10 &&
+    !validateSriLankanMobile9(mobile) &&
     password.length >= 8 &&
     password === confirmPassword;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
     setTouched({
       firstName: true,
       lastName: true,
@@ -83,11 +84,34 @@ export default function SignupPopup({
       return;
     }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await registerUser({
+        mobile: String(normalizeMobileNumber(mobile)),
+        password: password.trim(),
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        addressLine1: "Pending update",
+        city: "Pending",
+        district: "Pending",
+        postalCode: "00000",
+      });
       setLoading(false);
       setLoggedIn(true);
+      const completion = await checkProfileCompletion();
+      if (!completion.isComplete && typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("open-profile-completion", {
+            detail: { reason: "first-login" },
+          }),
+        );
+      }
       onSuccessAction();
-    }, 900);
+    } catch (err) {
+      setLoading(false);
+      setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
+      setShake(true);
+      setTimeout(() => setShake(false), 450);
+    }
   };
 
   const popupRef = useClickOutside<HTMLDivElement>(onCloseAction, true);
@@ -200,7 +224,7 @@ export default function SignupPopup({
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   onBlur={() => setTouched((p) => ({ ...p, mobile: true }))}
-                  placeholder="Enter your mobile number"
+                  placeholder="eg - 7xxxxxxx"
                   inputMode="numeric"
                   type="tel"
                   className="ca-input"
@@ -275,6 +299,11 @@ export default function SignupPopup({
             <span className="ca-shimmer" />
             {loading ? <span className="ca-spinner" /> : "Create Account"}
           </button>
+          {error && (
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+              {error}
+            </div>
+          )}
 
           <div className="ca-or">
             <span>OR</span>
