@@ -296,6 +296,10 @@ export async function quickRegisterUser(data: {
             includeAuth: false,
             body: JSON.stringify(data),
         });
+        // Some environments return a token directly on quick-register (no OTP).
+        if (response.payload?.token) {
+            setToken(response.payload.token, data.mobile);
+        }
         return response;
     } catch (error) {
         throw error;
@@ -424,6 +428,7 @@ export async function completeUserProfile(data: {
 export async function updateUserProfile(data: {
     firstName?: string;
     lastName?: string;
+    mobile?: string;
     addressLine1?: string;
     addressLine2?: string;
     city?: string;

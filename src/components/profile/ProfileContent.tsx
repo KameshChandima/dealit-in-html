@@ -3,8 +3,6 @@
 import {
   Camera,
   Check,
-  Eye,
-  EyeOff,
   Save,
   Trash2,
   User,
@@ -13,26 +11,25 @@ import {
 import Image from "next/image";
 import useSWR from "swr";
 import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  completeUserProfile,
+  getCurrentUser,
+  updateUserProfile,
+} from "@/lib/api";
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
 type Profile = {
-  fullName: string;
-  username: string;
-  email: string;
-  bio: string;
-  phone: string;
-  location: string;
-  address: string;
-  dob: string;
-};
-
-type Password = {
-  current: string;
-  next: string;
-  confirm: string;
+  mobile: string;
+  firstName: string;
+  lastName: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  district: string;
+  postalCode: string;
 };
 
 type Status = "idle" | "saving" | "success" | "error";
@@ -69,20 +66,14 @@ const STORAGE_KEYS = {
 } as const;
 
 const INITIAL_PROFILE: Profile = {
-  fullName: "",
-  username: "",
-  email: "",
-  bio: "",
-  phone: "",
-  location: "",
-  address: "",
-  dob: "",
-};
-
-const INITIAL_PASSWORD: Password = {
-  current: "",
-  next: "",
-  confirm: "",
+  mobile: "",
+  firstName: "",
+  lastName: "",
+  addressLine1: "",
+  addressLine2: "",
+  city: "",
+  district: "",
+  postalCode: "",
 };
 
 const CROP_SIZE = 240;
@@ -98,11 +89,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-function isValidEmail(email: string): boolean {
-  if (!email) return true;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
 function isValidImageType(type: string): boolean {
   return /image\/(png|jpeg|jpg|webp)/.test(type);
 }
@@ -116,7 +102,10 @@ const fetchProfile = async (): Promise<ProfilePayload> => {
     };
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 160));
+  const storedMobile =
+    localStorage.getItem("dealit_mobile") ??
+    localStorage.getItem("dealit_user_mobile") ??
+    "";
 
   let created = localStorage.getItem(STORAGE_KEYS.CREATED_AT);
   if (!created) {
@@ -125,20 +114,37 @@ const fetchProfile = async (): Promise<ProfilePayload> => {
   }
 
   const storedAvatar = localStorage.getItem(STORAGE_KEYS.AVATAR);
-  const savedName = localStorage.getItem(STORAGE_KEYS.NAME) ?? "";
-  const savedEmail = localStorage.getItem(STORAGE_KEYS.EMAIL) ?? "";
-  const baseUsername = savedEmail ? savedEmail.split("@")[0] : "";
+  const fallbackFirst = "";
+  const fallbackLast = "";
 
-  return {
-    profile: {
-      ...INITIAL_PROFILE,
-      fullName: savedName,
-      email: savedEmail,
-      username: baseUsername,
-    },
-    createdAt: created,
-    avatar: storedAvatar,
-  };
+  try {
+    const user = await getCurrentUser();
+    const payload = (user as any)?.payload ?? {};
+    return {
+      profile: {
+        mobile: String(payload.mobile ?? storedMobile ?? ""),
+        firstName: String(payload.firstName ?? fallbackFirst),
+        lastName: String(payload.lastName ?? fallbackLast),
+        addressLine1: String(payload.addressLine1 ?? ""),
+        addressLine2: String(payload.addressLine2 ?? ""),
+        city: String(payload.city ?? ""),
+        district: String(payload.district ?? ""),
+        postalCode: String(payload.postalCode ?? ""),
+      },
+      createdAt: created,
+      avatar: storedAvatar,
+    };
+  } catch {
+    // If the API fails (e.g. not authed), fall back to whatever we have locally.
+    return {
+      profile: {
+        ...INITIAL_PROFILE,
+        mobile: storedMobile,
+      },
+      createdAt: created,
+      avatar: storedAvatar,
+    };
+  }
 };
 
 // ============================================================================
@@ -165,10 +171,8 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
   const [error, setError] = useState("");
 
   // --------------------------------------------------------------------------
-  // State - Password & Settings
+  // State - Settings
   // --------------------------------------------------------------------------
-  const [password, setPassword] = useState<Password>(INITIAL_PASSWORD);
-  const [showPw, setShowPw] = useState(false);
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [profileVisibility, setProfileVisibility] = useState("public");
   const [deleteConfirm, setDeleteConfirm] = useState("");
@@ -210,32 +214,29 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
   // Computed Values
   // --------------------------------------------------------------------------
 
-  const validEmail = useMemo(
-    () => isValidEmail(profile.email),
-    [profile.email],
-  );
-
   const canSave = useMemo(() => {
     return (
-      profile.fullName.trim().length >= 2 &&
-      profile.username.trim().length >= 3 &&
-      validEmail
+      profile.firstName.trim().length >= 2 &&
+      profile.lastName.trim().length >= 2 &&
+      profile.addressLine1.trim().length >= 3 &&
+      profile.city.trim().length >= 2 &&
+      profile.district.trim().length >= 2 &&
+      profile.postalCode.trim().length >= 3
     );
-  }, [profile.fullName, profile.username, validEmail]);
-
-  const passwordValid = useMemo(() => {
-    const { current, next, confirm } = password;
-
-    if (!current && !next && !confirm) return true;
-
-    return current.length >= 8 && next.length >= 8 && next == confirm;
-  }, [password]);
+  }, [
+    profile.firstName,
+    profile.lastName,
+    profile.addressLine1,
+    profile.city,
+    profile.district,
+    profile.postalCode,
+  ]);
 
   // --------------------------------------------------------------------------
   // Event Handlers - Profile
   // --------------------------------------------------------------------------
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -245,34 +246,48 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
       return;
     }
 
-    if (!passwordValid) {
-      setStatus("error");
-      setError("Please update your password fields.");
-      return;
-    }
-
     setStatus("saving");
+    try {
+      // Persist profile fields
+      await completeUserProfile({
+        firstName: profile.firstName.trim(),
+        lastName: profile.lastName.trim(),
+        addressLine1: profile.addressLine1.trim(),
+        addressLine2: profile.addressLine2.trim() || undefined,
+        city: profile.city.trim(),
+        district: profile.district.trim(),
+        postalCode: profile.postalCode.trim(),
+      });
 
-    const timer = window.setTimeout(() => {
-      setStatus("success");
+      await updateUserProfile({
+        firstName: profile.firstName.trim(),
+        lastName: profile.lastName.trim(),
+        mobile: profile.mobile.trim() || undefined,
+        addressLine1: profile.addressLine1.trim(),
+        addressLine2: profile.addressLine2.trim() || undefined,
+        city: profile.city.trim(),
+        district: profile.district.trim(),
+        postalCode: profile.postalCode.trim(),
+      });
 
       if (typeof window !== "undefined") {
-        localStorage.setItem(STORAGE_KEYS.NAME, profile.fullName);
-        localStorage.setItem(STORAGE_KEYS.EMAIL, profile.email);
+        const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+        if (fullName) localStorage.setItem(STORAGE_KEYS.NAME, fullName);
         if (avatar) localStorage.setItem(STORAGE_KEYS.AVATAR, avatar);
       }
 
+      setStatus("success");
       mutate();
-    }, 800);
-
-    return () => window.clearTimeout(timer);
+    } catch (err) {
+      setStatus("error");
+      setError(err instanceof Error ? err.message : "Failed to update profile.");
+    }
   };
 
   const handleCancel = () => {
     if (!data) return;
     setProfileDraft({});
     setAvatarDraft(undefined);
-    setPassword(INITIAL_PASSWORD);
     setStatus("idle");
     setError("");
   };
@@ -405,18 +420,12 @@ export default function ProfileContent({ embedded = false }: ProfileContentProps
 
             <ProfileInformationSection
               profile={profile}
-              validEmail={validEmail}
               onProfileChange={setProfile}
             />
 
             <AccountSettingsSection
-              password={password}
-              showPw={showPw}
-              passwordValid={passwordValid}
               emailNotifications={emailNotifications}
               profileVisibility={profileVisibility}
-              onPasswordChange={setPassword}
-              onTogglePassword={() => setShowPw((s) => !s)}
               onEmailNotificationsChange={setEmailNotifications}
               onProfileVisibilityChange={setProfileVisibility}
             />
@@ -522,13 +531,11 @@ function StatusBanner({ type, message }: StatusBannerProps) {
 
 type ProfileInformationSectionProps = {
   profile: Profile;
-  validEmail: boolean;
   onProfileChange: React.Dispatch<React.SetStateAction<Profile>>;
 };
 
 function ProfileInformationSection({
   profile,
-  validEmail,
   onProfileChange,
 }: ProfileInformationSectionProps) {
   const updateField = (field: keyof Profile) => (value: string) => {
@@ -540,99 +547,75 @@ function ProfileInformationSection({
       <h2>Profile Information</h2>
       <div className="grid">
         <FormField
-          label="Full Name *"
-          value={profile.fullName}
-          onChange={updateField("fullName")}
-          placeholder="Your full name"
+          label="Mobile Number *"
+          value={profile.mobile}
+          onChange={updateField("mobile")}
+          placeholder="07xxxxxxxx"
         />
 
         <FormField
-          label="Username *"
-          value={profile.username}
-          onChange={updateField("username")}
-          placeholder="Username"
-        />
-
-        <div className="field">
-          <label>Email *</label>
-          <input
-            type="email"
-            value={profile.email}
-            onChange={(e) => updateField("email")(e.target.value)}
-            placeholder="you@example.com"
-          />
-          {!validEmail && (
-            <span className="error-text">Please enter a valid email.</span>
-          )}
-        </div>
-
-        <FormField
-          label="Phone (optional)"
-          value={profile.phone}
-          onChange={updateField("phone")}
-          placeholder="+94 71 234 5678"
+          label="First Name *"
+          value={profile.firstName}
+          onChange={updateField("firstName")}
+          placeholder="First name"
         />
 
         <FormField
-          label="Location"
-          value={profile.location}
-          onChange={updateField("location")}
-          placeholder="Colombo, Sri Lanka"
+          label="Last Name *"
+          value={profile.lastName}
+          onChange={updateField("lastName")}
+          placeholder="Last name"
         />
 
-        <div className="field">
-          <label>Date of Birth</label>
-          <input
-            type="date"
-            value={profile.dob}
-            onChange={(e) => updateField("dob")(e.target.value)}
-          />
-        </div>
+        <FormField
+          label="Address Line 1 *"
+          value={profile.addressLine1}
+          onChange={updateField("addressLine1")}
+          placeholder="House no, street, area"
+        />
 
-        <div className="field full">
-          <label>Address</label>
-          <textarea
-            rows={3}
-            value={profile.address}
-            onChange={(e) => updateField("address")(e.target.value)}
-            placeholder="Delivery address"
-          />
-        </div>
+        <FormField
+          label="Address Line 2"
+          value={profile.addressLine2}
+          onChange={updateField("addressLine2")}
+          placeholder="Apartment, suite, etc (optional)"
+        />
 
-        <div className="field full">
-          <label>Bio</label>
-          <textarea
-            rows={3}
-            value={profile.bio}
-            onChange={(e) => updateField("bio")(e.target.value)}
-            placeholder="Tell bidders about yourself"
-          />
-        </div>
+        <FormField
+          label="City *"
+          value={profile.city}
+          onChange={updateField("city")}
+          placeholder="City"
+        />
+
+        <FormField
+          label="District *"
+          value={profile.district}
+          onChange={updateField("district")}
+          placeholder="District"
+        />
+
+        <FormField
+          label="Postal Code *"
+          value={profile.postalCode}
+          onChange={updateField("postalCode")}
+          placeholder="Postal code"
+        />
       </div>
     </section>
   );
 }
 
 type AccountSettingsSectionProps = {
-  password: Password;
-  showPw: boolean;
-  passwordValid: boolean;
   emailNotifications: boolean;
   profileVisibility: string;
-  onPasswordChange: React.Dispatch<React.SetStateAction<Password>>;
-  onTogglePassword: () => void;
   onEmailNotificationsChange: React.Dispatch<React.SetStateAction<boolean>>;
   onProfileVisibilityChange: React.Dispatch<React.SetStateAction<string>>;
 };
 
 function AccountSettingsSection({
-  password,
-  showPw,
-  passwordValid,
   emailNotifications,
   profileVisibility,
-  onPasswordChange,
-  onTogglePassword,
   onEmailNotificationsChange,
   onProfileVisibilityChange,
 }: AccountSettingsSectionProps) {
@@ -641,71 +624,6 @@ function AccountSettingsSection({
       <h2>Account Settings</h2>
 
       <div className="grid">
-        <div className="field">
-          <label>Current Password</label>
-          <div className="password">
-            <input
-              type={showPw ? "text" : "password"}
-              value={password.current}
-              onChange={(e) =>
-                onPasswordChange((prev) => ({
-                  ...prev,
-                  current: e.target.value,
-                }))
-              }
-              placeholder="Enter current password"
-            />
-            <button type="button" onClick={onTogglePassword}>
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="field">
-          <label>New Password</label>
-          <div className="password">
-            <input
-              type={showPw ? "text" : "password"}
-              value={password.next}
-              onChange={(e) =>
-                onPasswordChange((prev) => ({
-                  ...prev,
-                  next: e.target.value,
-                }))
-              }
-              placeholder="Enter new password"
-            />
-            <button type="button" onClick={onTogglePassword}>
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </div>
-
-        <div className="field">
-          <label>Confirm Password</label>
-          <div className="password">
-            <input
-              type={showPw ? "text" : "password"}
-              value={password.confirm}
-              onChange={(e) =>
-                onPasswordChange((prev) => ({
-                  ...prev,
-                  confirm: e.target.value,
-                }))
-              }
-              placeholder="Re-enter new password"
-            />
-            <button type="button" onClick={onTogglePassword}>
-              {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          {!passwordValid && (
-            <span className="error-text">
-              Passwords must be at least 8 characters and match.
-            </span>
-          )}
-        </div>
-
         <div className="field">
           <label>Email Notifications</label>
           <div className="toggle-row">

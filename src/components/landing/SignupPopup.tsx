@@ -22,6 +22,11 @@ export default function SignupPopup({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [mobile, setMobile] = useState("");
+  const [addressLine1, setAddressLine1] = useState("");
+  const [addressLine2, setAddressLine2] = useState("");
+  const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
+  const [postalCode, setPostalCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -33,6 +38,10 @@ export default function SignupPopup({
     firstName: false,
     lastName: false,
     mobile: false,
+    addressLine1: false,
+    city: false,
+    district: false,
+    postalCode: false,
     password: false,
     confirm: false,
   });
@@ -65,6 +74,10 @@ export default function SignupPopup({
     firstName.trim().length >= 2 &&
     lastName.trim().length >= 2 &&
     !validateSriLankanMobile9(mobile) &&
+    addressLine1.trim().length >= 3 &&
+    city.trim().length >= 2 &&
+    district.trim().length >= 2 &&
+    postalCode.trim().length >= 3 &&
     password.length >= 8 &&
     password === confirmPassword;
 
@@ -75,6 +88,10 @@ export default function SignupPopup({
       firstName: true,
       lastName: true,
       mobile: true,
+      addressLine1: true,
+      city: true,
+      district: true,
+      postalCode: true,
       password: true,
       confirm: true,
     });
@@ -90,10 +107,11 @@ export default function SignupPopup({
         password: password.trim(),
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        addressLine1: "Pending update",
-        city: "Pending",
-        district: "Pending",
-        postalCode: "00000",
+        addressLine1: addressLine1.trim(),
+        addressLine2: addressLine2.trim() || undefined,
+        city: city.trim(),
+        district: district.trim(),
+        postalCode: postalCode.trim(),
       });
       setLoading(false);
       setLoggedIn(true);
@@ -232,6 +250,103 @@ export default function SignupPopup({
               </div>
             </div>
             {mobileError && <span className="ca-err">{mobileError}</span>}
+          </label>
+
+          {/* Address Line 1 */}
+          <label className="ca-field">
+            <span className="ca-label">Address Line 1</span>
+            <div className={`ca-input-wrap ${touched.addressLine1 && addressLine1.trim().length < 3 ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, addressLine1: true }))}
+                  placeholder="eg - No 123, Galle Road"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+            {touched.addressLine1 && addressLine1.trim().length < 3 && (
+              <span className="ca-err">Please enter your address</span>
+            )}
+          </label>
+
+          {/* Address Line 2 (optional) */}
+          <label className="ca-field">
+            <span className="ca-label">Address Line 2 (optional)</span>
+            <div className="ca-input-wrap">
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={addressLine2}
+                  onChange={(e) => setAddressLine2(e.target.value)}
+                  placeholder="eg - Apartment 4B"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+          </label>
+
+          {/* City */}
+          <label className="ca-field">
+            <span className="ca-label">City</span>
+            <div className={`ca-input-wrap ${touched.city && city.trim().length < 2 ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, city: true }))}
+                  placeholder="eg - Colombo"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+            {touched.city && city.trim().length < 2 && (
+              <span className="ca-err">Please enter your city</span>
+            )}
+          </label>
+
+          {/* District */}
+          <label className="ca-field">
+            <span className="ca-label">District</span>
+            <div className={`ca-input-wrap ${touched.district && district.trim().length < 2 ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, district: true }))}
+                  placeholder="eg - Colombo"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+            {touched.district && district.trim().length < 2 && (
+              <span className="ca-err">Please enter your district</span>
+            )}
+          </label>
+
+          {/* Postal Code */}
+          <label className="ca-field">
+            <span className="ca-label">Postal Code</span>
+            <div className={`ca-input-wrap ${touched.postalCode && postalCode.trim().length < 3 ? "is-error" : ""}`}>
+              <div className="ca-input-glow" />
+              <div className="ca-input-box">
+                <input
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                  onBlur={() => setTouched((p) => ({ ...p, postalCode: true }))}
+                  placeholder="eg - 10100"
+                  inputMode="numeric"
+                  className="ca-input"
+                />
+              </div>
+            </div>
+            {touched.postalCode && postalCode.trim().length < 3 && (
+              <span className="ca-err">Please enter your postal code</span>
+            )}
           </label>
 
           {/* Password */}

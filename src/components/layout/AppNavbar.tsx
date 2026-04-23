@@ -1,7 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { clearUserContext, isLoggedIn } from "@/lib/api";
+import {
+  clearUserContext,
+  completeUserProfile,
+  getCurrentUser,
+  isLoggedIn,
+  updateUserProfile,
+} from "@/lib/api";
 import {
   Bell,
   Menu,
@@ -82,6 +88,7 @@ type NotificationType = {
 type UserProfile = {
   name: string;
   email: string;
+  mobile: string;
   avatar: string | null;
   initials: string;
   verified: boolean;
@@ -200,7 +207,8 @@ const initialGuestNotifications: NotificationType[] = [
 
 const mockUser = {
   name: "John Doe",
-  email: "john.doe@example.com",
+  email: "",
+  mobile: "",
   avatar: null,
   initials: "JD",
   verified: true,
@@ -673,7 +681,7 @@ function ProfileDropdown({
               {profile.name}
             </button>
             <p className="truncate text-xs text-gray-500 dark:text-white/50">
-              {profile.email}
+              {profile.mobile}
             </p>
           </div>
         </div>
@@ -1056,62 +1064,221 @@ function ProfileEditModal({
   profile: UserProfile;
   onSaveAction: (next: UserProfile) => void;
 }) {
-  const [name, setName] = useState(profile.name);
-  const [email, setEmail] = useState(profile.email);
+  const [mobile, setMobile] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [addressLine1, setAddressLine1] = useState("");
+  const [addressLine2, setAddressLine2] = useState("");
+  const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
-    const id = setTimeout(() => {
-      setName(profile.name);
-      setEmail(profile.email);
-    }, 0);
-    return () => clearTimeout(id);
-  }, [isOpen, profile.name, profile.email]);
+    let cancelled = false;
+    setError("");
+    const storedMobile = window.localStorage.getItem("dealit_mobile")?.trim() ?? "";
+
+    // Prefill quickly from what we already have
+    if (profile.name) {
+      const parts = profile.name.trim().split(/\s+/);
+      setFirstName(parts[0] ?? "");
+      setLastName(parts.slice(1).join(" ") ?? "");
+    } else {
+      setFirstName("");
+      setLastName("");
+    }
+    setMobile(storedMobile);
+    setAddressLine1("");
+    setAddressLine2("");
+    setCity("");
+    setDistrict("");
+    setPostalCode("");
+
+    // Then hydrate from API (authoritative)
+    (async () => {
+      try {
+        const res = await getCurrentUser();
+        const p: any = (res as any)?.payload ?? {};
+        if (cancelled) return;
+        setMobile(String(p.mobile ?? storedMobile ?? ""));
+        setFirstName(String(p.firstName ?? firstName ?? ""));
+        setLastName(String(p.lastName ?? lastName ?? ""));
+        setAddressLine1(String(p.addressLine1 ?? ""));
+        setAddressLine2(String(p.addressLine2 ?? ""));
+        setCity(String(p.city ?? ""));
+        setDistrict(String(p.district ?? ""));
+        setPostalCode(String(p.postalCode ?? ""));
+      } catch {
+        // ignore; local fallback already set
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   return (
     <SimpleModal
       isOpen={isOpen}
       onClose={onClose}
       title="Profile Customization"
-      subtitle="Update your display information"
+      subtitle="Update your profile details"
       ctaLabel="Save Changes"
-      onCtaClick={() => {
-        const nextName = name.trim() || profile.name;
-        const nextEmail = email.trim() || profile.email;
-        onSaveAction({
-          ...profile,
-          name: nextName,
-          email: nextEmail,
-          initials: getInitials(nextName),
-        });
-        onClose();
+      onCtaClick={async () => {
+        setSaving(true);
+        setError("");
+        try {
+          await completeUserProfile({
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            addressLine1: addressLine1.trim(),
+            addressLine2: addressLine2.trim() || undefined,
+            city: city.trim(),
+            district: district.trim(),
+            postalCode: postalCode.trim(),
+          });
+
+          await updateUserProfile({
+            mobile: mobile.trim() || undefined,
+            firstName: firstName.trim() || undefined,
+            lastName: lastName.trim() || undefined,
+            addressLine1: addressLine1.trim() || undefined,
+            addressLine2: addressLine2.trim() || undefined,
+            city: city.trim() || undefined,
+            district: district.trim() || undefined,
+            postalCode: postalCode.trim() || undefined,
+          });
+
+          const nextName = `${firstName} ${lastName}`.trim() || profile.name;
+          if (typeof window !== "undefined") {
+            if (mobile.trim()) window.localStorage.setItem("dealit_mobile", mobile.trim());
+            if (nextName) window.localStorage.setItem("dealit_user_name", nextName);
+          }
+
+          onSaveAction({
+            ...profile,
+            name: nextName,
+            email: profile.email,
+            mobile: mobile.trim() || profile.mobile,
+            initials: getInitials(nextName),
+          });
+          onClose();
+        } catch (e) {
+          setError(e instanceof Error ? e.message : "Failed to save profile.");
+        } finally {
+          setSaving(false);
+        }
       }}
     >
       <div className="space-y-4">
+        {error && (
+          <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-rose-700 dark:border-rose-400/20 dark:text-rose-200">
+            {error}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              Mobile *
+            </label>
+            <input
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="07xxxxxxxx"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              Postal Code *
+            </label>
+            <input
+              value={postalCode}
+              onChange={(e) => setPostalCode(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="Postal code"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              First Name *
+            </label>
+            <input
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="First name"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              Last Name *
+            </label>
+            <input
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="Last name"
+            />
+          </div>
+        </div>
+
         <div>
           <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
-            Display Name
+            Address Line 1 *
           </label>
           <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={addressLine1}
+            onChange={(e) => setAddressLine1(e.target.value)}
             className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
-            placeholder="Your name"
+            placeholder="House no, street, area"
           />
         </div>
         <div>
           <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
-            Email
+            Address Line 2
           </label>
           <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={addressLine2}
+            onChange={(e) => setAddressLine2(e.target.value)}
             className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
-            placeholder="email@example.com"
+            placeholder="Apartment, suite, etc (optional)"
           />
         </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              City *
+            </label>
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="City"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 dark:text-white/50">
+              District *
+            </label>
+            <input
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition focus:border-emerald-400 dark:border-white/10 dark:bg-white/[0.02] dark:text-white"
+              placeholder="District"
+            />
+          </div>
+        </div>
+
         <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs text-emerald-700 dark:border-emerald-400/20 dark:text-emerald-300">
-          Changes are saved locally for this session.
+          {saving ? "Saving…" : "Changes will be saved to your account."}
         </div>
       </div>
     </SimpleModal>
@@ -1167,7 +1334,8 @@ export default function AppNavbar() {
     return {
       ...mockUser,
       name: displayName,
-      email: storedEmail || mockUser.email,
+      email: storedEmail || "",
+      mobile: storedMobile || "",
       initials: getInitials(displayName),
     };
   };
@@ -1235,14 +1403,43 @@ export default function AppNavbar() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const sync = () => {
-      setAuthed(isLoggedIn());
-      setProfile(resolveProfileFromStorage());
+    let cancelled = false;
+    const sync = async () => {
+      const nextAuthed = isLoggedIn();
+      if (cancelled) return;
+      setAuthed(nextAuthed);
+
+      const base = resolveProfileFromStorage();
+      if (cancelled) return;
+      setProfile(base);
+
+      // If the user is logged in but name isn't available locally yet,
+      // hydrate it from the API so the navbar shows name instead of mobile.
+      const storedName =
+        window.localStorage.getItem("dealit_user_name")?.trim() ?? "";
+      if (nextAuthed && !storedName) {
+        try {
+          const res = await getCurrentUser();
+          const p: any = (res as any)?.payload ?? {};
+          const apiName = `${String(p.firstName ?? "").trim()} ${String(p.lastName ?? "").trim()}`.trim();
+          if (!apiName) return;
+          if (cancelled) return;
+          window.localStorage.setItem("dealit_user_name", apiName);
+          setProfile((prev) => ({
+            ...prev,
+            name: apiName,
+            initials: getInitials(apiName),
+          }));
+        } catch {
+          // ignore
+        }
+      }
     };
     const id = setTimeout(sync, 0);
     window.addEventListener("auth-changed", sync);
     window.addEventListener("storage", sync);
     return () => {
+      cancelled = true;
       clearTimeout(id);
       window.removeEventListener("auth-changed", sync);
       window.removeEventListener("storage", sync);
