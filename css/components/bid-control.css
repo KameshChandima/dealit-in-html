@@ -1,0 +1,84 @@
+.bid-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+.bid-control__amount {
+  min-width: 0;
+}
+
+.bid-control__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 4.8rem;
+  white-space: nowrap;
+}
+
+.bid-control__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+
+.bid-control__input::-webkit-outer-spin-button,
+.bid-control__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.bid-control__input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.bid-control.is-ended .bid-control__input,
+.bid-control.is-ended .bid-control__prefix {
+  color: rgba(226, 232, 240, 0.68);
+  background: rgba(30, 41, 59, 0.74);
+}
+
+.bid-control.is-ended .bid-control__button {
+  opacity: 0.78;
+}
+
+.bid-control--hero {
+  grid-template-columns: minmax(0, 1fr) 12.5rem;
+}
+
+.bid-control--hero .bid-control__button {
+  min-height: 3.5rem;
+  font-size: 1.1rem;
+}
+
+.bid-control--hero .bid-control__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.bid-control--live {
+  grid-template-columns: minmax(0, 1fr) 4.8rem;
+  margin-top: 1rem;
+}
+
+.bid-control--live .bid-control__button {
+  min-width: 4.8rem;
+}
+
+.bid-control--modal {
+  grid-template-columns: minmax(0, 1fr) 7.25rem;
+}
+
+.bid-control--modal .bid-control__amount,
+.bid-control--modal .bid-control__button {
+  min-height: 3.6rem;
+}
+
+@media (max-width: 767.98px) {
+  .bid-control--hero {
+    grid-template-columns: 1fr;
+  }
+}

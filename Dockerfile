@@ -1,20 +1,11 @@
-FROM node:25-slim
+FROM nginx:1.27-alpine
 
-WORKDIR /app
+WORKDIR /usr/share/nginx/html
 
-RUN apt-get update && apt-get install -y ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY package.json package-lock.json ./
-
-RUN npm ci
+RUN rm -rf ./*
 
 COPY . .
 
-RUN npm run build
+EXPOSE 80
 
-ENV NODE_ENV=production
-
-EXPOSE 3000
-
-CMD ["npm", "start"]
+CMD ["nginx", "-g", "daemon off;"]

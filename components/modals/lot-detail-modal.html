@@ -1,0 +1,95 @@
+<link rel="stylesheet" href="/css/components/modals/modals.css">
+
+<div class="modal fade lot-detail-modal" id="lotDetailModal" tabindex="-1" aria-labelledby="lotDetailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered lot-detail-dialog">
+    <div class="modal-content dealit-modal lot-detail-content">
+      <div class="lot-detail-header">
+        <div class="lot-detail-heading">
+          <div class="lot-detail-badges">
+            <span class="lot-detail-code" id="lot-modal-code">HERO-CARTIER-76</span>
+            <span class="lot-detail-hot">♨ Hot</span>
+            <span class="lot-detail-ended"><span class="lot-detail-ended-dot"></span>⏱ Ended</span>
+          </div>
+          <h2 class="lot-detail-title" id="lotDetailModalLabel">Cartier Santos Chronograph</h2>
+          <p class="lot-detail-subtitle" id="lot-modal-subtitle">Ultra High • Refurbished</p>
+          <div class="lot-detail-metrics">
+            <span>◉ <strong id="lot-modal-watchers">67</strong> Watching</span>
+            <span>↗ <strong id="lot-modal-bids">31</strong> Bids</span>
+          </div>
+        </div>
+
+        <div class="lot-detail-actions">
+          <button class="lot-detail-icon-btn" type="button" aria-label="Share lot">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.83-4H15a3 3 0 0 0 .18 1.02L8.91 8.66a3 3 0 1 0 0 6.68l6.27 3.64A3 3 0 1 0 16.1 17l-6.27-3.64a3.06 3.06 0 0 0 0-2.72L16.1 7A2.98 2.98 0 0 0 18 8Z"/></svg>
+          </button>
+          <button class="lot-detail-icon-btn" type="button" data-bs-dismiss="modal" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lot-detail-body">
+        <div class="lot-detail-gallery">
+          <button class="lot-detail-gallery-nav lot-detail-gallery-prev" type="button" aria-label="Previous image">‹</button>
+          <img src="" alt="" id="lot-modal-image">
+          <button class="lot-detail-gallery-nav lot-detail-gallery-next" type="button" aria-label="Next image">›</button>
+          <div class="lot-detail-thumbs" id="lot-modal-thumbs"></div>
+        </div>
+
+        <aside class="lot-detail-side">
+          <section class="lot-detail-panel">
+            <h3>About This Lot</h3>
+            <p id="lot-modal-description">Refurbished Cartier chronograph with certified components and verified authenticity.</p>
+          </section>
+
+          <section class="lot-detail-price-panel">
+            <div class="lot-detail-panel-label">
+              <span>Market Price</span>
+              <span class="lot-detail-live-dot"></span>
+              <span>Live</span>
+            </div>
+            <div class="lot-detail-price" id="lot-modal-price">LKR 787,500</div>
+          </section>
+
+          <div
+            class="bid-control bid-control--modal lot-detail-bid-control"
+            data-bid-control
+            data-bid-ended="true"
+            data-bid-input-class="lot-detail-bid-input"
+            data-bid-button-class="lot-detail-ended-button"
+            data-bid-placeholder="Auction ended"
+          ></div>
+
+          <div class="lot-detail-token-row">
+            <span>0 tokens remaining</span>
+            <span>5 tokens per bid</span>
+          </div>
+
+          <div class="lot-detail-secondary-actions">
+            <button type="button">♡ Add to Wishlist</button>
+            <button type="button">♧ Set Alert</button>
+          </div>
+
+          <section class="lot-detail-product-card">
+            <h3>Product Details</h3>
+            <ul class="lot-modal-specs list-unstyled mb-0" id="lot-modal-specs"></ul>
+          </section>
+
+          <section class="lot-detail-business-card">
+            <h3>Conditions Of Business</h3>
+            <p>Includes authenticity verification and secure escrow for all winning bids.</p>
+          </section>
+
+          <section class="lot-detail-guarantee-card">
+            <h3>Guarantee</h3>
+            <div class="lot-detail-guarantees">
+              <span>✺ Authentic Product</span>
+              <span>♢ Warranty Included</span>
+              <span>▣ Secure Payment</span>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deal It Auth Popups Demo</title>
+  <script>
+    (() => {
+      const stored = localStorage.getItem("theme");
+      const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+      const theme = stored || (prefersLight ? "light" : "dark");
+      document.documentElement.classList.toggle("dark", theme !== "light");
+      document.documentElement.classList.toggle("light", theme === "light");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/components/auth-popups-demo.css?v=20260430a">
+</head>
+<body>
+  <main class="auth-demo">
+    <button class="auth-theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+      <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V2.5"/><path d="M12 21.5V20"/><path d="M4 12H2.5"/><path d="M21.5 12H20"/><path d="m18.36 5.64-1.06 1.06"/><path d="m6.7 17.3-1.06 1.06"/><path d="m18.36 18.36-1.06-1.06"/><path d="M6.7 6.7 5.64 5.64"/><circle cx="12" cy="12" r="4"/></svg>
+      <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3c0 .46.03.92.09 1.36A7 7 0 0 0 19.64 12c.44.06.9.09 1.36.09Z"/></svg>
+    </button>
+
+    <section class="auth-demo__hero">
+      <p class="auth-demo__eyebrow">Standalone Components</p>
+      <h1>Premium auth popups for Deal It</h1>
+      <p>Three self-contained modal cards with shared theme, validation, transitions, and popup switching.</p>
+      <div class="auth-demo__actions">
+        <button class="auth-demo__trigger" type="button" data-open-auth="login">Open Login</button>
+        <button class="auth-demo__trigger" type="button" data-open-auth="signup">Open Signup</button>
+        <button class="auth-demo__trigger" type="button" data-open-auth="quick">Open Quick Register</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="auth-modal-root" data-auth-modal-root hidden>
+    <button class="auth-modal-backdrop" type="button" aria-label="Close auth modal" data-auth-close></button>
+    <div class="auth-modal-shell" data-auth-modal-shell aria-live="polite"></div>
+  </div>
+
+  <template id="auth-template-login">
+    <section class="auth-card" data-auth-view="login">
+      <div class="auth-card__border"></div>
+      <div class="auth-card__glow"></div>
+      <article class="auth-card__inner">
+        <div class="auth-card__accent"></div>
+        <div class="auth-card__atmosphere" aria-hidden="true">
+          <span class="auth-blob auth-blob--teal"></span>
+          <span class="auth-blob auth-blob--light"></span>
+          <span class="auth-blob auth-blob--purple"></span>
+          <span class="auth-grid"></span>
+          <span class="auth-particle auth-particle--1"></span>
+          <span class="auth-particle auth-particle--2"></span>
+          <span class="auth-particle auth-particle--3"></span>
+          <span class="auth-particle auth-particle--4"></span>
+        </div>
+
+        <header class="auth-card__header">
+          <div>
+            <p class="auth-card__kicker">WELCOME BACK</p>
+            <h2 class="auth-card__title">Sign in to continue</h2>
+          </div>
+          <button class="auth-card__close" type="button" aria-label="Close" data-auth-close>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </header>
+
+        <div class="auth-separator"></div>
+
+        <form class="auth-form" data-auth-form="login" novalidate>
+          <div class="auth-form__body">
+            <div class="auth-field" data-field="mobile">
+              <label class="auth-label" for="login-mobile">Mobile Number</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.89.35 1.76.68 2.59a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.49-1.25a2 2 0 0 1 2.11-.45c.83.33 1.7.56 2.59.68A2 2 0 0 1 22 16.92Z"/></svg>
+                  </span>
+                  <input id="login-mobile" name="mobile" type="text" inputmode="numeric" placeholder="eg - 7xxxxxxx">
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="mobile"></p>
+            </div>
+
+            <div class="auth-field" data-field="password">
+              <label class="auth-label" for="login-password">Password</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 1 1 10 0v3"/><rect x="4" y="10" width="16" height="10" rx="2"/></svg>
+                  </span>
+                  <input id="login-password" name="password" type="password" placeholder="Enter your password">
+                  <button class="auth-eye" type="button" data-toggle-password aria-label="Show password">
+                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.58 10.58a2 2 0 0 0 2.84 2.84"/><path d="M9.88 5.09A9.77 9.77 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.24 3.11"/><path d="M6.61 6.61A17.34 17.34 0 0 0 2 12s3.5 7 10 7a9.76 9.76 0 0 0 5.39-1.61"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="password"></p>
+            </div>
+
+            <div class="auth-form__utility">
+              <label class="auth-checkbox">
+                <input name="remember" type="checkbox">
+                <span class="auth-checkbox__box"></span>
+                <span>Remember me</span>
+              </label>
+              <button class="auth-inline-link" type="button">Forgot password?</button>
+            </div>
+
+            <div class="auth-alert auth-alert--error" data-auth-alert hidden></div>
+            <button class="auth-submit" type="submit" data-submit-button>
+              <span class="auth-submit__shimmer"></span>
+              <span class="auth-submit__label">Sign In</span>
+              <span class="auth-submit__spinner" aria-hidden="true"></span>
+            </button>
+
+            <button class="auth-ticket-button" type="button" data-ticket-button hidden>Raise a Ticket</button>
+          </div>
+
+          <div class="auth-divider"><span>OR</span></div>
+
+          <div class="auth-alt-list">
+            <div class="auth-alt-row">
+              <span>Don't have an account?</span>
+              <button type="button" data-switch-auth="signup">Sign Up <span aria-hidden="true">&rarr;</span></button>
+            </div>
+            <div class="auth-alt-row">
+              <span>Need it faster?</span>
+              <button type="button" data-switch-auth="quick">Quick Register <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </div>
+        </form>
+      </article>
+    </section>
+  </template>
+
+  <template id="auth-template-signup">
+    <section class="auth-card auth-card--signup" data-auth-view="signup">
+      <div class="auth-card__border"></div>
+      <div class="auth-card__glow"></div>
+      <article class="auth-card__inner">
+        <div class="auth-card__accent"></div>
+        <div class="auth-card__atmosphere" aria-hidden="true">
+          <span class="auth-blob auth-blob--teal"></span>
+          <span class="auth-blob auth-blob--light"></span>
+          <span class="auth-blob auth-blob--purple"></span>
+          <span class="auth-grid"></span>
+          <span class="auth-particle auth-particle--1"></span>
+          <span class="auth-particle auth-particle--2"></span>
+          <span class="auth-particle auth-particle--3"></span>
+          <span class="auth-particle auth-particle--4"></span>
+        </div>
+
+        <header class="auth-card__header">
+          <div>
+            <p class="auth-card__kicker">GETTING STARTED</p>
+            <h2 class="auth-card__title">Create Your Account</h2>
+          </div>
+          <button class="auth-card__close" type="button" aria-label="Close" data-auth-close>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>
+          </button>
+        </header>
+
+        <div class="auth-separator"></div>
+
+        <form class="auth-form" data-auth-form="signup" novalidate>
+          <div class="auth-form__body">
+            <div class="auth-field-grid auth-field-grid--2">
+              <div class="auth-field" data-field="firstName">
+                <label class="auth-label" for="signup-first-name">First Name</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-glow"></span>
+                  <div class="auth-input-box">
+                    <input id="signup-first-name" name="firstName" type="text" placeholder="Enter your first name">
+                  </div>
+                </div>
+              </div>
+              <div class="auth-field" data-field="lastName">
+                <label class="auth-label" for="signup-last-name">Last Name</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-glow"></span>
+                  <div class="auth-input-box">
+                    <input id="signup-last-name" name="lastName" type="text" placeholder="Enter your last name">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="auth-error auth-error--combined" data-error-for="nameGroup"></p>
+
+            <div class="auth-field" data-field="mobile">
+              <label class="auth-label" for="signup-mobile">Mobile Number</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.89.35 1.76.68 2.59a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.49-1.25a2 2 0 0 1 2.11-.45c.83.33 1.7.56 2.59.68A2 2 0 0 1 22 16.92Z"/></svg>
+                  </span>
+                  <input id="signup-mobile" name="mobile" type="text" inputmode="numeric" placeholder="eg - 7xxxxxxx">
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="mobile"></p>
+            </div>
+
+            <div class="auth-field" data-field="address1">
+              <label class="auth-label" for="signup-address1">Address Line 1</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <input id="signup-address1" name="address1" type="text" placeholder="eg - No 123, Galle Road">
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="address1"></p>
+            </div>
+
+            <div class="auth-field" data-field="address2">
+              <label class="auth-label" for="signup-address2">Address Line 2 (optional)</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <input id="signup-address2" name="address2" type="text" placeholder="eg - Apartment 4B">
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-field-grid auth-field-grid--2">
+              <div class="auth-field" data-field="city">
+                <label class="auth-label" for="signup-city">City</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-glow"></span>
+                  <div class="auth-input-box">
+                    <input id="signup-city" name="city" type="text" placeholder="eg - Colombo">
+                  </div>
+                </div>
+                <p class="auth-error" data-error-for="city"></p>
+              </div>
+              <div class="auth-field" data-field="district">
+                <label class="auth-label" for="signup-district">District</label>
+                <div class="auth-input-wrap">
+                  <span class="auth-input-glow"></span>
+                  <div class="auth-input-box">
+                    <input id="signup-district" name="district" type="text" placeholder="eg - Colombo">
+                  </div>
+                </div>
+                <p class="auth-error" data-error-for="district"></p>
+              </div>
+            </div>
+
+            <div class="auth-field" data-field="postalCode">
+              <label class="auth-label" for="signup-postal-code">Postal Code</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <input id="signup-postal-code" name="postalCode" type="text" inputmode="numeric" placeholder="eg - 10100">
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="postalCode"></p>
+            </div>
+
+            <div class="auth-field" data-field="password">
+              <label class="auth-label" for="signup-password">Password</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 1 1 10 0v3"/><rect x="4" y="10" width="16" height="10" rx="2"/></svg>
+                  </span>
+                  <input id="signup-password" name="password" type="password" placeholder="Enter your password">
+                  <button class="auth-eye" type="button" data-toggle-password aria-label="Show password">
+                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.58 10.58a2 2 0 0 0 2.84 2.84"/><path d="M9.88 5.09A9.77 9.77 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.24 3.11"/><path d="M6.61 6.61A17.34 17.34 0 0 0 2 12s3.5 7 10 7a9.76 9.76 0 0 0 5.39-1.61"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="password"></p>
+            </div>
+
+            <div class="auth-field" data-field="confirmPassword">
+              <label class="auth-label" for="signup-confirm-password">Confirm Password</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 1 1 10 0v3"/><rect x="4" y="10" width="16" height="10" rx="2"/></svg>
+                  </span>
+                  <input id="signup-confirm-password" name="confirmPassword" type="password" placeholder="Re enter the password to confirm">
+                  <button class="auth-eye" type="button" data-toggle-password aria-label="Show password">
+                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.58 10.58a2 2 0 0 0 2.84 2.84"/><path d="M9.88 5.09A9.77 9.77 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.24 3.11"/><path d="M6.61 6.61A17.34 17.34 0 0 0 2 12s3.5 7 10 7a9.76 9.76 0 0 0 5.39-1.61"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="confirmPassword"></p>
+            </div>
+
+            <div class="auth-alert auth-alert--error" data-auth-alert hidden></div>
+            <button class="auth-submit" type="submit" data-submit-button>
+              <span class="auth-submit__shimmer"></span>
+              <span class="auth-submit__label">Create Account</span>
+              <span class="auth-submit__spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="auth-divider"><span>OR</span></div>
+
+          <div class="auth-alt-list">
+            <div class="auth-alt-row">
+              <span>Already have an account?</span>
+              <button type="button" data-switch-auth="login">Sign In</button>
+            </div>
+            <div class="auth-alt-row">
+              <span>Need it faster?</span>
+              <button type="button" data-switch-auth="quick">Quick Register</button>
+            </div>
+          </div>
+        </form>
+      </article>
+    </section>
+  </template>
+
+  <template id="auth-template-quick">
+    <section class="auth-card" data-auth-view="quick">
+      <div class="auth-card__border"></div>
+      <div class="auth-card__glow"></div>
+      <article class="auth-card__inner">
+        <div class="auth-card__accent"></div>
+        <div class="auth-card__atmosphere" aria-hidden="true">
+          <span class="auth-blob auth-blob--teal"></span>
+          <span class="auth-blob auth-blob--light"></span>
+          <span class="auth-blob auth-blob--purple"></span>
+          <span class="auth-grid"></span>
+          <span class="auth-particle auth-particle--1"></span>
+          <span class="auth-particle auth-particle--2"></span>
+          <span class="auth-particle auth-particle--3"></span>
+          <span class="auth-particle auth-particle--4"></span>
+        </div>
+
+        <header class="auth-card__header auth-card__header--stacked">
+          <div class="auth-card__header-top">
+            <span class="auth-chip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+              Quick Start
+            </span>
+            <button class="auth-card__close" type="button" aria-label="Close" data-auth-close>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18"/><path d="M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div>
+            <p class="auth-card__kicker">Fast track</p>
+            <h2 class="auth-card__title">Register in seconds</h2>
+            <p class="auth-card__subtitle">Get started instantly with your mobile number</p>
+          </div>
+        </header>
+
+        <div class="auth-separator"></div>
+
+        <form class="auth-form" data-auth-form="quick" novalidate>
+          <div class="auth-form__body">
+            <div class="auth-field" data-field="mobile">
+              <label class="auth-label" for="quick-mobile">Mobile Number</label>
+              <div class="auth-input-wrap">
+                <span class="auth-input-glow"></span>
+                <div class="auth-input-box">
+                  <span class="auth-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.89.35 1.76.68 2.59a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.49-1.25a2 2 0 0 1 2.11-.45c.83.33 1.7.56 2.59.68A2 2 0 0 1 22 16.92Z"/></svg>
+                  </span>
+                  <input id="quick-mobile" name="mobile" type="text" inputmode="numeric" placeholder="eg - 7xxxxxxx">
+                </div>
+              </div>
+              <p class="auth-error" data-error-for="mobile"></p>
+            </div>
+
+            <div class="auth-info-box">
+              <div class="auth-info-box__icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m18.36 5.64-2.12 2.12"/><path d="m7.76 16.24-2.12 2.12"/><path d="m18.36 18.36-2.12-2.12"/><path d="M7.76 7.76 5.64 5.64"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <p>Quick Register is currently enabled without OTP. Complete your profile later to start bidding.</p>
+            </div>
+
+            <div class="auth-alert auth-alert--error" data-auth-alert hidden></div>
+            <button class="auth-submit" type="submit" data-submit-button>
+              <span class="auth-submit__shimmer"></span>
+              <span class="auth-submit__label auth-submit__label--with-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+                Continue
+              </span>
+              <span class="auth-submit__spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="auth-divider"><span>OR</span></div>
+
+          <div class="auth-alt-list">
+            <div class="auth-alt-row">
+              <span>Want the full form?</span>
+              <button type="button" data-switch-auth="signup">Complete Registration <span aria-hidden="true">&rarr;</span></button>
+            </div>
+            <div class="auth-alt-row">
+              <span>Already have an account?</span>
+              <button type="button" data-switch-auth="login">Sign In <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </div>
+        </form>
+      </article>
+    </section>
+  </template>
+
+  <script src="/js/auth-popups-demo.js?v=20260430a"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deal It | Premium Auctions</title>
+  <meta name="description" content="Premium auctions for verified luxury items. Bid confidently on live lots, browse token packages, and explore the Deal It bidding experience.">
+  <script>
+    (() => {
+      const theme = localStorage.getItem("theme") || localStorage.getItem("dealit.theme") || "dark";
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.classList.add(next);
+      document.documentElement.setAttribute("data-bs-theme", next);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/base.css?v=20260430b">
+  <link rel="stylesheet" href="/css/components.css?v=20260430b">
+</head>
+<body>
+  <div class="site-bg-glow site-bg-glow-left"></div>
+  <div class="site-bg-glow site-bg-glow-right"></div>
+  <div class="site-bg-glow site-bg-glow-bottom"></div>
+
+  <div class="site-shell">
+    <div data-include="components/navbar.html"></div>
+    <main data-include="pages/landing.html"></main>
+    <div data-include="components/footer.html"></div>
+  </div>
+
+  <div data-include="components/modals/login-popup.html"></div>
+  <div data-include="components/modals/signup-popup.html"></div>
+  <div data-include="components/modals/quick-register-popup.html"></div>
+  <div data-include="components/modals/forgot-password-popup.html"></div>
+  <div data-include="components/modals/lot-detail-modal.html"></div>
+
+  <button class="scroll-top-button" type="button" aria-label="Scroll to top" data-scroll-top>
+    <span aria-hidden="true">&#8593;</span>
+  </button>
+
+  <script src="js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js?v=20260430e"></script>
+</body>
+</html>

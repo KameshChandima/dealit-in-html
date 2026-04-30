@@ -1,0 +1,249 @@
+.live-lots-shell {
+  padding: 0.35rem 0 0;
+}
+
+.live-lots-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.live-lots-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.live-lots-icon {
+  color: #12d6c0;
+  font-size: 1rem;
+}
+
+.live-lots-title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.live-lots-active-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(20, 184, 166, 0.28);
+  border-radius: 999px;
+  color: #23d6a4;
+  background: rgba(6, 78, 59, 0.22);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.live-lots-view-all {
+  border: 0;
+  color: rgba(203, 213, 225, 0.72);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.live-lots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.live-lot-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 30rem;
+  padding: 1rem;
+  border: 1px solid rgba(61, 77, 98, 0.56);
+  border-radius: 1.35rem;
+  background: linear-gradient(180deg, #0e1627 0%, #0f1729 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.live-lot-card:first-child {
+  background: linear-gradient(180deg, #252f38 0%, #202831 100%);
+  border-color: rgba(17, 201, 200, 0.56);
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 201, 200, 0.08),
+    0 18px 44px rgba(0, 0, 0, 0.18);
+}
+
+.live-lot-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.live-lot-card__title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.live-lot-card__subtitle {
+  margin: 0.35rem 0 0;
+  color: rgba(203, 213, 225, 0.72);
+  font-size: 0.92rem;
+}
+
+.live-lot-card__time {
+  flex-shrink: 0;
+  padding: 0.62rem 0.95rem;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  border-radius: 999px;
+  color: #10e4a6;
+  background: rgba(6, 95, 70, 0.28);
+  font-family: "DM Mono", monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.live-lot-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.95rem;
+}
+
+.live-lot-card__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.7rem;
+  border: 1px solid rgba(71, 85, 105, 0.44);
+  border-radius: 0.75rem;
+  color: rgba(226, 232, 240, 0.72);
+  background: rgba(51, 65, 85, 0.46);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.live-lot-card__tag.is-hot {
+  color: #f7cf58;
+  border-color: rgba(217, 152, 33, 0.3);
+  background: rgba(82, 53, 4, 0.4);
+}
+
+.live-lot-card__tag.is-trending {
+  color: #39d0ff;
+  border-color: rgba(34, 211, 238, 0.25);
+  background: rgba(14, 116, 144, 0.26);
+}
+
+.live-lot-card__tag.is-rare {
+  color: #63e6cf;
+  border-color: rgba(45, 212, 191, 0.24);
+  background: rgba(17, 94, 89, 0.24);
+}
+
+.live-lot-card__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 12rem;
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(71, 85, 105, 0.28);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #09111f 0%, #0a1020 100%);
+}
+
+.live-lot-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1rem;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.live-lot-card__overlay {
+  position: absolute;
+  inset: auto auto 50% 50%;
+  transform: translate(-50%, 50%);
+  padding: 0.85rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.live-lot-card__media:hover img {
+  transform: scale(1.08);
+  filter: brightness(0.82);
+}
+
+.live-lot-card__media:hover .live-lot-card__overlay {
+  opacity: 1;
+}
+
+.live-lot-card__price-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  margin-top: 1rem;
+}
+
+.live-lot-card__label {
+  display: block;
+  color: rgba(148, 163, 184, 0.58);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.live-lot-card__price {
+  margin-top: 0.3rem;
+  color: #f8fafc;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.live-lot-card__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  color: rgba(148, 163, 184, 0.68);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.live-lot-card__bid-row {
+  margin-top: 1rem;
+}
+
+.live-lot-card__input,
+.live-lot-card__bid-row .dealit-prefix {
+  border-color: rgba(60, 73, 92, 0.42);
+  background: rgba(17, 24, 39, 0.92);
+  color: #f8fafc;
+}
+
+.live-lot-card__footer-meta {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.7rem;
+  color: rgba(148, 163, 184, 0.68);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1199.98px) { .live-lots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) {
+  .live-lots-header, .live-lot-card__top, .live-lot-card__price-row { flex-direction: column; align-items: stretch; }
+  .live-lots-grid { grid-template-columns: 1fr; }
+}

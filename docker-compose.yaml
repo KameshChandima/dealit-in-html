@@ -1,17 +1,15 @@
 version: "3.9"
 
 services:
-  dealit-frontend:
+  dealit-static-site:
     build:
       context: .
       dockerfile: Dockerfile
-    image: dealit-frontend:1.0.0
-    container_name: dealit-frontend
+    image: dealit-static-site:1.0.0
+    container_name: dealit-static-site
     ports:
-      - "3000:3000"
+      - "3000:80"
     restart: always
-    tmpfs:
-      - /tmp
     networks:
       - dealit-network
 

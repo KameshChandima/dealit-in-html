@@ -1,0 +1,334 @@
+body.theme-dark {
+  color: #e5edf7;
+}
+
+body.theme-dark .site-shell {
+  border-color: rgba(148, 163, 184, 0.16);
+  background:
+    linear-gradient(180deg, rgba(9, 14, 25, 0.98), rgba(8, 12, 22, 0.98));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+}
+
+body.theme-light {
+  color: #172033;
+}
+
+body.theme-light .site-shell {
+  border-color: rgba(148, 163, 184, 0.2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+}
+
+body.theme-dark .section-card,
+body.theme-dark .coupon-section-card,
+body.theme-dark .site-footer {
+  border-color: rgba(55, 82, 113, 0.5);
+  background:
+    linear-gradient(180deg, rgba(13, 19, 33, 0.98), rgba(10, 16, 28, 0.98));
+  color: #e5edf7;
+}
+
+body.theme-dark .section-title,
+body.theme-dark .brand-title,
+body.theme-dark .footer-title,
+body.theme-dark .footer-list a:hover,
+body.theme-dark .footer-contact-bar a:hover {
+  color: #f8fafc;
+}
+
+body.theme-dark .section-copy,
+body.theme-dark .brand-subtitle,
+body.theme-dark .footer-copy,
+body.theme-dark .footer-list a,
+body.theme-dark .footer-contact-bar,
+body.theme-dark .footer-bottom {
+  color: rgba(203, 213, 225, 0.68);
+}
+
+body.theme-dark .social-link,
+body.theme-dark .chip-neutral,
+body.theme-dark .testimonial-highlight {
+  border-color: rgba(148, 163, 184, 0.22);
+  color: rgba(226, 232, 240, 0.82);
+  background: rgba(30, 41, 59, 0.72);
+}
+
+body.theme-dark .dealit-prefix,
+body.theme-dark .dealit-input {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+}
+
+body.theme-dark .dealit-input::placeholder {
+  color: rgba(203, 213, 225, 0.55);
+}
+
+body.theme-light .deallit-modal,
+body.theme-light .dealit-modal {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98));
+  color: #172033;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.18);
+}
+
+body.theme-light .modal-title,
+body.theme-light .demo-account-title,
+body.theme-light .lot-detail-title,
+body.theme-light .lot-detail-product-card h3,
+body.theme-light .lot-detail-business-card h3,
+body.theme-light .lot-detail-guarantee-card h3 {
+  color: #0f172a;
+}
+
+body.theme-light .modal-copy,
+body.theme-light .demo-account-list,
+body.theme-light .auth-form .form-label,
+body.theme-light .lot-detail-subtitle,
+body.theme-light .lot-detail-product-card p,
+body.theme-light .lot-detail-business-card p,
+body.theme-light .lot-detail-guarantee-card p {
+  color: #64748b;
+}
+
+body.theme-light .modal-close-custom {
+  filter: none;
+}
+
+body.theme-light .auth-tab,
+body.theme-light .auth-form .dealit-input,
+body.theme-light .auth-form .dealit-prefix,
+body.theme-light .demo-account-card,
+body.theme-light .lot-detail-content,
+body.theme-light .lot-detail-panel,
+body.theme-light .lot-detail-product-card,
+body.theme-light .lot-detail-guarantee-card,
+body.theme-light .lot-detail-icon-btn,
+body.theme-light .lot-detail-metrics span,
+body.theme-light .lot-detail-token-row span,
+body.theme-light .lot-detail-secondary-actions button {
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #334155;
+  background: rgba(248, 250, 252, 0.92);
+}
+
+body.theme-light .lot-detail-header {
+  border-bottom-color: rgba(148, 163, 184, 0.22);
+}
+
+body.theme-light .lot-detail-gallery,
+body.theme-light .lot-detail-price-panel,
+body.theme-light .lot-detail-bid-control .dealit-prefix,
+body.theme-light .lot-detail-bid-control .dealit-input {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.86);
+  color: #334155;
+}
+
+body.theme-light .lot-detail-price,
+body.theme-light .lot-modal-specs strong {
+  color: #0f172a;
+}
+
+body.theme-light .lot-modal-specs li {
+  color: #64748b;
+}
+
+body.theme-light .hero-v2-shell,
+body.theme-light .rules-shell,
+body.theme-light .bidding-shell,
+body.theme-light .testimonials-shell,
+body.theme-light .coupon-section-card {
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #172033;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(20, 184, 166, 0.12), transparent 28%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 248, 250, 0.98));
+  box-shadow: 0 22px 70px rgba(15, 23, 42, 0.1);
+}
+
+body.theme-light .hero-v2-bg-grid,
+body.theme-light .rules-grid-bg,
+body.theme-light .bidding-grid-bg {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+body.theme-light .hero-v2-title,
+body.theme-light .hero-v2-stat-value,
+body.theme-light .hero-v2-price,
+body.theme-light .rules-header h2,
+body.theme-light .rule-card h3,
+body.theme-light .bidding-header h2,
+body.theme-light .step-card h3,
+body.theme-light .testimonials-title,
+body.theme-light .testimonial-rating-row strong,
+body.theme-light .testimonial-name,
+body.theme-light .coupon-title,
+body.theme-light .coupon-value strong,
+body.theme-light .coupon-price-card strong,
+body.theme-light .live-lots-title,
+body.theme-light .live-lot-card__title,
+body.theme-light .live-lot-card__price {
+  color: #0f172a;
+}
+
+body.theme-light .hero-v2-description,
+body.theme-light .hero-v2-end-label,
+body.theme-light .hero-v2-stat-label,
+body.theme-light .hero-v2-meta-pill,
+body.theme-light .rules-header p,
+body.theme-light .rule-list li,
+body.theme-light .rules-help,
+body.theme-light .bidding-header p,
+body.theme-light .step-card p,
+body.theme-light .step-features li,
+body.theme-light .step-foot,
+body.theme-light .testimonials-copy,
+body.theme-light .testimonial-copy-main,
+body.theme-light .testimonial-role,
+body.theme-light .testimonial-stat-label,
+body.theme-light .coupon-eyebrow,
+body.theme-light .coupon-copy,
+body.theme-light .coupon-value span,
+body.theme-light .coupon-price-card p,
+body.theme-light .coupon-price-card span,
+body.theme-light .live-lots-view-all,
+body.theme-light .live-lot-card__subtitle,
+body.theme-light .live-lot-card__label,
+body.theme-light .live-lot-card__metrics,
+body.theme-light .live-lot-card__footer-meta {
+  color: #64748b;
+}
+
+body.theme-light .hero-v2-quickbid-main,
+body.theme-light .hero-v2-stat-card,
+body.theme-light .hero-v2-pricebar,
+body.theme-light .hero-v2-info-btn,
+body.theme-light .hero-v2-info-popover,
+body.theme-light .rule-card,
+body.theme-light .step-card,
+body.theme-light .testimonial-stat-card,
+body.theme-light .testimonial-carousel,
+body.theme-light .carousel-control,
+body.theme-light .coupon-card,
+body.theme-light .coupon-feature-row,
+body.theme-light .live-lot-card,
+body.theme-light .live-lot-card:first-child {
+  border-color: rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.86);
+  color: #334155;
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .bidding-secondary {
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #334155;
+  background: rgba(248, 250, 252, 0.9);
+}
+
+body.theme-light .bidding-secondary:hover {
+  color: #0f172a;
+  background: #fff;
+}
+
+body.theme-light .step-icon span {
+  color: var(--step-a);
+  background: #fff;
+}
+
+body.theme-light .hero-v2-bid-control .dealit-prefix,
+body.theme-light .hero-v2-bid-control .dealit-input,
+body.theme-light .live-lot-card__input,
+body.theme-light .live-lot-card__bid-row .dealit-prefix {
+  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(248, 250, 252, 0.96);
+  color: #0f172a;
+}
+
+body.theme-light .hero-v2-image-button,
+body.theme-light .live-lot-card__media {
+  background:
+    radial-gradient(circle at 50% 36%, rgba(20, 184, 166, 0.09), transparent 34%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.98), rgba(241, 245, 249, 0.98));
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.theme-light .live-lot-card__tag,
+body.theme-light .hero-v2-chip,
+body.theme-light .rules-help {
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #475569;
+  background: rgba(248, 250, 252, 0.9);
+}
+
+body.theme-light .testimonial-carousel {
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(90deg, #20d5bf, #7c3aed) border-box;
+}
+
+body.theme-light .testimonial-stat-card.accent-amber {
+  color: #9a6700;
+  border-color: rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+body.theme-light .testimonial-stat-card.accent-emerald,
+body.theme-light .testimonial-highlight {
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.25);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+body.theme-light .testimonial-carousel-footer {
+  border-top-color: rgba(148, 163, 184, 0.22);
+}
+
+body.theme-light .testimonial-slide::after {
+  color: rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .coupon-section-card {
+  background:
+    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.98));
+}
+
+body.theme-light .coupon-price-card,
+body.theme-light .coupon-badge {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: rgba(248, 250, 252, 0.92);
+}
+
+body.theme-dark .coupon-title,
+body.theme-dark .coupon-value strong,
+body.theme-dark .coupon-price-card strong {
+  color: #fff;
+}
+
+body.theme-dark .coupon-eyebrow,
+body.theme-dark .coupon-copy,
+body.theme-dark .coupon-value span,
+body.theme-dark .coupon-price-card p,
+body.theme-dark .coupon-price-card span {
+  color: rgba(226, 232, 240, 0.66);
+}
+
+body.theme-dark .site-footer {
+  border-top-color: rgba(55, 82, 113, 0.5);
+}
+
+body.theme-dark .footer-contact-bar,
+body.theme-dark .footer-bottom {
+  border-top-color: rgba(55, 82, 113, 0.5);
+}
+
+body.theme-dark .footer-grid,
+body.theme-dark .site-footer::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+}

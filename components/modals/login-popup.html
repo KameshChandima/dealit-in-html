@@ -1,0 +1,34 @@
+<link rel="stylesheet" href="/css/components/modals/modals.css">
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content dealit-modal">
+      <div class="modal-header border-0 pb-0">
+        <div>
+          <span class="section-chip chip-cyan">Secure Access</span>
+          <h2 class="modal-title mt-3" id="loginModalLabel">Continue to Deal It</h2>
+        </div>
+        <button type="button" class="btn-close btn-close-white modal-close-custom" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <p class="modal-copy">Create an account, confirm your email, and complete verification to unlock bidding privileges.</p>
+        <div class="demo-account-card">
+          <span class="demo-account-title">Dummy accounts</span>
+          <ul class="demo-account-list list-unstyled mb-0">
+            <li><strong>Buyer:</strong> `buyer@dealit.test` / `Dealit123!`</li>
+            <li><strong>Admin:</strong> `admin@dealit.test` / `Dealit123!`</li>
+          </ul>
+        </div>
+        <form class="auth-form">
+          <label class="form-label" for="login-email">Email</label>
+          <input class="form-control dealit-input" id="login-email" type="email" placeholder="Enter your email">
+          <label class="form-label mt-3" for="login-password">Password</label>
+          <input class="form-control dealit-input" id="login-password" type="password" placeholder="Enter your password">
+          <p class="auth-feedback" data-login-feedback aria-live="polite"></p>
+          <button class="btn btn-dealit-primary w-100 mt-4" type="button" data-login-submit>Login</button>
+          <button class="btn btn-link auth-link w-100 mt-2" type="button" data-auth-open="forgot">Forgot password?</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

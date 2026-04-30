@@ -1,0 +1,504 @@
+.deallit-modal,
+.dealit-modal {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.8rem;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 20, 0.98), rgba(10, 16, 28, 0.98));
+  color: #fff;
+  box-shadow: var(--shadow-dark);
+}
+
+.modal-title {
+  color: #fff;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.modal-copy {
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.7;
+}
+
+.modal-close-custom {
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+.auth-tab {
+  flex: 1 1 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+}
+
+.auth-tab.is-active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(6, 182, 212, 0.18));
+  border-color: rgba(16, 185, 129, 0.24);
+}
+
+.auth-panel {
+  display: none;
+  margin-top: 1.25rem;
+}
+
+.auth-panel.is-active {
+  display: block;
+}
+
+.auth-form .form-label {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.auth-form .dealit-input,
+.auth-form .dealit-prefix {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.auth-link {
+  color: #78b9b5;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.demo-account-card {
+  margin-top: 1rem;
+  padding: 1rem 1rem 0.9rem;
+  border: 1px solid rgba(120, 185, 181, 0.2);
+  border-radius: 1rem;
+  background: rgba(120, 185, 181, 0.08);
+}
+
+.demo-account-title {
+  display: block;
+  margin-bottom: 0.65rem;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.demo-account-list {
+  display: grid;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.88rem;
+}
+
+.auth-feedback {
+  min-height: 1.2rem;
+  margin: 0.9rem 0 0;
+  color: #fda4af;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.auth-feedback.is-success {
+  color: #6ee7b7;
+}
+
+.modal-backdrop.show {
+  opacity: .84;
+  backdrop-filter: blur(12px);
+}
+
+.lot-detail-dialog {
+  width: min(100% - 2rem, 74rem);
+  max-width: 74rem;
+}
+
+.lot-detail-content {
+  max-height: min(84vh, 52rem);
+  overflow: hidden;
+  border-color: rgba(84, 112, 148, 0.38);
+  border-radius: 1.35rem;
+  background: #111c2f;
+  box-shadow: 0 34px 120px rgba(0, 0, 0, 0.7);
+}
+
+.lot-detail-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.3rem 1.5rem 1.1rem;
+  border-bottom: 1px solid rgba(84, 112, 148, 0.32);
+}
+
+.lot-detail-badges,
+.lot-detail-metrics,
+.lot-detail-actions,
+.lot-detail-secondary-actions,
+.lot-detail-guarantees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+}
+
+.lot-detail-code,
+.lot-detail-hot,
+.lot-detail-ended,
+.lot-detail-metrics span,
+.lot-detail-token-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  border-radius: .65rem;
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.lot-detail-code {
+  padding: .32rem .7rem;
+  color: #d5deea;
+  background: rgba(39, 52, 75, 0.95);
+}
+
+.lot-detail-hot {
+  padding: .32rem .6rem;
+  color: #ffd34d;
+  border: 1px solid rgba(245, 158, 11, .32);
+  background: rgba(117, 73, 4, .72);
+}
+
+.lot-detail-ended {
+  padding: .38rem .75rem;
+  color: #63758f;
+  background: #e5edf7;
+}
+
+.lot-detail-ended-dot,
+.lot-detail-live-dot {
+  width: .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lot-detail-title {
+  margin: .55rem 0 0;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.lot-detail-subtitle {
+  margin: .25rem 0 0;
+  color: #8c9bb0;
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.lot-detail-metrics {
+  margin-top: .55rem;
+}
+
+.lot-detail-metrics span,
+.lot-detail-token-row span {
+  padding: .32rem .7rem;
+  color: #d8e2ef;
+  border: 1px solid rgba(112, 134, 163, 0.32);
+  background: rgba(40, 54, 78, .76);
+}
+
+.lot-detail-icon-btn {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgba(112, 134, 163, 0.32);
+  border-radius: .85rem;
+  color: #a9b6c7;
+  background: rgba(39, 52, 75, .72);
+}
+
+.lot-detail-icon-btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.lot-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(20rem, 1fr);
+  gap: 1.25rem;
+  padding: 1.4rem 1.5rem 1.55rem;
+}
+
+.lot-detail-gallery,
+.lot-detail-side {
+  min-height: 0;
+  border: 1px solid rgba(84, 112, 148, 0.4);
+  border-radius: 1rem;
+  background: #202d40;
+}
+
+.lot-detail-gallery {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 32rem;
+  padding: 1.2rem 4rem 1.4rem;
+}
+
+.lot-detail-gallery img {
+  width: min(100%, 24rem);
+  max-height: 28rem;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 44px rgba(0, 0, 0, .48));
+}
+
+.lot-detail-gallery-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border: 1px solid rgba(209, 218, 230, .4);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(13, 20, 32, .42);
+  font-size: 1.75rem;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.lot-detail-gallery-prev {
+  left: 2rem;
+}
+
+.lot-detail-gallery-next {
+  right: 2rem;
+}
+
+.lot-detail-thumbs {
+  position: absolute;
+  left: 50%;
+  bottom: 1.45rem;
+  display: flex;
+  gap: .55rem;
+  transform: translateX(-50%);
+}
+
+.lot-detail-thumb {
+  width: 4rem;
+  height: 4rem;
+  padding: .2rem;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: .65rem;
+  background: rgba(255, 255, 255, .08);
+}
+
+.lot-detail-thumb.is-active {
+  border-color: #4ee4dc;
+  box-shadow: 0 0 0 2px rgba(78, 228, 220, .22);
+}
+
+.lot-detail-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 0;
+}
+
+.lot-detail-side {
+  display: grid;
+  gap: 1rem;
+  max-height: 32rem;
+  padding: 1rem;
+  overflow-y: auto;
+  scrollbar-color: rgba(93, 133, 135, .95) transparent;
+  scrollbar-width: thin;
+}
+
+.lot-detail-panel,
+.lot-detail-product-card,
+.lot-detail-guarantee-card {
+  padding: 1rem;
+  border-radius: .9rem;
+  background: #111c32;
+}
+
+.lot-detail-panel {
+  border: 1px solid rgba(112, 134, 163, .34);
+  background: #28364b;
+}
+
+.lot-detail-panel h3,
+.lot-detail-product-card h3,
+.lot-detail-business-card h3,
+.lot-detail-guarantee-card h3 {
+  margin: 0;
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 800;
+}
+
+.lot-detail-panel p,
+.lot-detail-business-card p {
+  margin: .55rem 0 0;
+  color: #a9b4c4;
+  line-height: 1.6;
+  font-size: .92rem;
+}
+
+.lot-detail-price-panel {
+  padding: 1rem;
+  border: 1px solid rgba(81, 216, 212, .55);
+  border-radius: .9rem;
+  background: linear-gradient(180deg, rgba(31, 81, 97, .78), rgba(35, 69, 86, .92));
+}
+
+.lot-detail-panel-label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: #b8d4d9;
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.lot-detail-live-dot {
+  margin-left: auto;
+  color: #71d5c8;
+}
+
+.lot-detail-price {
+  margin-top: .65rem;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.lot-detail-bid-control .dealit-prefix,
+.lot-detail-bid-control .dealit-input {
+  border-color: rgba(6, 182, 212, .55);
+  background: #0e2535;
+  color: #9fabbc;
+  font-weight: 800;
+}
+
+.lot-detail-token-row {
+  display: flex;
+  justify-content: space-between;
+  gap: .7rem;
+}
+
+.lot-detail-ended-button {
+  border: 0;
+  border-radius: .75rem;
+  color: rgba(235, 242, 250, .72);
+  background: linear-gradient(135deg, #147a87, #36a99f);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.lot-detail-secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.lot-detail-secondary-actions button {
+  min-height: 2.6rem;
+  border: 1px solid rgba(112, 134, 163, .45);
+  border-radius: .75rem;
+  color: #fff;
+  background: rgba(19, 30, 48, .4);
+  font-weight: 800;
+}
+
+.lot-modal-specs {
+  display: grid;
+  gap: .6rem;
+  margin-top: .8rem;
+}
+
+.lot-modal-specs li {
+  color: #aeb8c8;
+  font-size: .92rem;
+}
+
+.lot-modal-specs strong {
+  color: #fff;
+}
+
+.lot-detail-business-card {
+  padding: 1rem;
+  border: 1px solid rgba(245, 158, 11, .55);
+  border-radius: .75rem;
+  background: rgba(77, 68, 46, .64);
+}
+
+.lot-detail-business-card h3 {
+  color: #ffd54a;
+}
+
+.lot-detail-guarantees {
+  margin-top: .75rem;
+}
+
+.lot-detail-guarantees span {
+  color: #e4ebf5;
+  font-size: .9rem;
+}
+
+@media (max-width: 991.98px) {
+  .lot-detail-content {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+
+  .lot-detail-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lot-detail-gallery {
+    min-height: 24rem;
+  }
+
+  .lot-detail-side {
+    max-height: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lot-detail-header,
+  .lot-detail-body {
+    padding-inline: 1rem;
+  }
+
+  .lot-detail-header {
+    flex-direction: column;
+  }
+
+  .lot-detail-actions {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  .lot-detail-gallery {
+    padding-inline: 3rem;
+  }
+
+  .lot-detail-secondary-actions {
+    grid-template-columns: 1fr;
+  }
+}

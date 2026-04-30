@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="/css/components/landing/live-lot-card.css">
+
+<template id="liveLotCardTemplate">
+  <article class="live-lot-card">
+    <div class="live-lot-card__top">
+      <div>
+        <h3 class="live-lot-card__title" data-lot-title></h3>
+        <p class="live-lot-card__subtitle" data-lot-subtitle></p>
+      </div>
+      <div class="live-lot-card__time" data-lot-time></div>
+    </div>
+
+    <div class="live-lot-card__tags" data-lot-tags></div>
+
+    <button class="live-lot-card__media" type="button" data-lot-modal-open>
+      <img data-lot-image alt="">
+      <span class="live-lot-card__ended-ribbon" aria-hidden="true">Ended</span>
+      <span class="live-lot-card__overlay">View Details</span>
+    </button>
+
+    <div class="live-lot-card__price-row">
+      <div>
+        <span class="live-lot-card__label">Market Price</span>
+        <div class="live-lot-card__price" data-lot-price></div>
+      </div>
+      <div class="live-lot-card__metrics">
+        <span data-lot-bidders></span>
+        <span data-lot-watchers></span>
+        <span data-lot-bids></span>
+      </div>
+    </div>
+
+    <div
+      class="live-lot-card__bid-row bid-control bid-control--live"
+      data-bid-control
+      data-bid-input-class="live-lot-card__input"
+      data-bid-button-class="live-lot-card__bid-button"
+      data-bid-auth-open="login"
+    ></div>
+
+    <div class="live-lot-card__footer-meta">
+      <span>1910 tokens remaining</span>
+      <span>5 tokens per bid</span>
+    </div>
+  </article>
+</template>

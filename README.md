@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Deal It Static Website
 
-## Getting Started
+This project is now a static website built with:
 
-First, run the development server:
+- HTML5
+- CSS3
+- Bootstrap 5
+- Vanilla JavaScript
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The old Next.js app and related build files have been removed.
+
+## Project Structure
+
+```text
+.
+├── index.html
+├── pages/
+├── components/
+├── assets/
+├── css/
+├── js/
+├── Dockerfile
+└── docker-compose.yaml
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run Locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can serve the project with any static HTTP server.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Option 1: Python
 
-## Learn More
+From the project root:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+python3 -m http.server 3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+http://localhost:3000
+```
 
-## Deploy on Vercel
+### Option 2: VS Code Live Server
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open `index.html` with Live Server.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Option 3: Docker
+
+Build and run:
+
+```bash
+docker compose up --build
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## Notes
+
+- `pages/landing.html` assembles the landing page from reusable partials.
+- Section partials live in `components/landing/`.
+- Shared behavior is in `js/main.js`.
+- Shared styling is in `css/style.css`.
